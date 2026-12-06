@@ -400,6 +400,11 @@ public struct ProjectRunner: Sendable {
         return result
     }
 
+    /// sbx's checks of its own installation (`sbx diagnose`). Read-only.
+    public func diagnosis() async throws -> SbxDiagnosis {
+        try await sbx.diagnose()
+    }
+
     /// What sbx's images, containers, and volumes take on disk; nil with an sbx that has no
     /// `sbx df` and `sbx template prune` yet (`TemplateUsage.diskUsageVersion`).
     public func diskUsage() async throws -> SbxDiskUsage? {

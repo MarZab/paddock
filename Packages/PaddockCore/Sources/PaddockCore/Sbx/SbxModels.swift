@@ -37,9 +37,13 @@ public struct SbxSandbox: Sendable, Equatable, Codable, Identifiable {
     public let status: String
     public let lastUsedAt: Date?
     public let workspaces: [String]
-    /// Every mount as `HOST:TARGET[:ro]`, a kit's host mounts too (`sbx ls --json`, sbx 0.51); nil
-    /// when not known: older sbx, and sandboxd's socket, which does not report a kit's host mounts.
+    /// Every mount as `HOST:TARGET[:ro]`, a kit's host mounts too (`sbx ls --json`, sbx 0.51, and
+    /// sandboxd's `host_mounts`); nil when sbx lists none, as for its own `sbx-kit-builder`.
     public var mounts: [String]?
+    /// The published ports (`sbx ls --json` and sandboxd's `/sandbox`, both only on a sandbox that
+    /// has some); nil when it has none, or when an entry has a shape not captured yet (an inactive
+    /// port of a stopped sandbox, PAD-163), so one such entry does not fail the whole list.
+    public var ports: [SbxPort]?
     /// Missing while sbx is still creating the sandbox.
     public let createdAt: Date?
 
@@ -58,11 +62,12 @@ extension SbxSandbox {
         lastUsedAt = try c.decodeIfPresent(Date.self, forKey: .lastUsedAt)
         workspaces = try c.decodeIfPresent([String].self, forKey: .workspaces) ?? []
         mounts = try c.decodeIfPresent([String].self, forKey: .mounts)
+        ports = try? c.decodeIfPresent([SbxPort].self, forKey: .ports)
         createdAt = try c.decodeIfPresent(Date.self, forKey: .createdAt)
     }
 }
 
-/// One entry of `sbx ports N --json`.
+/// One entry of `sbx ports N --json`, `sbx port ls N --json`, and a sandbox's `ports` in `sbx ls --json`.
 public struct SbxPort: Sendable, Equatable, Codable {
     public let hostIP: String
     public let hostPort: Int
@@ -291,6 +296,70 @@ public struct SbxTemplatePrune: Sendable, Equatable, Codable {
     }
 
     public let candidates: [Candidate]
+}
+
+/// `sbx diagnose --json` (check ids since sbx 0.54; captured on 0.55.0): sbx's own checks of its
+/// installation (backlog doc UI, Diagnose).
+public struct SbxDiagnosis: Sendable, Equatable, Codable {
+    public struct Check: Sendable, Equatable, Codable, Identifiable {
+        public enum Status: Sendable, Equatable {
+            case pass, warn, fail, skip
+            /// A status sbx did not have when this was captured.
+            case other(String)
+
+            /// Failed first, then warnings, what sbx could not tell, passed, skipped.
+            public var order: Int {
+                switch self {
+                case .fail: 0
+                case .warn: 1
+                case .other: 2
+                case .pass: 3
+                case .skip: 4
+                }
+            }
+        }
+
+        /// Stable, for scripts (`disk-space`); `name` is for display and may change.
+        public let id: String
+        public let name: String
+        /// `pass`, `warn`, `fail`, or `skip`.
+        public let statusText: String
+        public let message: String
+        /// More about the result, may be several lines; empty when there is none.
+        public let detail: String
+        /// What to do about it; empty when there is nothing to do.
+        public let hint: String
+
+        public var status: Status {
+            switch statusText {
+            case "pass": .pass
+            case "warn": .warn
+            case "fail": .fail
+            case "skip": .skip
+            default: .other(statusText)
+            }
+        }
+
+        enum CodingKeys: String, CodingKey {
+            case id, name, message, detail, hint
+            case statusText = "status"
+        }
+    }
+
+    public struct Summary: Sendable, Equatable, Codable {
+        public let pass: Int
+        public let warn: Int
+        public let fail: Int
+        public let skip: Int
+    }
+
+    public let checks: [Check]
+    public let summary: Summary
+
+    /// The checks that need a look first; within a status, in sbx's order.
+    public var sorted: [Check] {
+        checks.enumerated().sorted { ($0.element.status.order, $0.offset) < ($1.element.status.order, $1.offset) }.map(\.element)
+    }
 }
 
 /// `sbx settings get KEY --json` and the entries of `sbx settings ls --json`.

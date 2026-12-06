@@ -1,7 +1,7 @@
 #!/bin/bash
 #MISE description="Capture sbx and llmman CLI output on the operator's Mac, for fixtures (the M0 capture)"
 #USAGE arg "<phase>" help="readonly first, then lifecycle, models; v3 for sbx >= 0.51 kits and sbx env (PAD-73.1), kits for Paddock's own kits (PAD-73.2)" {
-#USAGE   choices "readonly" "lifecycle" "models" "v3" "kits" "mounts" "sessions-hostmount" "sessions-env"
+#USAGE   choices "readonly" "lifecycle" "models" "v3" "kits" "mounts" "sessions-hostmount" "sessions-env" "ports"
 #USAGE }
 #USAGE arg "[parts]" help="kits only: a comma-separated choice of status, voice, browser, gateway, claude, opencode (all when left out)"
 # M0 CLI contract spike. Run on the operator's Mac, from the repo root.
@@ -11,6 +11,7 @@
 #   mise run capture:cli mounts      # can a folder be added to an existing sandbox without a recreate? (throwaway sandboxes)
 #   mise run capture:cli sessions-hostmount  # does a kit's host-mount@1 with --mount keep them in a folder on this Mac?
 #   mise run capture:cli sessions-env    # the same through sbx env: an overlay's kits and mounts: (PAD-130)
+#   mise run capture:cli ports       # sbx port publish, ls, unpublish, and a stopped sandbox's inactive ports (throwaway sandbox; PAD-163)
 #   mise run capture:cli models      # enables sbx --model (asks), runs a tiny local model, probes llmman from inside
 #
 # Output goes to .tmp/captures/ (gitignored, outside the Swift package); throwaway projects to .tmp/capture-projects/.
@@ -174,6 +175,12 @@ phase_readonly() {
   cap sbx-diagnose json sbx diagnose --format json
   cap sbx-policy-check-network json sbx policy check network example.com:443 --json
   cap sbx-policy-check-network-plain txt sbx policy check network example.com:443
+  # an allowed host names the rule that allowed it (sbx 0.54); with -v the action and resource too
+  cap sbx-policy-check-network-allowed json sbx policy check network api.anthropic.com:443 --json
+  cap sbx-policy-check-network-allowed-verbose json sbx policy check network api.anthropic.com:443 --json --verbose
+  cap sbx-policy-check-network-allowed-plain txt sbx policy check network api.anthropic.com:443 --verbose
+  cap sbx-policy-check-network-url json sbx policy check network --json https://api.anthropic.com/v1/messages
+  cap sbx-policy-check-network-bad json sbx policy check network --json 'not a host'
   # per sandbox: the first running one, and the first stopped one (inactive port mappings)
   local box state
   for state in running stopped; do
@@ -183,6 +190,8 @@ phase_readonly() {
     cap "sbx-inspect-$state-format" json sbx inspect "$box" --format json
     cap "sbx-port-ls-$state" json sbx port ls "$box" --json
     cap "sbx-port-ls-$state-plain" txt sbx port ls "$box"
+    cap "sbx-policy-check-network-$state-allowed" json sbx policy check network --sandbox "$box" api.anthropic.com:443 --json
+    cap "sbx-policy-check-network-$state-denied" json sbx policy check network --sandbox "$box" example.com:443 --json
   done
 
   log "llmman: how sandboxd runs it (risk 4, 5)"
@@ -304,6 +313,56 @@ phase_lifecycle() {
 # Whether a folder can be added to a sandbox that exists (sbx 0.51's secret help speaks of "mounts
 # added to a running sandbox later"; no command says how). Each try is followed by sbx ls and a
 # look from inside, so the captures show what each did. Throwaway sandboxes, removed at the end.
+# sbx port (0.54): what publish and unpublish take and print, and how a stopped sandbox's kept
+# ports are listed (inactive), by `sbx port ls`, the deprecated `sbx ports`, and `sbx ls` (PAD-163).
+phase_ports() {
+  local dir="$TESTDIR/ports" box="$RUN_ID-ports"
+  log "will create sandbox $box in $dir, publish ports 18471 to 18473 on loopback, stop it, and remove it"
+  confirm "Proceed?" || return 0
+  mkdir -p "$dir"
+  echo "ports" > "$dir/README.md"
+  trap 'sbx rm --force "$RUN_ID-ports" >/dev/null 2>&1' EXIT
+  cap ports-sbx-version json sbx version --json
+  cap ports-create txt sbx create --name "$box" --no-progress shell "$dir"
+  cap ports-run txt sbx run --detach --name "$box"
+
+  look() {
+    cap "ports-$1-port-ls" json sbx port ls "$box" --json
+    cap "ports-$1-port-ls-plain" txt sbx port ls "$box"
+    cap "ports-$1-ports-old" json sbx ports "$box" --json
+    cap "ports-$1-ls" json sbx ls --json
+  }
+
+  log "1. publish: Paddock's spec (loopback IPv4), both families, and an ephemeral host port"
+  cap ports-publish json sbx port publish "$box" 127.0.0.1:18471:8001 --json
+  cap ports-publish-plain txt sbx port publish "$box" 127.0.0.1:18472:8002
+  cap ports-publish-tcp json sbx port publish "$box" 18473:8003/tcp --json
+  cap ports-publish-ephemeral json sbx port publish "$box" 8004 --json
+  cap ports-publish-again json sbx port publish "$box" 127.0.0.1:18471:8001 --json
+  cap ports-publish-overlap json sbx port publish "$box" 0.0.0.0:18471:8005 --json
+  look published
+
+  log "2. stopped: the kept ports are inactive"
+  cap ports-stop txt sbx stop "$box"
+  look stopped
+
+  log "3. started again, then unpublish: with the host IP as Paddock passes it, IPv6, host:sandbox, and the sandbox port alone"
+  cap ports-run-again txt sbx run --detach --name "$box"
+  look restarted
+  cap ports-unpublish-ip json sbx port unpublish "$box" 127.0.0.1:18471:8001 --json
+  cap ports-unpublish-ipv6 json sbx port unpublish "$box" '[::1]:18473:8003' --json
+  cap ports-unpublish-ipv6-bare json sbx port unpublish "$box" ::1:18473:8003 --json
+  look after-ip
+  cap ports-unpublish-hostport json sbx port unpublish "$box" 18472:8002 --json
+  cap ports-unpublish-port json sbx port unpublish "$box" 8003 --json
+  cap ports-unpublish-gone json sbx port unpublish "$box" 18472:8002 --json
+  look after-all
+
+  log "remove"
+  cap ports-rm json sbx rm --force --json "$box"
+  trap - EXIT
+}
+
 phase_mounts() {
   local dir="$TESTDIR/mounts" cli="$RUN_ID-mnt" env="$RUN_ID-mntenv"
   log "will create sandboxes $cli and $env in $dir, try to add a folder to each, then remove them"
@@ -886,8 +945,9 @@ case "${1:-}" in
   v3) phase_v3 ;;
   kits) M0_ONLY="${2:-}" phase_kits || exit 1 ;;
   mounts) phase_mounts ;;
+  ports) phase_ports ;;
   sessions-hostmount) phase_sessions_hostmount ;;
   sessions-env) phase_sessions_env ;;
-  *) echo "usage: $0 readonly|lifecycle|models|v3|kits [status,voice,browser,gateway,claude,opencode]|mounts|sessions-hostmount|sessions-env"; exit 2 ;;
+  *) echo "usage: $0 readonly|lifecycle|models|v3|kits [status,voice,browser,gateway,claude,opencode]|mounts|sessions-hostmount|sessions-env|ports"; exit 2 ;;
 esac
 log "done. Fixtures in $FIX"

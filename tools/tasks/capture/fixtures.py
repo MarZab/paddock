@@ -278,6 +278,16 @@ def main():
             c["name"] = clean_image(c["name"])
         write("sbx/template-prune-dry-run.json", prune)
 
+    # sbx diagnose (PAD-166): a check's detail may name sandboxes and paths; the process list is cut to two lines
+    if (RAW / "sbx-diagnose.json").exists():
+        report = load_json("sbx-diagnose.json")
+        for check in report["checks"]:
+            for key in ("message", "detail", "hint"):
+                check[key] = s.text(check[key])
+            if check["id"] == "host-processes":
+                check["detail"] = "\n".join(check["detail"].split("\n")[:2])
+        write("sbx/diagnose.json", report)
+
     sandboxd_fixtures(s, clean_rule, clean_log, clean_approval)
 
     # llmman

@@ -4,6 +4,7 @@ One line per change, newest first, grouped by the day of the version (yymmdd, as
 
 ## Unreleased
 
+- PAD-166 System > Diagnose lists sbx's own checks of its installation (sbx diagnose).
 - PAD-165 Templates shows what sbx takes on disk and removes its unused images after a list of them (sbx 0.55).
 - PAD-162 Reads go through sandboxd's socket again with sbx 0.55 (API 0.58).
 - PAD-160 Shells, in the sandbox and on this Mac, have a row in the sidebar, named by their program, else by their directory.

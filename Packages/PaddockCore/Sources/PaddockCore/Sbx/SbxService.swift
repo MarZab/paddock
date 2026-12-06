@@ -67,8 +67,8 @@ public actor SbxService {
         try await reads.sandboxes()
     }
 
-    /// `sbx ls --json` from the CLI itself: the only read that lists a kit's host mounts
-    /// (`SbxSandbox.mounts`; sandboxd's socket does not).
+    /// `sbx ls --json` from the CLI itself, for what Paddock reads back after a create
+    /// (`SbxSandbox.mounts`, `ClaudeSessions`): sbx's own answer, whatever serves the other reads.
     public func sandboxesWithMounts() async throws -> [SbxSandbox] {
         try await cli.query([SbxSandbox].self, ["ls", "--json"])
     }
@@ -103,6 +103,12 @@ public actor SbxService {
     /// `sbx template prune --dry-run --json`: what a prune would remove, removing nothing.
     public func templatePrunePreview(all: Bool) async throws -> SbxTemplatePrune {
         try await cli.query(SbxTemplatePrune.self, TemplateUsage.pruneArguments(all: all, dryRun: true))
+    }
+
+    /// `sbx diagnose --json`: sbx's checks of its own installation. Read-only; never `--upload`.
+    /// The exit code with a failed check was not captured, so a report is read whatever it is.
+    public func diagnose() async throws -> SbxDiagnosis {
+        try await cli.query(SbxDiagnosis.self, ["diagnose", "--json"], whateverExitCode: true)
     }
 
     public func modelFeature() async throws -> SbxSetting<SbxModelFeature> {
@@ -154,8 +160,13 @@ struct SbxCLI: Sendable {
         return result.stdout
     }
 
-    func query<T: Decodable>(_ type: T.Type, _ arguments: [String]) async throws -> T {
+    /// `whateverExitCode`: for a command that reports with its exit code too; output that decodes
+    /// is the answer, and only output that does not is the failure.
+    func query<T: Decodable>(_ type: T.Type, _ arguments: [String], whateverExitCode: Bool = false) async throws -> T {
         let result = try await runner.run(sbx, arguments: arguments)
+        if whateverExitCode, result.exitCode != 0, let answer = try? JSONCoding.decode(type, from: result.stdout) {
+            return answer
+        }
         guard result.exitCode == 0 else {
             throw SbxError.commandFailed(arguments: arguments, exitCode: result.exitCode, stderr: result.stderrText)
         }

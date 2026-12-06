@@ -4,6 +4,7 @@ title: 'Use sbx port ls, publish and unpublish instead of the deprecated sbx por
 status: To Do
 assignee: []
 created_date: '2026-12-06 16:53'
+updated_date: '2026-12-06 17:11'
 labels: []
 dependencies: []
 type: chore
@@ -24,3 +25,9 @@ sbx 0.54 added `sbx port ls <SANDBOX>`, `sbx port publish <SANDBOX> [HOST_IP:]HO
 - [ ] #4 A refused overlapping mapping gives the operator a message that names the conflict
 - [ ] #5 The minimum sbx version, README and docs match what the new commands need
 <!-- AC:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+2026-12-06: not switched yet. mise run capture:cli ports (new phase, throwaway sandbox) records what sbx port publish and unpublish take and print (Paddock passes HOST_IP:HOST_PORT:SANDBOX_PORT; unpublish with a host IP and with ::1 is not documented), how a stopped sandbox lists its kept ports as inactive in sbx port ls, sbx ports and sbx ls, and the overlap refusal. The deprecated sbx ports already asks sandboxd with include_inactive=true, so an inactive entry may fail SbxPort decoding today. Plan after the capture: commands by sbx version (port from 0.54, ports before), so the minimum stays 0.51.
+<!-- SECTION:NOTES:END -->
