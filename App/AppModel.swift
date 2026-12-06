@@ -96,6 +96,13 @@ final class AppModel {
     private(set) var snapshots: [String: SandboxSnapshot] = [:]
     /// `sbx policy ls --json`, for the per-sandbox denies Paddock proposes.
     private(set) var globalRules: [SbxPolicyRule] = []
+    /// Newer builds of paddock.yaml's pinned Docker Hub kits, by kit name, for the kit picker
+    /// (backlog doc Kits, Newer builds).
+    /// Set only by `AppModel+Kits`.
+    var kitUpdates: [String: KitUpdate] = [:]
+    /// The same for the projects' `sbxenv.yaml` catalog kits, by source.
+    var environmentKitUpdates: [String: KitUpdate] = [:]
+    @ObservationIgnored let kitUpdateCheck = KitUpdateCheck(transport: HTTPDockerHubTransport())
 
     /// Its runner also serves every sbx read (`probe.reads(for:)`): those end after `readTimeout`.
     private let probe = StatusProbe(runner: FoundationProcessRunner(timeout: AppModel.readTimeout))
@@ -682,7 +689,8 @@ final class AppModel {
         if exists && snapshots[project.name] == nil { return [] }
         let expectedKits: Result<[String], KitError>
         do throws(KitError) {
-            expectedKits = .success(try project.resolvedKits(appConfig, paths: paths, projectFolders: projectFolders).map(\.recorded))
+            expectedKits = .success(try project.resolvedKits(appConfig, paths: paths, projectFolders: projectFolders,
+                                                             projectKits: confirmedProjectKits(project)).map(\.recorded))
         } catch {
             expectedKits = .failure(error)
         }
@@ -694,32 +702,6 @@ final class AppModel {
         let record = environment.flatMap { $0.fingerprint == project.approvedEnvironment ? $0.record : nil }
         return SandboxSync.diff(project: current, snapshot: exists ? snapshots[project.name] : nil, globalRules: globalRules, app: appConfig,
                                 expectedKits: expectedKits, environment: record, claudeSessions: claudeSessionsFolder(of: project))
-    }
-
-    /// What the kit field did: added a kit to Paddock's config (its name, for the picker to
-    /// select), or added a catalog kit to the project's `sbxenv.yaml`.
-    enum AddedKit {
-        case paddock(String)
-        case projectFile(String)
-    }
-
-    /// The kit field (backlog doc Kits, Adding a kit): a catalog kit (a contrib kit's name or a
-    /// `docker.io/sbx/...` reference) goes to the project's `sbxenv.yaml` when it has one, so the
-    /// file stays the whole setup for `sbx env run`; anything else, and any kit for a project
-    /// without the file, goes to paddock.yaml. Throws what the field shows.
-    func addKit(_ text: String, for project: Project?) throws -> AddedKit {
-        if let project, environment(of: project) != nil, let reference = ProjectKitFile.catalogReference(text) {
-            // Confirmed before the change: the operator's own addition is confirmed with it. A file
-            // with changes they have not seen still asks (they are not confirmed along).
-            let wasConfirmed = !needsConfirmation(for: project)
-            try ProjectKitFile.add(reference, folder: project.folder)
-            readProjectFiles()
-            if wasConfirmed, let current = self.project(named: project.name) {
-                approveEnvironment(current, declined: Set(current.declinedHosts))
-            }
-            return .projectFile(reference)
-        }
-        return .paddock(try addKit(text))
     }
 
     /// Adds a kit to Paddock's config from the kit field (a contrib kit's name or a `--kit` reference)
@@ -1099,13 +1081,21 @@ final class AppModel {
     /// the project files (Refresh, the app coming to the front) and right before an action uses it.
     private var environmentCache: [String: CachedEnvironment] = [:]
 
-    private func readEnvironment(of project: Project) -> CachedEnvironment {
+    private func environmentContext(for project: Project) -> ProjectEnvironment.Context {
         let others = Dictionary(allProjects.filter { $0.name != project.name }.map { ($0.name, $0.folder) },
                                 uniquingKeysWith: { first, _ in first })
-        let context = ProjectEnvironment.Context(
+        return ProjectEnvironment.Context(
             folderPolicy: FolderPolicy(home: NSHomeDirectory(), paddockConfigDirectory: paths.configDirectory),
             app: appConfig, otherProjects: others)
-        return CachedEnvironment(environment: ProjectEnvironment.read(folder: project.folder, context: context))
+    }
+
+    private func readEnvironment(of project: Project) -> CachedEnvironment {
+        CachedEnvironment(environment: ProjectEnvironment.read(folder: project.folder, context: environmentContext(for: project)))
+    }
+
+    /// The project's environment as `data` (bytes already in hand) reads, its kit folders from disk.
+    func checkEnvironment(data: Data, of project: Project) -> ProjectEnvironment {
+        ProjectEnvironment.check(data: data, folder: FolderPolicy.canonical(project.folder), context: environmentContext(for: project))
     }
 
     /// Reads every project's `sbxenv.yaml` again, or (`onlyMissing`) only the ones not read yet.
@@ -1709,11 +1699,15 @@ final class AppModel {
 
     /// The operator confirms the project's current `sbxenv.yaml` (and own kits), declining `declined`
     /// runtime hosts. Refused entries cannot be confirmed.
-    func approveEnvironment(_ project: Project, declined: Set<String>) {
-        guard withSaved(project, { self.approveEnvironment($0, declined: declined) }) else { return }
+    /// With `environment`, that very version is confirmed, not what the file holds by now (the
+    /// sandbox can write it): the caller read it from bytes it had in hand.
+    func approveEnvironment(_ project: Project, declined: Set<String>, environment: ProjectEnvironment? = nil) {
+        guard withSaved(project, { self.approveEnvironment($0, declined: declined, environment: environment) }) else { return }
         reloadConfig()
         readProjectFiles()
-        guard let review = environmentReview(for: project), review.canApprove else { return }
+        let review = environment.map { EnvironmentReview.make($0, project: project, globalRules: globalRules) }
+            ?? environmentReview(for: project)
+        guard let review, review.canApprove else { return }
         let approved = review.approve(project, declined: declined)
         do {
             try projectDirectory.save(approved)

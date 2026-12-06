@@ -255,8 +255,10 @@ struct RecordingCreateTests {
         created.sandboxKits = ["docker.io/sbx/claude:latest"]
         created.sandboxEnvironment = "abc"
         created.sandboxEnvironmentRecord = try JSONDecoder().decode(EnvironmentRecord.self, from: Data(#"{"pieces": {"sbxenv.yaml:agent": "ab12"}}"#.utf8))
+        created.sandboxEnvironmentKits = ["./tools/sandbox/app": "0.2.0"]
         created.sandboxClaudeSessions = "/d/sessions/paddock-app/claude"
         let updated = try #require(saved.recordingCreate(created))
+        #expect(updated.sandboxEnvironmentKits == ["./tools/sandbox/app": "0.2.0"])
         #expect(updated.sandboxKits == created.sandboxKits && updated.sandboxEnvironment == "abc")
         #expect(updated.sandboxEnvironmentRecord == created.sandboxEnvironmentRecord)
         #expect(updated.sandboxClaudeSessions == "/d/sessions/paddock-app/claude")

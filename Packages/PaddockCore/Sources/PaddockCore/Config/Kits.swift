@@ -11,7 +11,7 @@ public struct Kit: Sendable, Equatable {
     public enum Source: Sendable, Equatable {
         /// One of Paddock's own kits, written to `~/.config/paddock/kits/<name>` before create.
         case builtin(BuiltinKit)
-        /// Anything `sbx create --kit` takes: an image reference (`docker.io/sbx/playwright-kit:1.61.1`),
+        /// Anything `sbx create --kit` takes: an image reference (`docker.io/sbx/playwright:1.65.2-0`),
         /// a `git+https://` URL, or an absolute local path.
         case reference(String)
     }
@@ -128,7 +128,7 @@ public enum KitSelection {
         var queue = Array(names)
         while let name = queue.popLast() {
             guard result.insert(name).inserted else { continue }
-            queue += app.kits[name]?.needs ?? []
+            queue += app.kit(named: name)?.needs ?? []
         }
         return result
     }
@@ -140,7 +140,7 @@ public enum KitSelection {
         var changed = true
         while changed {
             changed = false
-            for name in names where !gone.contains(name) && !(app.kits[name]?.needs ?? []).allSatisfy({ !gone.contains($0) }) {
+            for name in names where !gone.contains(name) && !(app.kit(named: name)?.needs ?? []).allSatisfy({ !gone.contains($0) }) {
                 gone.insert(name)
                 changed = true
             }
@@ -154,7 +154,7 @@ public enum KitSelection {
                                paths: PaddockPaths, projectFolders: [String]) throws(KitError) -> [ResolvedKit] {
         var resolved: [ResolvedKit] = []
         for name in try ordered(names, agent: agent, app: app, projectFolders: projectFolders) {
-            guard let kit = app.kits[name] else { throw .unknownKit(name) }
+            guard let kit = app.kit(named: name) else { throw .unknownKit(name) }
             switch kit.source {
             case .builtin(let builtin):
                 resolved.append(ResolvedKit(name: name, argument: BuiltinKits.directory(builtin, in: paths), builtin: builtin,
@@ -177,7 +177,7 @@ public enum KitSelection {
         // Needs first; a cycle cannot happen (AppConfig.validate refuses one).
         func place(_ name: String) throws(KitError) {
             guard !placed.contains(name) else { return }
-            guard let kit = app.kits[name] else { throw .unknownKit(name) }
+            guard let kit = app.kit(named: name) else { throw .unknownKit(name) }
             guard kit.isOffered(for: agent) else { throw .notForAgent(kit: name, agent: agent.sbxAgent) }
             for need in kit.needs {
                 guard chosen.contains(need) else { throw .missingNeed(kit: name, needs: need) }
@@ -223,14 +223,26 @@ extension AppConfig {
         "voice": Kit(source: .builtin(.voice),
                      summary: "Talk with the agent: it speaks, asks you things out loud, and helps dictation spell its names",
                      needs: ["status"]),
-        // sbx's v3 build 1.61.1, pinned by digest: its tags move.
-        "playwright": Kit(source: .reference(Kit.contribReference("playwright") + ":1.61.1@sha256:d60c965e2ee124128e611f9ea95ea36e240c1db8dd3017f890622c5091492287"),
-                          summary: "Playwright 1.61 and headless Chromium, for end-to-end tests the agent writes and runs",
+        // sbx's v3 build 1.65.2-0, pinned by digest: its tags move (PAD-155).
+        "playwright": Kit(source: .reference(Kit.contribReference("playwright") + ":1.65.2-0@sha256:bcaa75e09459c691593e91621a3a81e8c98e90b7b3c36b86d33f2282f303ac3e"),
+                          summary: "Playwright 1.65 and headless Chromium, for end-to-end tests the agent writes and runs",
                           needs: ["node"]),
-        // sbx's v3 build 2026.5.2, pinned by digest: its tags move. Off by default.
-        "mise": Kit(source: .reference(Kit.contribReference("mise") + ":2026.5.2@sha256:c5fe07daed708f4a3c56d785439104f94d4dd3423f0b689a8217d5737b1e11f4"),
-                    summary: "mise, so the project's mise.toml installs its pinned tools in the sandbox"),
     ]
+}
+
+extension AppConfig {
+    /// sbx kits that were defaults once: a project that chose one then still gets it, as sbx's
+    /// contrib kit following its latest, unless paddock.yaml defines the name (`kit(named:)`). New
+    /// projects are not offered it. `mise` went in PAD-155.
+    public static let retiredDefaultKits: Set<String> = ["mise"]
+
+    /// The kit of that name: paddock.yaml's (with the defaults), or a retired default's
+    /// stand-in. Everything that resolves a project's chosen kits uses this, not `kits[name]`.
+    public func kit(named name: String) -> Kit? {
+        if let kit = kits[name] { return kit }
+        guard Self.retiredDefaultKits.contains(name) else { return nil }
+        return Kit(source: .reference(Kit.contribReference(name)), summary: "No longer built in; sbx's latest, for projects that chose it")
+    }
 }
 
 extension Kit {
@@ -287,12 +299,29 @@ public enum AppConfigFile {
     public enum Problem: Error, Equatable, CustomStringConvertible {
         /// `kits:` is written in a form Paddock does not insert into (`kits: {}` on one line, say).
         case kitsNotABlock
+        /// paddock.yaml has an entry of that name already, which Paddock does not change.
+        case kitInFile(String)
 
         public var description: String {
             switch self {
             case .kitsNotABlock: "kits: in paddock.yaml is not a block of kits; add the kit by hand"
+            case .kitInFile(let name): "paddock.yaml has an entry for \(name); set its source there"
             }
         }
+    }
+
+    /// The operator chose a newer build of a pinned kit (`KitUpdate`, backlog doc Kits, Newer
+    /// builds): `NAME:` with that `source` at the end of `kits:`. Only when paddock.yaml has no
+    /// entry of that name (a default kit or none); a hand-written entry is the operator's to change.
+    public static func useKit(_ update: KitUpdate, path: String) throws {
+        let current = FileManager.default.contents(atPath: path).map { String(decoding: $0, as: UTF8.self) }
+        if let current, AppConfig.hasKitEntry(update.kit, in: Data(current.utf8)) {
+            throw Problem.kitInFile(update.kit)
+        }
+        let file = try insertingKit(update.kit, source: update.reference, into: current ?? template,
+                                    comment: "Newer build, chosen in Paddock (was \(update.current)).")
+        _ = try AppConfig.load(from: Data(file.utf8))
+        try write(file, to: path)
     }
 
     /// Adds a kit for the kit field and returns its name: `NAME:` under `kits:` in `paddock.yaml`,
@@ -315,12 +344,13 @@ public enum AppConfigFile {
 
     /// `text` with the kit added at the end of its top-level `kits:` block, or a new `kits:` block
     /// at the end. Lines are only added, never changed.
-    static func insertingKit(_ name: String, source: String?, into text: String) throws(Problem) -> String {
+    static func insertingKit(_ name: String, source: String?, into text: String,
+                             comment: String = "Added from Paddock's kit field.") throws(Problem) -> String {
         var lines = text.components(separatedBy: "\n")
         if lines.last == "" { lines.removeLast() }
         // `name` is a kit name (letters, digits, hyphens) and `source` has no quotes, backslashes,
         // or whitespace (`Kit.parseInput`), so neither needs escaping.
-        var entry = ["  # Added from Paddock's kit field."]
+        var entry = ["  # \(comment)"]
         entry.append(source.map { "  \(name):\n    source: \"\($0)\"" } ?? "  \(name): {}")
         let isTopLevel = { (line: String) in
             guard let first = line.first else { return false }
@@ -391,7 +421,7 @@ public enum AppConfigFile {
 
         # sbx kits a project's sandbox can be created with, chosen per project (New Project sheet, or
         # the Kits row on its Info tab). Built in: browser (needs playwright), playwright,
-        # status, voice (needs status), mise.
+        # status, voice (needs status).
         # A kit with no keys is sbx's kit of that name from github.com/docker/sbx-kits-contrib
         # (docker.io/sbx/NAME, sbx's v3 build, which follows its latest; set source with a digest to pin it).
         # Kits Paddock's kit field adds go at the end of this block.

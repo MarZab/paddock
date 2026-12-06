@@ -115,7 +115,8 @@ public struct ProjectRunner: Sendable {
         try Self.checkModel(provider, installed: models)
         let kits: [ResolvedKit]
         do {
-            kits = try project.resolvedKits(app, paths: paths, projectFolders: projectFolders + [project.folder])
+            kits = try project.resolvedKits(app, paths: paths, projectFolders: projectFolders + [project.folder],
+                                            projectKits: environment?.kits.map(\.source) ?? [])
         } catch {
             throw ProjectRunError.kit(error)
         }
@@ -213,6 +214,9 @@ public struct ProjectRunner: Sendable {
         created.sandboxKits = kits.map(\.recorded)
         created.sandboxEnvironment = environment?.fingerprint
         created.sandboxEnvironmentRecord = environment?.record
+        created.sandboxEnvironmentKits = environment.map { environment in
+            Dictionary(environment.kits.compactMap { kit in kit.version.map { (kit.source, $0) } }, uniquingKeysWith: { first, _ in first })
+        }
         created.sandboxClaudeSessions = sessionsFolder
         return created
     }

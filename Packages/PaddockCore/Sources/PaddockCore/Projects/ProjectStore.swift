@@ -64,6 +64,9 @@ public struct Project: Sendable, Equatable, Codable, Identifiable {
     /// The same version piece by piece (`EnvironmentRecord`), so the recreate item can say what
     /// changed; nil for a sandbox created before Paddock kept it (PAD-103).
     public var sandboxEnvironmentRecord: EnvironmentRecord?
+    /// The version of each `sbxenv.yaml` kit at create, by source (`ProjectEnvironment.Kit.version`),
+    /// for the Kits card; nil for a sandbox created before Paddock kept it (PAD-155).
+    public var sandboxEnvironmentKits: [String: String]?
     /// The `[kits]` sections the operator chose (backlog doc Kits); nil in files from before kits,
     /// which get what Paddock always added (`KitSelection.legacy`).
     public var kits: [String]?
@@ -118,7 +121,7 @@ public struct Project: Sendable, Equatable, Codable, Identifiable {
 
     private enum CodingKeys: String, CodingKey {
         case id, name, folder, agent, provider, cloneMode, gatewayPort, approvedEnvironment, declinedHosts, sandboxEnvironment
-        case sandboxEnvironmentRecord
+        case sandboxEnvironmentRecord, sandboxEnvironmentKits
         case kits, kitChoice, sandboxKits, ignoredSuggestions
         case terminalTheme, extraFolders, keepsClaudeSessions, sandboxClaudeSessions, group
     }
@@ -139,6 +142,7 @@ public struct Project: Sendable, Equatable, Codable, Identifiable {
         declinedHosts = try c.decodeIfPresent([String].self, forKey: .declinedHosts) ?? []
         sandboxEnvironment = try c.decodeIfPresent(String.self, forKey: .sandboxEnvironment)
         sandboxEnvironmentRecord = try c.decodeIfPresent(EnvironmentRecord.self, forKey: .sandboxEnvironmentRecord)
+        sandboxEnvironmentKits = try c.decodeIfPresent([String: String].self, forKey: .sandboxEnvironmentKits)
         kits = try c.decodeIfPresent([String].self, forKey: .kits)
         kitChoice = try c.decodeIfPresent(Int.self, forKey: .kitChoice)
         sandboxKits = try c.decodeIfPresent([String].self, forKey: .sandboxKits)
@@ -170,11 +174,17 @@ extension Project {
         return kept + added
     }
 
-    /// The `--kit` values the project's sandbox gets (`KitSelection.resolve`).
-    public func resolvedKits(_ app: AppConfig, paths: PaddockPaths, projectFolders: [String]) throws(KitError) -> [ResolvedKit] {
+    /// The `--kit` values the project's sandbox gets (`KitSelection.resolve`). `projectKits` are the
+    /// sources of its `sbxenv.yaml` kits, which have priority: a kit of Paddock's from the same
+    /// image is left out (sbx gets each kit once), and Paddock's kits that need it get the
+    /// project's (backlog doc Kits, Project kits).
+    public func resolvedKits(_ app: AppConfig, paths: PaddockPaths, projectFolders: [String],
+                             projectKits: [String] = []) throws(KitError) -> [ResolvedKit] {
         guard let agent = app.agents[agent] else { return [] }
-        return try KitSelection.resolve(chosenKits(app), agent: agent, usesGateway: usesGateway(app), app: app,
-                                        paths: paths, projectFolders: projectFolders)
+        let resolved = try KitSelection.resolve(chosenKits(app), agent: agent, usesGateway: usesGateway(app), app: app,
+                                                paths: paths, projectFolders: projectFolders)
+        let projects = Set(projectKits.map(KitVersion.repository(of:)))
+        return resolved.filter { $0.builtin != nil || !projects.contains(KitVersion.repository(of: $0.argument)) }
     }
 }
 
@@ -188,6 +198,7 @@ extension Project {
         updated.sandboxKits = created.sandboxKits
         updated.sandboxEnvironment = created.sandboxEnvironment
         updated.sandboxEnvironmentRecord = created.sandboxEnvironmentRecord
+        updated.sandboxEnvironmentKits = created.sandboxEnvironmentKits
         updated.sandboxClaudeSessions = created.sandboxClaudeSessions
         return updated == self ? nil : updated
     }

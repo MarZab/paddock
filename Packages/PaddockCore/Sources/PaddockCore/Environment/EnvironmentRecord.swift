@@ -44,6 +44,11 @@ public struct EnvironmentRecord: Sendable, Equatable, Codable {
         SHA256.hash(data: data).prefix(12).map { String(format: "%02x", $0) }.joined()
     }
 
+    /// The pieces that are files of the project's own kits (not keys of `sbxenv.yaml`).
+    public var kitPieces: [String: String] {
+        pieces.filter { !$0.key.hasPrefix(Self.filePrefix) && $0.key != SbxEnvFile.fileName }
+    }
+
     /// What differs from `earlier`, one phrase per file, for the sync item; empty when nothing does.
     /// "sbxenv.yaml (kits, network)", "kit ./tools/sandbox/app (install.sh changed, run.sh added)".
     public func changes(since earlier: EnvironmentRecord) -> [String] {

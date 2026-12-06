@@ -51,12 +51,12 @@ struct KitsTests {
         // a name alone is sbx's contrib kit (the v2 build)
         #expect(config.kits["gh"]?.source == .reference("docker.io/sbx/gh"))
         #expect(config.kits["opencode"] == nil)
-        // mise is a default, off unless chosen
-        #expect(config.kits["mise"]?.recommended == false)
+        // mise is no default (PAD-155)
+        #expect(config.kits["mise"] == nil)
     }
 
-    @Test func onlyPaddocksKitsPlaywrightAndMiseAreDefaults() {
-        #expect(Set(AppConfig.defaultKits.keys) == ["base", "browser", "browser-mcp", "playwright", "status", "voice", "mise", "node"])
+    @Test func onlyPaddocksKitsAndPlaywrightAreDefaults() {
+        #expect(Set(AppConfig.defaultKits.keys) == ["base", "browser", "browser-mcp", "playwright", "status", "voice", "node"])
     }
 
     @Test func unknownKitKeysAreReported() throws {
@@ -128,6 +128,36 @@ struct KitsTests {
         #expect(try KitSelection.resolve(["status", "node"], agent: .openCode, usesGateway: true, app: app, paths: paths, projectFolders: [])
             .map(\.name) == ["node", "status"])
         #expect(try KitSelection.resolve([], agent: .claudeCode, usesGateway: false, app: app, paths: paths, projectFolders: []).isEmpty)
+    }
+
+    @Test func theProjectsOwnKitHasPriority() throws {
+        let project = Project(name: "p", folder: "/Users/op/p", kits: ["browser", "playwright", "node", "base"])
+        let app = AppConfig()
+        let all = try project.resolvedKits(app, paths: paths, projectFolders: []).map(\.name)
+        #expect(all.contains("playwright"))
+        // the project's sbxenv.yaml lists playwright (another build): Paddock's is left out, and
+        // the browser kit that needs it still resolves
+        let kits = try project.resolvedKits(app, paths: paths, projectFolders: [], projectKits: ["docker.io/sbx/playwright:1.66.0", "./tools/x"])
+        #expect(kits.map(\.name) == all.filter { $0 != "playwright" })
+        // named without docker.io/, it is the same image
+        let short = try project.resolvedKits(app, paths: paths, projectFolders: [], projectKits: ["sbx/playwright:1.66.0"])
+        #expect(short.map(\.name) == all.filter { $0 != "playwright" })
+    }
+
+    @Test func aProjectThatChoseMiseStillGetsItsLatest() throws {
+        // mise was a default until PAD-155: a project that chose it gets sbx's latest
+        let app = AppConfig()
+        #expect(app.kits["mise"] == nil && !KitSelection.preselected(agent: .claudeCode, app: app).contains("mise"))
+        let kits = try KitSelection.resolve(["mise"], agent: .claudeCode, usesGateway: false, app: app, paths: paths, projectFolders: [])
+        #expect(kits.map(\.argument) == ["docker.io/sbx/mise"])
+        // paddock.yaml's own mise wins
+        let pinned = try load("kits:\n  mise:\n    source: docker.io/sbx/mise:2026.5.2\n").config
+        #expect(try KitSelection.resolve(["mise"], agent: .claudeCode, usesGateway: false, app: pinned, paths: paths, projectFolders: [])
+            .map(\.argument) == ["docker.io/sbx/mise:2026.5.2"])
+        // only retired defaults: any other unknown name is still an error
+        #expect(throws: KitError.unknownKit("gh")) {
+            try KitSelection.resolve(["gh"], agent: .claudeCode, usesGateway: false, app: app, paths: paths, projectFolders: [])
+        }
     }
 
     @Test func resolvingChecksEveryKit() throws {

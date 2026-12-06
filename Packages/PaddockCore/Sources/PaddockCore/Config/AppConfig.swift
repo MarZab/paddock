@@ -215,6 +215,12 @@ extension AppConfig {
         return nil
     }
 
+    /// Whether `paddock.yaml` has an entry of that name under `kits:` (false for a file that does
+    /// not parse; loading it says why).
+    static func hasKitEntry(_ name: String, in data: Data) -> Bool {
+        (try? yamlTree(data))?["kits"]?[name] != nil
+    }
+
     /// `paddock.yaml` as a tree: a known section whose keys are all commented out (`models:`
     /// alone) is absent, and a kit without keys (`gh:`) is an empty section.
     static func yamlTree(_ data: Data) throws -> JSONValue {
@@ -316,7 +322,16 @@ private struct RawKit: Decodable {
             }
             kit = Kit(source: .builtin(builtinKit))
         case (nil, let source?):
-            kit = Kit(source: .reference(source))
+            // Another build of a default reference kit's image (a newer playwright) keeps what it
+            // needs and its summary (PAD-155); another image, or one in place of Paddock's own,
+            // is a kit of its own.
+            if let base, case .reference(let baseSource) = base.source,
+               KitVersion.repository(of: source) == KitVersion.repository(of: baseSource) {
+                kit = base
+                kit.source = .reference(source)
+            } else {
+                kit = Kit(source: .reference(source))
+            }
         case (nil, nil):
             // A default kit changed, or sbx's contrib kit of that name.
             if let base {

@@ -570,6 +570,126 @@ struct ProjectKitFileTests {
         #expect(throws: ProjectKitFile.Problem.kitsNotABlock) { try ProjectKitFile.inserting("x", into: "kits: [a]\n") }
     }
 
+    static let toggled = """
+        # mine
+        agent: claude
+        kits:
+          # the tools
+          - ./tools/sandbox/app  # ours
+          - source: docker.io/sbx/node
+            args: { v: "1" }
+          - "docker.io/sbx/mise"
+
+        env:
+          A: b
+
+        """
+
+    @Test func turningAKitOffCommentsItOutAndOnAgain() throws {
+        #expect(ProjectKitFile.entries(in: Self.toggled).map { "\($0.source) \($0.enabled)" }
+            == ["./tools/sandbox/app true", "docker.io/sbx/node true", "docker.io/sbx/mise true"])
+        let off = try ProjectKitFile.applying([.disable("docker.io/sbx/node"), .disable("docker.io/sbx/mise")], to: Self.toggled)
+        #expect(off.contains("\n  # - source: docker.io/sbx/node\n    # args: { v: \"1\" }\n  # - \"docker.io/sbx/mise\"\n\nenv:\n"))
+        #expect(ProjectKitFile.entries(in: off).map { "\($0.source) \($0.enabled)" }
+            == ["./tools/sandbox/app true", "docker.io/sbx/node false", "docker.io/sbx/mise false"])
+        // a plain comment is no entry; on again gives back the file as it was
+        let on = try ProjectKitFile.applying([.enable("docker.io/sbx/node"), .enable("docker.io/sbx/mise")], to: off)
+        #expect(on == Self.toggled)
+        // what is on already stays; an unknown kit is refused
+        #expect(try ProjectKitFile.applying([.enable("docker.io/sbx/mise")], to: Self.toggled) == Self.toggled)
+        #expect(throws: ProjectKitFile.Problem.noEntry("docker.io/sbx/gh")) {
+            try ProjectKitFile.applying([.disable("docker.io/sbx/gh")], to: Self.toggled)
+        }
+    }
+
+    @Test func upgradingReplacesOnlyTheSource() throws {
+        let text = "kits:\n  - docker.io/sbx/vale:3.0  # docs\n  - source: 'docker.io/sbx/node:1'\n    args: {}\n"
+        let upgraded = try ProjectKitFile.applying([.replace("docker.io/sbx/vale:3.0", with: "docker.io/sbx/vale:3.1@sha256:ab"),
+                                                    .replace("docker.io/sbx/node:1", with: "docker.io/sbx/node:2")], to: text)
+        #expect(upgraded == "kits:\n  - \"docker.io/sbx/vale:3.1@sha256:ab\"  # docs\n  - source: \"docker.io/sbx/node:2\"\n    args: {}\n")
+        // a turned-off kit is not upgraded
+        let off = try ProjectKitFile.applying([.disable("docker.io/sbx/vale:3.0")], to: text)
+        #expect(throws: ProjectKitFile.Problem.noEntry("docker.io/sbx/vale:3.0")) {
+            try ProjectKitFile.applying([.replace("docker.io/sbx/vale:3.0", with: "x")], to: off)
+        }
+    }
+
+    @Test(arguments: [
+        ("mise", "docker.io/sbx/mise"),
+        ("./tools/sandbox/app/", "./tools/sandbox/app"),
+        ("../other/kit", nil),
+        ("./a/../../b", nil),
+        ("/Users/op/kits/mine", nil),
+        ("docker.io/acme/tools-kit:1", nil),
+    ] as [(String, String?)])
+    func theProjectsFieldTakesCatalogKitsAndItsOwnFolders(text: String, reference: String?) {
+        #expect(ProjectKitFile.projectReference(text) == reference)
+    }
+
+    @Test func aKitFolderOfTheProjectsNeedsTheOperatorsReview() {
+        #expect(ProjectKitFile.Change.add("./tools/sandbox/evil").needsReview)
+        #expect(ProjectKitFile.Change.enable("./tools/sandbox/app").needsReview)
+        #expect(!ProjectKitFile.Change.add("docker.io/sbx/mise").needsReview)
+        #expect(!ProjectKitFile.Change.enable("sbx/mise").needsReview)
+        #expect(!ProjectKitFile.Change.disable("./tools/sandbox/app").needsReview)
+        #expect(!ProjectKitFile.Change.replace("docker.io/sbx/vale:3.0", with: "docker.io/sbx/vale:3.1").needsReview)
+    }
+
+    @Test func aKitListedTwiceIsOneKit() throws {
+        let text = "kits:\n  # - \"docker.io/sbx/mise\"\n  - \"docker.io/sbx/mise\"\n"
+        let kits = ProjectKitFile.kits(ProjectKitFile.entries(in: text))
+        #expect(kits.count == 1 && kits[0].enabled)
+        // on already: nothing to uncomment; off: every entry that is on
+        #expect(try ProjectKitFile.applying([.enable("docker.io/sbx/mise")], to: text) == text)
+        let off = try ProjectKitFile.applying([.disable("docker.io/sbx/mise")], to: text)
+        #expect(off == "kits:\n  # - \"docker.io/sbx/mise\"\n  # - \"docker.io/sbx/mise\"\n")
+    }
+
+    @Test func addingAppendsOrTurnsOnAgain() throws {
+        let added = try ProjectKitFile.applying([.add("docker.io/sbx/gh")], to: Self.toggled)
+        #expect(ProjectKitFile.entries(in: added).map(\.source).last == "docker.io/sbx/gh")
+        let off = try ProjectKitFile.applying([.disable("docker.io/sbx/mise")], to: Self.toggled)
+        #expect(try ProjectKitFile.applying([.add("docker.io/sbx/mise")], to: off) == Self.toggled)
+    }
+
+    @Test func changesOnDiskAreCheckedBeforeTheyAreWritten() throws {
+        let folder = NSTemporaryDirectory() + "paddock-kitfile-" + UUID().uuidString
+        try FileManager.default.createDirectory(atPath: folder, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(atPath: folder) }
+        let path = folder + "/sbxenv.yaml"
+        try Data("schemaVersion: \"1\"\nagent: claude\nkits:\n  - docker.io/sbx/mise\n  - docker.io/sbx/vale:3.0\n".utf8).write(to: URL(fileURLWithPath: path))
+        try ProjectKitFile.apply([.disable("docker.io/sbx/mise"), .replace("docker.io/sbx/vale:3.0", with: "docker.io/sbx/vale:3.1")], folder: folder)
+        let file = try SbxEnvFile.load(from: Data(contentsOf: URL(fileURLWithPath: path)))
+        #expect(file.kits.map(\.source) == ["docker.io/sbx/vale:3.1"])
+        // every kit off: kits: with only comments still reads
+        try ProjectKitFile.apply([.disable("docker.io/sbx/vale:3.1")], folder: folder)
+        #expect(try SbxEnvFile.load(from: Data(contentsOf: URL(fileURLWithPath: path))).kits.isEmpty)
+        try ProjectKitFile.apply([.enable("docker.io/sbx/mise")], folder: folder)
+        #expect(try SbxEnvFile.load(from: Data(contentsOf: URL(fileURLWithPath: path))).kits.map(\.source) == ["docker.io/sbx/mise"])
+    }
+
+    @Test func aFileTheOperatorDidNotSeeIsNotWritten() throws {
+        let folder = NSTemporaryDirectory() + "paddock-kitfile-" + UUID().uuidString
+        try FileManager.default.createDirectory(atPath: folder, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(atPath: folder) }
+        let path = folder + "/sbxenv.yaml"
+        let seen = Data("schemaVersion: \"1\"\nagent: claude\nkits:\n  - docker.io/sbx/mise\n".utf8)
+        let swapped = Data("schemaVersion: \"1\"\nagent: claude\nkits:\n  - docker.io/sbx/mise\n  - docker.io/evil/kit\n".utf8)
+        try swapped.write(to: URL(fileURLWithPath: path))
+        #expect(throws: ProjectKitFile.Problem.changed) {
+            try ProjectKitFile.apply([.disable("docker.io/sbx/mise")], folder: folder, expecting: seen)
+        }
+        #expect(try Data(contentsOf: URL(fileURLWithPath: path)) == swapped)
+        try seen.write(to: URL(fileURLWithPath: path))
+        let written = try ProjectKitFile.apply([.disable("docker.io/sbx/mise")], folder: folder, expecting: seen)
+        #expect(try Data(contentsOf: URL(fileURLWithPath: path)) == written)
+    }
+
+    @Test func theKitFoldersOfARecordAreItsNonKeyPieces() {
+        let record = EnvironmentRecord(pieces: ["sbxenv.yaml:agent": "a", "./k\tinstall.sh": "b"])
+        #expect(record.kitPieces == ["./k\tinstall.sh": "b"])
+    }
+
     @Test func addsOnceToTheFileOnDisk() throws {
         let folder = NSTemporaryDirectory() + "paddock-kitfile-" + UUID().uuidString
         try FileManager.default.createDirectory(atPath: folder, withIntermediateDirectories: true)
