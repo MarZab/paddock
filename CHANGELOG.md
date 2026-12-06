@@ -4,6 +4,8 @@ One line per change, newest first, grouped by the day of the version (yymmdd, as
 
 ## Unreleased
 
+- PAD-160 Shells, in the sandbox and on this Mac, have a row in the sidebar, named by their program, else by their directory.
+- PAD-160 A tab shows a bell when its program rang it out of view, and how its session ended.
 - PAD-155 Info's Kits card shows each kit's built, asked-for, and latest version; the kit picker offers newer Docker Hub builds.
 - PAD-155 Edit Kits adds, turns on and off, and upgrades a project's own sbxenv.yaml kits; they win over Paddock's kits of the same image.
 - PAD-155 The mise kit is no longer offered; projects that chose it get sbx's latest mise.

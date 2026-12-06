@@ -1,6 +1,7 @@
 import AppKit
 import PaddockCore
 import PaddockShellCore
+import PaddockShellUI
 import SwiftUI
 
 struct ProjectRow: View {
@@ -25,10 +26,32 @@ struct AgentRow: View {
     let row: SidebarAgentRow
     let now: Date
 
+    /// A plain shell's icon (laptop on the Mac, terminal in the sandbox); a bell or an end replaces it.
+    @ViewBuilder private var tabIcon: some View {
+        switch row.note {
+        case .bell(let count):
+            BellMark(count: count)
+        case .exited(let code):
+            Image(systemName: code == 0 ? "stop.circle" : "xmark.circle.fill").font(.system(size: 10))
+                .foregroundStyle(code == 0 ? AnyShapeStyle(.secondary) : AnyShapeStyle(.red))
+        case nil:
+            Image(systemName: row.place == .macTab ? "laptopcomputer" : "terminal")
+                .font(.system(size: 9))
+                .foregroundStyle(row.place == .macTab ? AnyShapeStyle(.orange) : AnyShapeStyle(.secondary))
+        }
+    }
+
     var body: some View {
         // The mark and the time stay on the title's first line while it wraps.
         HStack(alignment: .firstTextBaseline, spacing: 6) {
-            AgentMarkView(mark: row.mark)
+            if row.place == .macTab || (row.place == .shellTab && row.since == nil) {
+                // The tab's own icon: a shell on this Mac, or one in the sandbox with no agent in it.
+                tabIcon
+                    .frame(width: 13, height: 13)
+                    .accessibilityHidden(true)
+            } else {
+                AgentMarkView(mark: row.mark)
+            }
             Text(row.title).lineLimit(3).truncationMode(.tail).fixedSize(horizontal: false, vertical: true)
             Spacer(minLength: 4)
             TimelineView(.periodic(from: now, by: 15)) { context in
@@ -37,7 +60,7 @@ struct AgentRow: View {
             }
         }
         .padding(.leading, 19)
-        .opacity(row.place == .elsewhere || row.mark == .none ? 0.6 : 1)
+        .opacity(row.place == .elsewhere || (row.mark == .none && row.place != .macTab && !(row.place == .shellTab && row.since == nil)) ? 0.6 : 1)
         .help(SidebarAgents.help(row, now: now))
         .accessibilityElement(children: .combine)
     }

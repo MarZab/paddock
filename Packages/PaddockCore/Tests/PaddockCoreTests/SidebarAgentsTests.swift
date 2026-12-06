@@ -35,6 +35,35 @@ struct SidebarAgentsTests {
         #expect(rows[0].since == nil)
     }
 
+    /// PAD-160: a Mac tab gets a row with its program's title or its own name, and never an agent's state.
+    @Test func macTabsGetPlainRowsThatOpenTheTab() {
+        let mac = UUID(), mac2 = UUID()
+        var states = AgentStates()
+        states.apply(line: line("s1", "working", tab: mac2, time: 9_960))
+        let tabs = [SidebarAgents.Tab(id: agentOne, title: "agent", isAgent: true),
+                    SidebarAgents.Tab(id: mac, title: "mac", isAgent: false, isMac: true),
+                    SidebarAgents.Tab(id: mac2, title: "mac 2", label: "vim notes.md", isAgent: false, isMac: true)]
+        let rows = SidebarAgents.rows(tabs: tabs, marks: { _ in .working }, states: states, now: now)
+        #expect(rows.map(\.title) == ["agent", "mac", "vim notes.md"])
+        #expect(rows.map(\.place) == [.agentTab, .macTab, .macTab])
+        #expect(rows[1].tab == mac && rows[1].mark == .none && rows[2].mark == .none && rows[2].since == nil)
+        #expect(SidebarAgents.stateText(rows[2], now: now).isEmpty)
+        #expect(SidebarAgents.help(rows[2], now: now).contains("not in the sandbox"))
+        // The bell and the end of a shell show on its row; the end wins.
+        let noted = SidebarAgents.rows(tabs: [SidebarAgents.Tab(id: mac, title: "mac", bells: 2, isAgent: false, isMac: true),
+                                              SidebarAgents.Tab(id: mac2, title: "mac 2", bells: 1, exitCode: 2, isAgent: false, isMac: true)],
+                                       marks: { _ in .none }, states: AgentStates(), now: now)
+        #expect(noted.map(\.note) == [.bell(2), .exited(2)])
+        #expect(SidebarAgents.help(noted[0], now: now).contains("rang the bell"))
+        #expect(SidebarAgents.help(noted[1], now: now).hasSuffix("ended with status 2"))
+        // A shell in the sandbox with no agent gets a plain row too.
+        let plain = SidebarAgents.rows(tabs: [SidebarAgents.Tab(id: shell, title: "shell", directoryLabel: "project", isAgent: false)],
+                                       marks: { _ in .working }, states: AgentStates(), now: now)
+        #expect(plain.map(\.title) == ["project"] && plain.map(\.place) == [.shellTab] && plain[0].mark == .none)
+        #expect(SidebarAgents.stateText(plain[0], now: now).isEmpty)
+        #expect(SidebarAgents.help(plain[0], now: now).contains("no agent"))
+    }
+
     /// The operator's report (2026-11-01): agents showed that had no tab. A session of a closed
     /// tab or an earlier launch, and one from a kit that cannot tell its agent died, get no row.
     @Test func sessionsOfTabsThatAreGoneAndOfTheOldKitAreNotShown() {
@@ -44,7 +73,7 @@ struct SidebarAgentsTests {
         states.apply(line: line("pid-zero", "waiting", tab: nil, pid: 0, time: 9_950))
         states.apply(line: line("outside", "waiting", tab: nil, time: 9_950))
         let rows = SidebarAgents.rows(tabs: tabs, marks: { _ in .none }, states: states, now: now)
-        #expect(rows.map(\.id) == [agentOne.uuidString, agentTwo.uuidString, "session:outside"])
+        #expect(rows.map(\.id) == [agentOne.uuidString, shell.uuidString, agentTwo.uuidString, "session:outside"])
     }
 
     /// A row reads like its tab: the program's title when it set one, the tab's name otherwise.
@@ -61,9 +90,11 @@ struct SidebarAgentsTests {
         #expect(SidebarAgents.help(rows[2], now: now) == "agent 2 is working")
     }
 
-    @Test func aShellTabWithoutAnAgentIsNoRow() {
+    /// PAD-160: a shell tab without an agent has a plain row, no longer none.
+    @Test func aShellTabWithoutAnAgentIsAPlainRow() {
         let rows = SidebarAgents.rows(tabs: tabs, marks: { _ in .none }, states: AgentStates(), now: now)
-        #expect(rows.map(\.title) == ["agent", "agent 2"])
+        #expect(rows.map(\.title) == ["agent", "shell", "agent 2"])
+        #expect(rows[1].place == .shellTab && rows[1].since == nil)
     }
 
     @Test func anIdleSessionElsewhereGoesAfterAnHour() {

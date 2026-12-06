@@ -154,6 +154,10 @@ final class ProjectTerminals {
     func open(_ kind: TerminalTabs.Kind, in half: Half = .left, agentArguments: [String] = []) {
         var bar = tabs(half)
         let tab = bar.add(kind)
+        // A shell, in the sandbox or on this Mac, is titled by its folder until its program sets a title (PAD-160).
+        if kind != .agent {
+            bar.setDirectory(folder, for: tab.id)
+        }
         // The agent's status hooks report this ID with the state (backlog doc Kits, Agent status); a
         // shell has it too, for an agent the operator starts in it (PAD-64).
         let session = SandboxShellSession(sandbox: sandbox, kind: sessionKind(kind), sbx: sbx,
@@ -216,6 +220,23 @@ final class ProjectTerminals {
         rightTabs.setTerminalTitle(raw, for: id)
     }
 
+    /// A tab's program rang the bell: marked only while the tab is out of view; looking at it clears the mark.
+    func ring(_ id: UUID) {
+        guard !isShown(id) else { return }
+        tabs.setRang(true, for: id)
+        rightTabs.setRang(true, for: id)
+    }
+
+    private func isShown(_ id: UUID) -> Bool {
+        isOnScreen && (tabs.selection == id || rightTabs.selection == id)
+    }
+
+    /// The directory the tab's shell reported (OSC 7; untrusted, `TerminalTabs` sanitizes it).
+    func setDirectory(_ raw: String, for id: UUID) {
+        tabs.setDirectory(raw, for: id)
+        rightTabs.setDirectory(raw, for: id)
+    }
+
     // MARK: Agent status
 
     /// What the agents in this sandbox say they are doing (from `paddock-agent-watch`, backlog doc Kits,
@@ -269,11 +290,12 @@ final class ProjectTerminals {
                 return bar.tabs.first { $0.id == id }
             }
         }
-        let sessionTabs = bars.filter { $0.kind != .mac }
+        let sessionTabs = bars
             .map { tab in
                 // The text the tab bar shows: the program's title (its leading symbol split off), else the name.
                 SidebarAgents.Tab(id: tab.id, title: tab.title, label: tab.terminalTitle == nil ? nil : tab.label.text,
-                                  isAgent: tab.kind == .agent)
+                                  directoryLabel: tab.directoryTitle, bells: tab.bells, exitCode: tab.exitCode,
+                                  isAgent: tab.kind == .agent, isMac: tab.kind == .mac)
             }
         // Another Paddock's agents are only on Info's Running Agents card (PAD-153.5).
         return SidebarAgents.rows(tabs: sessionTabs, marks: { self.agentMarks.mark(of: $0) }, states: agents, left: leftAgents, now: now)
@@ -293,6 +315,10 @@ final class ProjectTerminals {
     /// works, another while it waits for the operator, and a third once it stopped while the tab was
     /// not in view, until the operator opens it.
     private func showAgentActivity() {
+        for tab in tabs.tabs + rightTabs.tabs where tab.rang && isShown(tab.id) {
+            tabs.setRang(false, for: tab.id)
+            rightTabs.setRang(false, for: tab.id)
+        }
         for tab in tabs.tabs + rightTabs.tabs where tab.kind == .agent || tab.kind == .shell {
             let shown = isOnScreen && (tabs.selection == tab.id || rightTabs.selection == tab.id)
             let mark = agentMarks.update(tab: tab.id, activity: agents.activity(ofTab: tab.id), isShown: shown)
@@ -551,6 +577,8 @@ final class ProjectTerminals {
     private func start(_ id: UUID) {
         guard let session = sessions[id] else { return }
         exits[id] = nil
+        tabs.setExit(nil, for: id)
+        rightTabs.setExit(nil, for: id)
         Task {
             do {
                 try await session.start()
@@ -566,6 +594,8 @@ final class ProjectTerminals {
             for await event in await session.attach() {
                 if case .exited(let code) = event {
                     self?.exits[tab] = code
+                    self?.tabs.setExit(code, for: tab)
+                    self?.rightTabs.setExit(code, for: tab)
                 }
             }
         }
@@ -642,6 +672,8 @@ struct ProjectTabs<Info: View>: View {
                     SandboxTerminalView(session: session, cache: terminals.views, focus: terminals.focus(for: tab.id),
                                         theme: TerminalTheme.named(project.terminalTheme),
                                         onTitle: { terminals.setTitle($0, for: tab.id) },
+                                        onDirectory: { terminals.setDirectory($0, for: tab.id) },
+                                        onBell: { terminals.ring(tab.id) },
                                         onReady: { terminals.viewIsReady(tab.id) })
                         .id(tab.id)
                     if terminals.exits[tab.id] != nil {
