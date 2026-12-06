@@ -4,7 +4,7 @@ title: 'CI and test speed: cache SwiftPM builds, stop tests waiting on real time
 status: In Progress
 assignee: []
 created_date: '2026-12-06 14:43'
-updated_date: '2026-12-06 15:00'
+updated_date: '2026-12-06 15:03'
 labels: []
 dependencies: []
 priority: medium
@@ -29,6 +29,8 @@ CI took ~6-8 min: 238 s compiling dependencies on every run (only mise's tools w
 Watcher tests stop the watcher once the expected output has arrived (until/grace in the two run helpers); tests that expect no output keep the 2 s limit. Compile: the cost is AsyncHTTPClient with NIO, NIOSSL and HTTP/2 (BoringSSL), used only by ModelGateway, LlmmanAPI, KitUpdates and SandboxdTransport; replacing it with URLSession is the one big lever left.
 
 CodeQL: .github/workflows/codeql.yml (advanced setup, Swift, build-mode none) replaces GitHub's default setup, whose autobuild found nothing to build and compiled all dependencies under the tracer (10+ min). The operator turns the default setup off in the repo settings.
+
+CodeQL: Swift has no build-mode none (CodeQL 2.27.6 refuses it), so codeql.yml uses manual: swift build of PaddockCore on ci.yml's restored SwiftPM cache.
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary

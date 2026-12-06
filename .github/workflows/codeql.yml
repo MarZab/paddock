@@ -1,7 +1,9 @@
 # CodeQL for the Swift sources (PAD-161). Advanced setup instead of GitHub's default one: the default
 # autobuild finds nothing to build (Paddock.xcodeproj is generated and gitignored, there is no root
-# Package.swift) and then compiles every dependency under the tracer, 10 minutes and more. With
-# build-mode none CodeQL reads the sources and builds nothing.
+# Package.swift) and then compiles every dependency under the tracer, 10 minutes and more. Swift has no
+# build-mode none (CodeQL 2.27: "autobuild, manual"), so this builds PaddockCore, where the logic and the
+# security rules are, by hand, on the dependencies ci.yml cached. The app's views need Xcode and the
+# operator's trust of SwiftTerm's plugin, and are not built here.
 # Turn the default setup off (Settings > Code security > CodeQL analysis) or both run.
 name: CodeQL
 
@@ -18,6 +20,8 @@ permissions:
 jobs:
   analyze:
     runs-on: macos-26
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_26.5.app/Contents/Developer
     permissions:
       contents: read
       security-events: write
@@ -25,10 +29,19 @@ jobs:
     steps:
       # TODO: pin these actions by commit SHA, like in ci.yml.
       - uses: actions/checkout@v4
+      # ci.yml's cache, read only: the dependencies are not compiled again, and only what changed is.
+      - uses: actions/cache/restore@v4
+        with:
+          path: Packages/*/.build
+          key: spm-macos-${{ hashFiles('Packages/*/Package.swift', 'Packages/*/Package.resolved') }}
+          restore-keys: spm-macos-
       - uses: github/codeql-action/init@v4
         with:
           languages: swift
-          build-mode: none
+          build-mode: manual
+      # A fresh checkout is newer than the cached objects, so PaddockCore is compiled (and traced).
+      - name: Build PaddockCore
+        run: swift build --package-path Packages/PaddockCore
       - uses: github/codeql-action/analyze@v4
         with:
           category: "/language:swift"
