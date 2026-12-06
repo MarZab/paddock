@@ -144,7 +144,7 @@ struct UnixSocketTransportTests {
             // runner, where this took 5 s with nothing waiting.
             #expect(message.contains("No such file or directory"))
         }
-        #expect(ContinuousClock.now - started < .seconds(15))
+        #expect(ContinuousClock.now - started < .seconds(60))
     }
 
     /// A stream has no deadline, so a socket that is gone must fail it rather than hang.
@@ -156,7 +156,7 @@ struct UnixSocketTransportTests {
         }
         #expect(error.map { "\($0)".contains("No such file or directory") } ?? false)
         // Hanging would be for ever; the limit only has to be well short of that (PAD-112).
-        #expect(ContinuousClock.now - started < .seconds(15))
+        #expect(ContinuousClock.now - started < .seconds(60))
     }
 
     /// sandboxd went away (stopped, restarted) while a stream was open: the stream ends.

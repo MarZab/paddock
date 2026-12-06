@@ -8,14 +8,23 @@ public struct SandboxdReads: SbxReads {
     /// sandboxd API versions (major.minor) whose answers were captured.
     public static let supportedAPIVersions: Set<String> = ["0.42", "0.49"]
     /// How long `/user-prompts` may take to replay the pending requests.
-    static let replayTimeout: Duration = .seconds(10)
+    static let defaultReplayTimeout: Duration = .seconds(10)
     /// How often `approvalUpdates` reads the list again without a line saying it changed.
-    static let approvalsRecheck: Duration = .seconds(15)
+    static let defaultApprovalsRecheck: Duration = .seconds(15)
 
     private let transport: any SandboxdTransport
+    private let replayTimeout: Duration
+    private let approvalsRecheck: Duration
+
+    /// The two durations are only for tests, which cannot wait for the real ones.
+    init(transport: any SandboxdTransport, replayTimeout: Duration, approvalsRecheck: Duration) {
+        self.transport = transport
+        self.replayTimeout = replayTimeout
+        self.approvalsRecheck = approvalsRecheck
+    }
 
     public init(transport: any SandboxdTransport) {
-        self.transport = transport
+        self.init(transport: transport, replayTimeout: Self.defaultReplayTimeout, approvalsRecheck: Self.defaultApprovalsRecheck)
     }
 
     /// `GET /daemon/health`: healthy, and in an API version Paddock knows.
@@ -70,12 +79,12 @@ public struct SandboxdReads: SbxReads {
                 throw SandboxdError.unmapped(path: path, message: "the stream ended before \"synced\"")
             }
             group.addTask {
-                try await Task.sleep(for: Self.replayTimeout)
+                try await Task.sleep(for: replayTimeout)
                 return nil
             }
             defer { group.cancelAll() }
             guard let first = try await group.next(), let approvals = first else {
-                throw SandboxdError.unreachable(path: path, message: "no \"synced\" within \(Self.replayTimeout)")
+                throw SandboxdError.unreachable(path: path, message: "no \"synced\" within \(replayTimeout)")
             }
             return approvals
         }
@@ -104,7 +113,7 @@ public struct SandboxdReads: SbxReads {
                         }
                         group.addTask {
                             while true {
-                                try await Task.sleep(for: Self.approvalsRecheck)
+                                try await Task.sleep(for: approvalsRecheck)
                                 trigger.yield()
                             }
                         }

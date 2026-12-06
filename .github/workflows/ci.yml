@@ -21,6 +21,12 @@ jobs:
       # TODO: pin these actions by commit SHA (look the SHAs up on each action's releases page).
       - uses: actions/checkout@v4
       - uses: jdx/mise-action@v2
+      # The dependencies (NIO, BoringSSL, Yams, markdown) took 4 of the 6 minutes to compile on every run.
+      - uses: actions/cache@v4
+        with:
+          path: Packages/*/.build
+          key: spm-macos-${{ hashFiles('Packages/*/Package.swift', 'Packages/*/Package.resolved') }}
+          restore-keys: spm-macos-
       - name: Lint
         run: mise run lint
       - name: Test
@@ -39,6 +45,11 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: jdx/mise-action@v2
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/paddock-build
+          key: spm-linux-${{ hashFiles('Packages/*/Package.swift', 'Packages/*/Package.resolved') }}
+          restore-keys: spm-linux-
       - name: Swift
         run: mise run swift-linux
       - name: Test

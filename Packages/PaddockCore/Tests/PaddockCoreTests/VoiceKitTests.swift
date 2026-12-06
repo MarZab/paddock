@@ -15,7 +15,7 @@ struct VoiceKitTests {
     /// `limit` stops a program that never ends (a watcher) after that many seconds; macOS has no `timeout`.
     /// The node found first on PATH may be a version manager's shim, so the real binary's folder comes first (PAD-112).
     private func run(_ arguments: [String], environment: [String: String], stdin: String = "",
-                     limit: TimeInterval? = nil) throws -> (out: String, status: Int32) {
+                     limit: TimeInterval? = nil, until: ((String) -> Bool)? = nil, grace: TimeInterval = 0.5) throws -> (out: String, status: Int32) {
         let process = Process()
         process.executableURL = URL(fileURLWithPath: "/usr/bin/env")
         process.arguments = arguments
@@ -35,7 +35,17 @@ struct VoiceKitTests {
         }
         input.fileHandleForWriting.write(Data(stdin.utf8))
         try input.fileHandleForWriting.close()
-        let data = output.fileHandleForReading.readDataToEndOfFile()
+        // Read as it arrives: a watcher that has printed what the test waits for is stopped after
+        // `grace` (one poll or two, so a repeat would still show), not at the limit.
+        var data = Data()
+        var done = false
+        while case let chunk = output.fileHandleForReading.availableData, !chunk.isEmpty {
+            data.append(chunk)
+            if let until, !done, until(String(decoding: data, as: UTF8.self)) {
+                done = true
+                process.stop(after: grace)
+            }
+        }
         process.waitUntilExit()
         return (String(decoding: data, as: UTF8.self), process.terminationStatus)
     }
@@ -49,8 +59,12 @@ struct VoiceKitTests {
         return (tool.path, watch.path, ["PADDOCK_VOICE_DIR": dir.appendingPathComponent("d").path, "PADDOCK_TAB": tab])
     }
 
-    private func watched(_ watch: String, env: [String: String]) throws -> [VoiceMessage] {
-        try run(["sh", watch], environment: env, limit: 2).out.split(separator: "\n").compactMap { VoiceMessage(line: String($0)) }
+    /// What the watcher prints. With `count`, it is stopped soon after that many messages came; without,
+    /// it runs to the limit (for "prints nothing", and for a message that must not come).
+    private func watched(_ watch: String, env: [String: String], count: Int? = nil) throws -> [VoiceMessage] {
+        func messages(_ text: String) -> [VoiceMessage] { text.split(separator: "\n").compactMap { VoiceMessage(line: String($0)) } }
+        let until = count.map { count in { (text: String) in messages(text).count >= count } }
+        return messages(try run(["sh", watch], environment: env, limit: 2, until: until).out)
     }
 
     @Test(.enabled(if: AgentStatusKitTests.hasNode)) func whatTheAgentSaysReachesTheWatcherOnce() throws {
@@ -60,11 +74,11 @@ struct VoiceKitTests {
         try set(VoiceSettings(voice: true, voiceReply: true), kit)
         #expect(try run(["node", kit.tool, "words", "add", "PolicyPlanner", "sbx"], environment: kit.env).status == 0)
         #expect(try run(["node", kit.tool, "say", "Tests", "pass."], environment: kit.env).status == 0)
-        let messages = try watched(kit.watch, env: kit.env)
+        let messages = try watched(kit.watch, env: kit.env, count: 2)
         #expect(messages.map(\.kind) == [.words(["PolicyPlanner", "sbx"]), .say(text: "Tests pass.")])
         #expect(messages.last?.tab == UUID(uuidString: tab))
         // a second watcher gets the words again (state), not the say (an event, printed once)
-        #expect(try watched(kit.watch, env: kit.env).map(\.kind) == [.words(["PolicyPlanner", "sbx"])])
+        #expect(try watched(kit.watch, env: kit.env, count: 1).map(\.kind) == [.words(["PolicyPlanner", "sbx"])])
     }
 
     @Test(.enabled(if: AgentStatusKitTests.hasNode)) func aQuestionGetsPaddocksAnswer() async throws {
@@ -94,7 +108,7 @@ struct VoiceKitTests {
         let kit = try install(in: dir)
         try set(VoiceSettings(voice: true, voiceReply: true), kit)
         #expect(try run(["node", kit.tool, "ask", "Still there?", "--timeout", "5"], environment: kit.env).out == "timeout\n")
-        let messages = try watched(kit.watch, env: kit.env)
+        let messages = try watched(kit.watch, env: kit.env, count: 2)
         #expect(messages.count == 2 && messages.last?.kind == .cancel && messages.first?.id == messages.last?.id)
     }
 
@@ -161,7 +175,7 @@ struct VoiceKitTests {
         #expect(try run(["node", kit.tool, "say", "Done."], environment: kit.env).status == 0)
         try set(VoiceSettings(voice: true, voiceReply: false), kit)
         #expect(try run(["node", kit.tool, "say", "Still done."], environment: kit.env).status == 0)
-        #expect(try watched(kit.watch, env: kit.env).map(\.kind) == [.say(text: "Done."), .say(text: "Still done.")])
+        #expect(try watched(kit.watch, env: kit.env, count: 2).map(\.kind) == [.say(text: "Done."), .say(text: "Still done.")])
         // and there is nothing else to learn: no status command
         #expect(try run(["node", kit.tool, "status"], environment: kit.env).status == 2)
     }
