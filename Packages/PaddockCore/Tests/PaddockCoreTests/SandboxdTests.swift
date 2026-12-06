@@ -61,7 +61,7 @@ final class FakeSandboxdTransport: SandboxdTransport, @unchecked Sendable {
 
 enum SandboxdFixture {
     /// The captured API versions: 0.42 in `sandboxd`, later ones in `sandboxd/<version>`.
-    static let apiVersions = ["0.42", "0.49"]
+    static let apiVersions = ["0.42", "0.49", "0.58"]
 
     static func folder(_ api: String) -> String { api == "0.42" ? "sandboxd" : "sandboxd/\(api)" }
 
@@ -78,7 +78,7 @@ enum SandboxdFixture {
         transport.respond(to: "/policy/network/rules?type=all", with: try Fixture.data(dir, "policy-network-rules.json"))
         transport.respond(to: "/policy/network/log", with: try Fixture.data(dir, "policy-network-log.json"))
         transport.stream("/user-prompts", lines: try lines("user-prompts.ndjson", api: api))
-        // The events' shape did not change in 0.49; only 0.42's stream is kept.
+        // The events' shape did not change in 0.49; only 0.42's stream is kept (0.58's is not compared).
         transport.stream("/events", lines: try SandboxStatesTests().fixtureLines())
         return transport
     }

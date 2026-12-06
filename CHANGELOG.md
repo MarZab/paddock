@@ -4,6 +4,7 @@ One line per change, newest first, grouped by the day of the version (yymmdd, as
 
 ## Unreleased
 
+- PAD-162 Reads go through sandboxd's socket again with sbx 0.55 (API 0.58).
 - PAD-160 Shells, in the sandbox and on this Mac, have a row in the sidebar, named by their program, else by their directory.
 - PAD-160 A tab shows a bell when its program rang it out of view, and how its session ended.
 - PAD-155 Info's Kits card shows each kit's built, asked-for, and latest version; the kit picker offers newer Docker Hub builds.

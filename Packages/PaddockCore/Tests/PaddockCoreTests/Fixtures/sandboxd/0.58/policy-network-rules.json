@@ -1,0 +1,3687 @@
+{
+  "governance_active": false,
+  "governance_upsell_banner_flag_enabled": true,
+  "rules": [
+    {
+      "actions": [
+        "net:connect:tcp"
+      ],
+      "applies_to": "all",
+      "decision": "allow",
+      "editable": true,
+      "id": "default-ai-services",
+      "layer": "local",
+      "name": "default-ai-services",
+      "origin": "local",
+      "policy_id": "local-policy",
+      "provenance": {
+        "created_via": "default"
+      },
+      "resource_type": "network",
+      "resources": [
+        "api.anthropic.com:443",
+        "statsig.anthropic.com:443",
+        "platform.claude.com:443",
+        "mcp-proxy.anthropic.com:443",
+        "downloads.claude.ai:443",
+        "claude.com:443",
+        "bridge.claudeusercontent.com:443",
+        "**.openai.com:443",
+        "chatgpt.com:443",
+        "**.chatgpt.com:443",
+        "**.oaistatic.com:443",
+        "**.oaiusercontent.com:443",
+        "cdn.openaimerge.com:443",
+        "cursor.com:443",
+        "**.cursor.sh:443",
+        "gemini.google.com:443",
+        "generativelanguage.googleapis.com:443",
+        "play.googleapis.com:443",
+        "api.perplexity.ai:443",
+        "models.dev:443",
+        "factory.ai:443",
+        "**.factory.ai:443",
+        "api.workos.com:443"
+      ],
+      "scope": "global",
+      "status": "active"
+    },
+    {
+      "actions": [
+        "net:connect:tcp"
+      ],
+      "applies_to": "all",
+      "decision": "allow",
+      "editable": true,
+      "id": "default-package-managers",
+      "layer": "local",
+      "name": "default-package-managers",
+      "origin": "local",
+      "policy_id": "local-policy",
+      "provenance": {
+        "created_via": "default"
+      },
+      "resource_type": "network",
+      "resources": [
+        "registry.npmjs.org:443",
+        "npmjs.com:443",
+        "npmjs.org:443",
+        "npm.duckdb.org:443",
+        "yarnpkg.com:443",
+        "**.yarnpkg.com:443",
+        "nodejs.org:443",
+        "deb.nodesource.com:443",
+        "bun.sh:443",
+        "**.bun.sh:443",
+        "pypi.org:443",
+        "pypi.python.org:443",
+        "files.pythonhosted.org:443",
+        "pythonhosted.org:443",
+        "pypa.io:443",
+        "bootstrap.pypa.io:443",
+        "astral.sh:443",
+        "crates.io:443",
+        "index.crates.io:443",
+        "static.crates.io:443",
+        "rustup.rs:443",
+        "sh.rustup.rs:443",
+        "static.rust-lang.org:443",
+        "golang.org:443",
+        "goproxy.io:443",
+        "proxy.golang.org:443",
+        "sum.golang.org:443",
+        "pkg.go.dev:443",
+        "maven.org:443",
+        "repo.maven.apache.org:443",
+        "gradle.org:443",
+        "**.gradle.org:443",
+        "spring.io:443",
+        "java.com:443",
+        "java.net:443",
+        "packagist.org:443",
+        "**.packagist.org:443",
+        "packagist.com:443",
+        "rubygems.org:443",
+        "ruby-lang.org:443",
+        "rubyonrails.org:443",
+        "rvm.io:443",
+        "nuget.org:443",
+        "dot.net:443",
+        "dotnet.microsoft.com:443",
+        "pub.dev:443",
+        "hex.pm:443",
+        "cpan.org:443",
+        "metacpan.org:443",
+        "haskell.org:443",
+        "swift.org:443",
+        "cocoapods.org:443",
+        "ziglang.org:443",
+        "apache.org:443",
+        "eclipse.org:443",
+        "tuf-repo-cdn.sigstore.dev:443"
+      ],
+      "scope": "global",
+      "status": "active"
+    },
+    {
+      "actions": [
+        "net:connect:tcp"
+      ],
+      "applies_to": "all",
+      "decision": "allow",
+      "editable": true,
+      "id": "default-code-and-containers",
+      "layer": "local",
+      "name": "default-code-and-containers",
+      "origin": "local",
+      "policy_id": "local-policy",
+      "provenance": {
+        "created_via": "default"
+      },
+      "resource_type": "network",
+      "resources": [
+        "github.com:443",
+        "**.github.com:443",
+        "**.githubusercontent.com:443",
+        "gitlab.com:443",
+        "**.gitlab.com:443",
+        "bitbucket.org:443",
+        "sourceforge.net:443",
+        "launchpad.net:443",
+        "ppa.launchpad.net:443",
+        "docker.io:443",
+        "**.docker.io:443",
+        "docker.com:443",
+        "**.docker.com:443",
+        "production.cloudflare.docker.com:443",
+        "**.production.cloudflare.docker.com:443",
+        "production.cloudfront.docker.com:443",
+        "**.production.cloudfront.docker.com:443",
+        "docker-images-prod.6aa30f8b08e16409b46e0173d6de2f56.r2.cloudflarestorage.com:443",
+        "dhi.io:443",
+        "dhi.io:80",
+        "ghcr.io:443",
+        "gcr.io:443",
+        "**.gcr.io:443",
+        "mcr.microsoft.com:443",
+        "**.data.mcr.microsoft.com:443",
+        "quay.io:443",
+        "registry.k8s.io:443",
+        "k8s.io:443",
+        "public.ecr.aws:443",
+        "d2glxqk2uabbnd.cloudfront.net:443",
+        "**.githubcopilot.com:443",
+        "code.visualstudio.com:443",
+        "vscode.dev:443",
+        "vscode.download.prss.microsoft.com:443"
+      ],
+      "scope": "global",
+      "status": "active"
+    },
+    {
+      "actions": [
+        "net:connect:tcp"
+      ],
+      "applies_to": "all",
+      "decision": "allow",
+      "editable": true,
+      "id": "default-cloud-infrastructure",
+      "layer": "local",
+      "name": "default-cloud-infrastructure",
+      "origin": "local",
+      "policy_id": "local-policy",
+      "provenance": {
+        "created_via": "default"
+      },
+      "resource_type": "network",
+      "resources": [
+        "**.amazonaws.com:443",
+        "**.googleapis.com:443",
+        "azure.com:443",
+        "dev.azure.com:443",
+        "login.microsoftonline.com:443",
+        "**.blob.core.windows.net:443",
+        "visualstudio.com:443",
+        "**.visualstudio.com:443",
+        "packages.microsoft.com:443",
+        "hashicorp.com:443",
+        "**.hashicorp.com:443",
+        "vercel.com:443",
+        "**.public.blob.vercel-storage.com:443",
+        "challenges.cloudflare.com:443",
+        "fastly.com:443",
+        "unpkg.com:443",
+        "jsdelivr.net:443",
+        "**.gvt1.com:443",
+        "dl.google.com:443",
+        "binaries.prisma.sh:443",
+        "playwright.azureedge.net:443",
+        "cdn.playwright.dev:443",
+        "mise.run:443",
+        "mise-versions.jdx.dev:443",
+        "json-schema.org:443",
+        "json.schemastore.org:443",
+        "**.gstatic.com:443",
+        "**.googleusercontent.com:443",
+        "apis.google.com:443",
+        "play.google.com:443",
+        "www.google.com:443",
+        "csp.withgoogle.com:443",
+        "supabase.com:443",
+        "clerk.com:443",
+        "figma.com:443",
+        "app.daytona.io:443"
+      ],
+      "scope": "global",
+      "status": "active"
+    },
+    {
+      "actions": [
+        "net:connect:tcp"
+      ],
+      "applies_to": "all",
+      "decision": "allow",
+      "editable": true,
+      "id": "default-os-packages",
+      "layer": "local",
+      "name": "default-os-packages",
+      "origin": "local",
+      "policy_id": "local-policy",
+      "provenance": {
+        "created_via": "default"
+      },
+      "resource_type": "network",
+      "resources": [
+        "archive.ubuntu.com:443",
+        "archive.ubuntu.com:80",
+        "security.ubuntu.com:443",
+        "security.ubuntu.com:80",
+        "ports.ubuntu.com:443",
+        "ports.ubuntu.com:80",
+        "ubuntu.com:443",
+        "debian.org:443",
+        "**.debian.org:443",
+        "archlinux.org:443",
+        "alpinelinux.org:443",
+        "dl-cdn.alpinelinux.org:443",
+        "centos.org:443",
+        "fedoraproject.org:443",
+        "apt.llvm.org:443",
+        "packagecloud.io:443"
+      ],
+      "scope": "global",
+      "status": "active"
+    },
+    {
+      "actions": [
+        "net:connect:tcp"
+      ],
+      "applies_to": "all",
+      "decision": "allow",
+      "editable": true,
+      "id": "default-cert-validation",
+      "layer": "local",
+      "name": "default-cert-validation",
+      "origin": "local",
+      "policy_id": "local-policy",
+      "provenance": {
+        "created_via": "default"
+      },
+      "resource_type": "network",
+      "resources": [
+        "**.lencr.org:80",
+        "**.lencr.org:443",
+        "ocsp.digicert.com:80",
+        "crl*.digicert.com:80",
+        "cacerts.digicert.com:80",
+        "*.one.digicert.com:80",
+        "*.one.au.digicert.com:80",
+        "*.one.ch.digicert.com:80",
+        "*.one.nl.digicert.com:80",
+        "*.one.digicert.co.jp:80",
+        "ocsp.sectigo.com:80",
+        "crl.sectigo.com:80",
+        "crt.sectigo.com:80",
+        "ocsp.comodoca.com:80",
+        "crl.comodoca.com:80",
+        "ocsp.usertrust.com:80",
+        "crl.usertrust.com:80",
+        "**.pki.goog:80",
+        "**.pki.goog:443",
+        "**.amazontrust.com:80",
+        "**.amazontrust.com:443",
+        "isrg.trustid.ocsp.identrust.com:80",
+        "**.pki.microsoft.com:80",
+        "**.pki.microsoft.com:443",
+        "crl.globalsign.com:80",
+        "crl.globalsign.net:80",
+        "ocsp.globalsign.com:80",
+        "ocsp.globalsign.com:443",
+        "ocsp2.globalsign.com:80",
+        "ocsp2.globalsign.com:443"
+      ],
+      "scope": "global",
+      "status": "active"
+    },
+    {
+      "actions": [
+        "fs:mount:read"
+      ],
+      "applies_to": "all",
+      "decision": "allow",
+      "editable": false,
+      "id": "default-fs-read-allow-all",
+      "layer": "local",
+      "name": "default-fs-read-allow-all",
+      "origin": "local",
+      "policy_id": "local-policy",
+      "provenance": {
+        "created_via": "default"
+      },
+      "resource_type": "filesystem:read",
+      "resources": [
+        "**"
+      ],
+      "scope": "global",
+      "status": "active"
+    },
+    {
+      "actions": [
+        "fs:mount:read",
+        "fs:mount:write"
+      ],
+      "applies_to": "all",
+      "decision": "allow",
+      "editable": false,
+      "id": "default-fs-write-allow-all",
+      "layer": "local",
+      "name": "default-fs-write-allow-all",
+      "origin": "local",
+      "policy_id": "local-policy",
+      "provenance": {
+        "created_via": "default"
+      },
+      "resource_type": "filesystem:write",
+      "resources": [
+        "**"
+      ],
+      "scope": "global",
+      "status": "active"
+    },
+    {
+      "actions": [
+        "net:connect:tcp",
+        "net:connect:udp"
+      ],
+      "applies_to": "sandbox:project-k",
+      "decision": "deny",
+      "editable": true,
+      "id": "61a38ad0-452f-4714-a273-f157ce966fb6",
+      "layer": "local",
+      "name": "61a38ad0-452f-4714-a273-f157ce966fb6",
+      "origin": "scoped",
+      "policy_id": "65c65456-c149-47ab-bf2e-61c9e3af2098",
+      "provenance": {
+        "created_via": "added"
+      },
+      "resource_type": "network",
+      "resources": [
+        "localhost:17434"
+      ],
+      "sandbox_id": "project-k",
+      "scope": "sandbox:project-k",
+      "status": "active"
+    },
+    {
+      "actions": [
+        "net:connect:tcp",
+        "net:connect:udp"
+      ],
+      "applies_to": "sandbox:project-k",
+      "decision": "deny",
+      "editable": true,
+      "id": "92a92459-5b62-448d-a5a3-569d369586a2",
+      "layer": "local",
+      "name": "92a92459-5b62-448d-a5a3-569d369586a2",
+      "origin": "scoped",
+      "policy_id": "65c65456-c149-47ab-bf2e-61c9e3af2098",
+      "provenance": {
+        "created_via": "added"
+      },
+      "resource_type": "network",
+      "resources": [
+        "host.docker.internal:17434"
+      ],
+      "sandbox_id": "project-k",
+      "scope": "sandbox:project-k",
+      "status": "active"
+    },
+    {
+      "actions": [
+        "net:connect:tcp",
+        "net:connect:udp"
+      ],
+      "applies_to": "sandbox:project-a",
+      "decision": "deny",
+      "editable": true,
+      "id": "d61daf93-f9d6-4abb-831f-cebeca76b6bc",
+      "layer": "local",
+      "name": "d61daf93-f9d6-4abb-831f-cebeca76b6bc",
+      "origin": "scoped",
+      "policy_id": "ecf2486d-ae97-48e0-b216-5f5d214bbabb",
+      "provenance": {
+        "created_via": "added"
+      },
+      "resource_type": "network",
+      "resources": [
+        "localhost:17434"
+      ],
+      "sandbox_id": "project-a",
+      "scope": "sandbox:project-a",
+      "status": "active"
+    },
+    {
+      "actions": [
+        "net:connect:tcp",
+        "net:connect:udp"
+      ],
+      "applies_to": "sandbox:project-a",
+      "decision": "deny",
+      "editable": true,
+      "id": "ae37b440-e6b9-4b19-bf36-aa2b7fbef55e",
+      "layer": "local",
+      "name": "ae37b440-e6b9-4b19-bf36-aa2b7fbef55e",
+      "origin": "scoped",
+      "policy_id": "ecf2486d-ae97-48e0-b216-5f5d214bbabb",
+      "provenance": {
+        "created_via": "added"
+      },
+      "resource_type": "network",
+      "resources": [
+        "host.docker.internal:17434"
+      ],
+      "sandbox_id": "project-a",
+      "scope": "sandbox:project-a",
+      "status": "active"
+    },
+    {
+      "actions": [
+        "net:connect:tcp"
+      ],
+      "applies_to": "sandbox:project-a",
+      "decision": "allow",
+      "editable": true,
+      "id": "bdd58343-beff-4ccf-81b2-b8bbc7d6dcf3",
+      "layer": "local",
+      "name": "approval:bdd58343-beff-4ccf-81b2-b8bbc7d6dcf3",
+      "origin": "scoped",
+      "policy_id": "527c5e8f-e88b-5fd0-a736-7abaf91f7b07",
+      "provenance": {
+        "created_via": "approval"
+      },
+      "resource_type": "network",
+      "resources": [
+        "host1.example.test:443"
+      ],
+      "sandbox_id": "project-a",
+      "scope": "sandbox:project-a",
+      "status": "active"
+    },
+    {
+      "actions": [
+        "net:connect:tcp",
+        "net:connect:udp"
+      ],
+      "applies_to": "sandbox:project-i",
+      "decision": "deny",
+      "editable": true,
+      "id": "17320ec2-87c1-4b96-8db3-abe0afa10d8e",
+      "layer": "local",
+      "name": "17320ec2-87c1-4b96-8db3-abe0afa10d8e",
+      "origin": "scoped",
+      "policy_id": "0a6a3144-875d-4534-a33d-c68481ecf96d",
+      "provenance": {
+        "created_via": "added"
+      },
+      "resource_type": "network",
+      "resources": [
+        "localhost:17434"
+      ],
+      "sandbox_id": "project-i",
+      "scope": "sandbox:project-i",
+      "status": "active"
+    },
+    {
+      "actions": [
+        "net:connect:tcp",
+        "net:connect:udp"
+      ],
+      "applies_to": "sandbox:project-i",
+      "decision": "deny",
+      "editable": true,
+      "id": "63eb4364-5632-47d7-819a-a02574fe8c88",
+      "layer": "local",
+      "name": "63eb4364-5632-47d7-819a-a02574fe8c88",
+      "origin": "scoped",
+      "policy_id": "0a6a3144-875d-4534-a33d-c68481ecf96d",
+      "provenance": {
+        "created_via": "added"
+      },
+      "resource_type": "network",
+      "resources": [
+        "host.docker.internal:17434"
+      ],
+      "sandbox_id": "project-i",
+      "scope": "sandbox:project-i",
+      "status": "active"
+    },
+    {
+      "actions": [
+        "net:connect:tcp",
+        "net:connect:udp"
+      ],
+      "applies_to": "sandbox:project-b",
+      "decision": "deny",
+      "editable": true,
+      "id": "0aea71bd-2c36-4009-a0bb-b1f0c7a8708f",
+      "layer": "local",
+      "name": "0aea71bd-2c36-4009-a0bb-b1f0c7a8708f",
+      "origin": "scoped",
+      "policy_id": "ad0ce39a-677a-47f1-b979-e7b223682c4e",
+      "provenance": {
+        "created_via": "added"
+      },
+      "resource_type": "network",
+      "resources": [
+        "localhost:17434"
+      ],
+      "sandbox_id": "project-b",
+      "scope": "sandbox:project-b",
+      "status": "active"
+    },
+    {
+      "actions": [
+        "net:connect:tcp",
+        "net:connect:udp"
+      ],
+      "applies_to": "sandbox:project-b",
+      "decision": "deny",
+      "editable": true,
+      "id": "cad2291d-534d-4ab4-8fdb-7fcb054d5389",
+      "layer": "local",
+      "name": "cad2291d-534d-4ab4-8fdb-7fcb054d5389",
+      "origin": "scoped",
+      "policy_id": "ad0ce39a-677a-47f1-b979-e7b223682c4e",
+      "provenance": {
+        "created_via": "added"
+      },
+      "resource_type": "network",
+      "resources": [
+        "host.docker.internal:17434"
+      ],
+      "sandbox_id": "project-b",
+      "scope": "sandbox:project-b",
+      "status": "active"
+    },
+    {
+      "actions": [
+        "net:connect:tcp"
+      ],
+      "applies_to": "sandbox:project-b",
+      "decision": "allow",
+      "editable": true,
+      "id": "b6e0b3a2-20ee-4880-ae76-c5950d146e76",
+      "layer": "local",
+      "name": "approval:b6e0b3a2-20ee-4880-ae76-c5950d146e76",
+      "origin": "scoped",
+      "policy_id": "9e8bf30b-eb26-5738-ac5d-2382026b8466",
+      "provenance": {
+        "created_via": "approval"
+      },
+      "resource_type": "network",
+      "resources": [
+        "host84.example.test:443"
+      ],
+      "sandbox_id": "project-b",
+      "scope": "sandbox:project-b",
+      "status": "active"
+    },
+    {
+      "actions": [
+        "net:connect:tcp"
+      ],
+      "applies_to": "sandbox:project-b",
+      "decision": "allow",
+      "editable": true,
+      "id": "a4644be9-7cff-4d0e-861f-6272b9c3b8bd",
+      "layer": "local",
+      "name": "approval:a4644be9-7cff-4d0e-861f-6272b9c3b8bd",
+      "origin": "scoped",
+      "policy_id": "9e8bf30b-eb26-5738-ac5d-2382026b8466",
+      "provenance": {
+        "created_via": "approval"
+      },
+      "resource_type": "network",
+      "resources": [
+        "host50.example.test:443"
+      ],
+      "sandbox_id": "project-b",
+      "scope": "sandbox:project-b",
+      "status": "active"
+    },
+    {
+      "actions": [
+        "net:connect:tcp"
+      ],
+      "applies_to": "sandbox:project-b",
+      "decision": "allow",
+      "editable": true,
+      "id": "edaa7c59-6162-45d9-9b35-2fab2da34b05",
+      "layer": "local",
+      "name": "approval:edaa7c59-6162-45d9-9b35-2fab2da34b05",
+      "origin": "scoped",
+      "policy_id": "9e8bf30b-eb26-5738-ac5d-2382026b8466",
+      "provenance": {
+        "created_via": "approval"
+      },
+      "resource_type": "network",
+      "resources": [
+        "host8.example.test:443"
+      ],
+      "sandbox_id": "project-b",
+      "scope": "sandbox:project-b",
+      "status": "active"
+    },
+    {
+      "actions": [
+        "net:connect:tcp"
+      ],
+      "applies_to": "sandbox:project-b",
+      "decision": "allow",
+      "editable": true,
+      "id": "83955406-38ec-42a9-b050-20c164589094",
+      "layer": "local",
+      "name": "approval:83955406-38ec-42a9-b050-20c164589094",
+      "origin": "scoped",
+      "policy_id": "9e8bf30b-eb26-5738-ac5d-2382026b8466",
+      "provenance": {
+        "created_via": "approval"
+      },
+      "resource_type": "network",
+      "resources": [
+        "host34.example.test:443"
+      ],
+      "sandbox_id": "project-b",
+      "scope": "sandbox:project-b",
+      "status": "active"
+    },
+    {
+      "actions": [
+        "net:connect:tcp"
+      ],
+      "applies_to": "sandbox:project-b",
+      "decision": "allow",
+      "editable": true,
+      "id": "8ff8081f-e686-4de9-aa1c-c51f57996bae",
+      "layer": "local",
+      "name": "approval:8ff8081f-e686-4de9-aa1c-c51f57996bae",
+      "origin": "scoped",
+      "policy_id": "9e8bf30b-eb26-5738-ac5d-2382026b8466",
+      "provenance": {
+        "created_via": "approval"
+      },
+      "resource_type": "network",
+      "resources": [
+        "host49.example.test:443"
+      ],
+      "sandbox_id": "project-b",
+      "scope": "sandbox:project-b",
+      "status": "active"
+    },
+    {
+      "actions": [
+        "net:connect:tcp"
+      ],
+      "applies_to": "sandbox:project-b",
+      "decision": "allow",
+      "editable": true,
+      "id": "333b2702-2e6a-4f14-8b35-5e5bff33e074",
+      "layer": "local",
+      "name": "approval:333b2702-2e6a-4f14-8b35-5e5bff33e074",
+      "origin": "scoped",
+      "policy_id": "9e8bf30b-eb26-5738-ac5d-2382026b8466",
+      "provenance": {
+        "created_via": "approval"
+      },
+      "resource_type": "network",
+      "resources": [
+        "host85.example.test:443"
+      ],
+      "sandbox_id": "project-b",
+      "scope": "sandbox:project-b",
+      "status": "active"
+    },
+    {
+      "actions": [
+        "net:connect:tcp"
+      ],
+      "applies_to": "sandbox:project-b",
+      "decision": "allow",
+      "editable": true,
+      "id": "ee61436a-6205-4c62-a728-e704b541e239",
+      "layer": "local",
+      "name": "approval:ee61436a-6205-4c62-a728-e704b541e239",
+      "origin": "scoped",
+      "policy_id": "9e8bf30b-eb26-5738-ac5d-2382026b8466",
+      "provenance": {
+        "created_via": "approval"
+      },
+      "resource_type": "network",
+      "resources": [
+        "host5.example.test:443"
+      ],
+      "sandbox_id": "project-b",
+      "scope": "sandbox:project-b",
+      "status": "active"
+    },
+    {
+      "actions": [
+        "net:connect:tcp"
+      ],
+      "applies_to": "sandbox:project-b",
+      "decision": "allow",
+      "editable": true,
+      "id": "f5e2cf4a-4d7d-4336-b932-86b312633782",
+      "layer": "local",
+      "name": "approval:f5e2cf4a-4d7d-4336-b932-86b312633782",
+      "origin": "scoped",
+      "policy_id": "9e8bf30b-eb26-5738-ac5d-2382026b8466",
+      "provenance": {
+        "created_via": "approval"
+      },
+      "resource_type": "network",
+      "resources": [
+        "host86.example.test:443"
+      ],
+      "sandbox_id": "project-b",
+      "scope": "sandbox:project-b",
+      "status": "active"
+    },
+    {
+      "actions": [
+        "net:connect:tcp"
+      ],
+      "applies_to": "sandbox:project-b",
+      "decision": "allow",
+      "editable": true,
+      "id": "77b97dcf-38b1-4f31-bb2c-36e92a6851a0",
+      "layer": "local",
+      "name": "approval:77b97dcf-38b1-4f31-bb2c-36e92a6851a0",
+      "origin": "scoped",
+      "policy_id": "9e8bf30b-eb26-5738-ac5d-2382026b8466",
+      "provenance": {
+        "created_via": "approval"
+      },
+      "resource_type": "network",
+      "resources": [
+        "host87.example.test:443"
+      ],
+      "sandbox_id": "project-b",
+      "scope": "sandbox:project-b",
+      "status": "active"
+    },
+    {
+      "actions": [
+        "net:connect:tcp",
+        "net:connect:udp"
+      ],
+      "applies_to": "sandbox:project-g",
+      "decision": "deny",
+      "editable": true,
+      "id": "a17dff8d-e9ab-40d0-919b-b64732d97c0e",
+      "layer": "local",
+      "name": "a17dff8d-e9ab-40d0-919b-b64732d97c0e",
+      "origin": "scoped",
+      "policy_id": "35ed037a-e240-4309-90e4-49db3d0aa5a5",
+      "provenance": {
+        "created_via": "added"
+      },
+      "resource_type": "network",
+      "resources": [
+        "localhost:17434"
+      ],
+      "sandbox_id": "project-g",
+      "scope": "sandbox:project-g",
+      "status": "active"
+    },
+    {
+      "actions": [
+        "net:connect:tcp",
+        "net:connect:udp"
+      ],
+      "applies_to": "sandbox:project-g",
+      "decision": "deny",
+      "editable": true,
+      "id": "daf3a907-0ac3-45db-9c5f-75631a6a986a",
+      "layer": "local",
+      "name": "daf3a907-0ac3-45db-9c5f-75631a6a986a",
+      "origin": "scoped",
+      "policy_id": "35ed037a-e240-4309-90e4-49db3d0aa5a5",
+      "provenance": {
+        "created_via": "added"
+      },
+      "resource_type": "network",
+      "resources": [
+        "host.docker.internal:17434"
+      ],
+      "sandbox_id": "project-g",
+      "scope": "sandbox:project-g",
+      "status": "active"
+    },
+    {
+      "actions": [
+        "net:connect:tcp",
+        "net:connect:udp"
+      ],
+      "applies_to": "sandbox:project-e",
+      "decision": "deny",
+      "editable": true,
+      "id": "5d0f9798-05da-4d86-a899-dd525887bc9a",
+      "layer": "local",
+      "name": "5d0f9798-05da-4d86-a899-dd525887bc9a",
+      "origin": "scoped",
+      "policy_id": "a1427af1-2280-4975-9d5b-26a5b1688969",
+      "provenance": {
+        "created_via": "added"
+      },
+      "resource_type": "network",
+      "resources": [
+        "localhost:17434"
+      ],
+      "sandbox_id": "project-e",
+      "scope": "sandbox:project-e",
+      "status": "active"
+    },
+    {
+      "actions": [
+        "net:connect:tcp",
+        "net:connect:udp"
+      ],
+      "applies_to": "sandbox:project-e",
+      "decision": "deny",
+      "editable": true,
+      "id": "3aef6cd2-f683-4aa9-834a-4022c725a943",
+      "layer": "local",
+      "name": "3aef6cd2-f683-4aa9-834a-4022c725a943",
+      "origin": "scoped",
+      "policy_id": "a1427af1-2280-4975-9d5b-26a5b1688969",
+      "provenance": {
+        "created_via": "added"
+      },
+      "resource_type": "network",
+      "resources": [
+        "host.docker.internal:17434"
+      ],
+      "sandbox_id": "project-e",
+      "scope": "sandbox:project-e",
+      "status": "active"
+    },
+    {
+      "actions": [
+        "net:connect:tcp",
+        "net:connect:udp"
+      ],
+      "applies_to": "sandbox:project-m",
+      "decision": "deny",
+      "editable": true,
+      "id": "beb01df7-f2e3-4abc-b564-e10ac66ce82b",
+      "layer": "local",
+      "name": "beb01df7-f2e3-4abc-b564-e10ac66ce82b",
+      "origin": "scoped",
+      "policy_id": "9213ca53-7a11-4249-851f-a429133c9b7d",
+      "provenance": {
+        "created_via": "added"
+      },
+      "resource_type": "network",
+      "resources": [
+        "localhost:17434"
+      ],
+      "sandbox_id": "project-m",
+      "scope": "sandbox:project-m",
+      "status": "active"
+    },
+    {
+      "actions": [
+        "net:connect:tcp",
+        "net:connect:udp"
+      ],
+      "applies_to": "sandbox:project-m",
+      "decision": "deny",
+      "editable": true,
+      "id": "1d80b66d-89b9-4a2d-be2a-0bbac6b8ddee",
+      "layer": "local",
+      "name": "1d80b66d-89b9-4a2d-be2a-0bbac6b8ddee",
+      "origin": "scoped",
+      "policy_id": "9213ca53-7a11-4249-851f-a429133c9b7d",
+      "provenance": {
+        "created_via": "added"
+      },
+      "resource_type": "network",
+      "resources": [
+        "host.docker.internal:17434"
+      ],
+      "sandbox_id": "project-m",
+      "scope": "sandbox:project-m",
+      "status": "active"
+    },
+    {
+      "actions": [
+        "net:connect:tcp"
+      ],
+      "applies_to": "sandbox:project-e",
+      "decision": "allow",
+      "editable": true,
+      "id": "afb5b017-f6b1-499d-b8ee-af8b492fd672",
+      "layer": "local",
+      "name": "approval:afb5b017-f6b1-499d-b8ee-af8b492fd672",
+      "origin": "scoped",
+      "policy_id": "b1f9d19c-74bd-5fa4-87ff-ce92d65e06fd",
+      "provenance": {
+        "created_via": "approval"
+      },
+      "resource_type": "network",
+      "resources": [
+        "host75.example.test:443"
+      ],
+      "sandbox_id": "project-e",
+      "scope": "sandbox:project-e",
+      "status": "active"
+    },
+    {
+      "actions": [
+        "net:connect:tcp"
+      ],
+      "applies_to": "sandbox:project-e",
+      "decision": "allow",
+      "editable": true,
+      "id": "f81a3d25-b003-4f77-903a-41745ce4924c",
+      "layer": "local",
+      "name": "approval:f81a3d25-b003-4f77-903a-41745ce4924c",
+      "origin": "scoped",
+      "policy_id": "b1f9d19c-74bd-5fa4-87ff-ce92d65e06fd",
+      "provenance": {
+        "created_via": "approval"
+      },
+      "resource_type": "network",
+      "resources": [
+        "host88.example.test:443"
+      ],
+      "sandbox_id": "project-e",
+      "scope": "sandbox:project-e",
+      "status": "active"
+    },
+    {
+      "actions": [
+        "net:connect:tcp"
+      ],
+      "applies_to": "sandbox:project-e",
+      "decision": "allow",
+      "editable": true,
+      "id": "6ae4d7bc-49d5-4b12-a25a-0c7beddddbd8",
+      "layer": "local",
+      "name": "approval:6ae4d7bc-49d5-4b12-a25a-0c7beddddbd8",
+      "origin": "scoped",
+      "policy_id": "b1f9d19c-74bd-5fa4-87ff-ce92d65e06fd",
+      "provenance": {
+        "created_via": "approval"
+      },
+      "resource_type": "network",
+      "resources": [
+        "host89.example.test:443"
+      ],
+      "sandbox_id": "project-e",
+      "scope": "sandbox:project-e",
+      "status": "active"
+    },
+    {
+      "actions": [
+        "net:connect:tcp"
+      ],
+      "applies_to": "sandbox:project-e",
+      "decision": "allow",
+      "editable": true,
+      "id": "5bf1fa35-7ea9-4983-a18c-9d3281f9a40e",
+      "layer": "local",
+      "name": "approval:5bf1fa35-7ea9-4983-a18c-9d3281f9a40e",
+      "origin": "scoped",
+      "policy_id": "b1f9d19c-74bd-5fa4-87ff-ce92d65e06fd",
+      "provenance": {
+        "created_via": "approval"
+      },
+      "resource_type": "network",
+      "resources": [
+        "host90.example.test:443"
+      ],
+      "sandbox_id": "project-e",
+      "scope": "sandbox:project-e",
+      "status": "active"
+    },
+    {
+      "actions": [
+        "net:connect:tcp"
+      ],
+      "applies_to": "sandbox:project-e",
+      "decision": "allow",
+      "editable": true,
+      "id": "1ad0f28c-ecbd-4ffa-b847-956a54d5474c",
+      "layer": "local",
+      "name": "approval:1ad0f28c-ecbd-4ffa-b847-956a54d5474c",
+      "origin": "scoped",
+      "policy_id": "b1f9d19c-74bd-5fa4-87ff-ce92d65e06fd",
+      "provenance": {
+        "created_via": "approval"
+      },
+      "resource_type": "network",
+      "resources": [
+        "host91.example.test:443"
+      ],
+      "sandbox_id": "project-e",
+      "scope": "sandbox:project-e",
+      "status": "active"
+    },
+    {
+      "actions": [
+        "net:connect:tcp"
+      ],
+      "applies_to": "sandbox:project-e",
+      "decision": "allow",
+      "editable": true,
+      "id": "9b4b6b50-4314-4da3-b7dc-3cde852a6591",
+      "layer": "local",
+      "name": "approval:9b4b6b50-4314-4da3-b7dc-3cde852a6591",
+      "origin": "scoped",
+      "policy_id": "b1f9d19c-74bd-5fa4-87ff-ce92d65e06fd",
+      "provenance": {
+        "created_via": "approval"
+      },
+      "resource_type": "network",
+      "resources": [
+        "host92.example.test:443"
+      ],
+      "sandbox_id": "project-e",
+      "scope": "sandbox:project-e",
+      "status": "active"
+    },
+    {
+      "actions": [
+        "net:connect:tcp"
+      ],
+      "applies_to": "sandbox:project-e",
+      "decision": "allow",
+      "editable": true,
+      "id": "f71e7e3a-32f1-4fa6-a5df-26cb17cfa30e",
+      "layer": "local",
+      "name": "approval:f71e7e3a-32f1-4fa6-a5df-26cb17cfa30e",
+      "origin": "scoped",
+      "policy_id": "b1f9d19c-74bd-5fa4-87ff-ce92d65e06fd",
+      "provenance": {
+        "created_via": "approval"
+      },
+      "resource_type": "network",
+      "resources": [
+        "host93.example.test:443"
+      ],
+      "sandbox_id": "project-e",
+      "scope": "sandbox:project-e",
+      "status": "active"
+    },
+    {
+      "actions": [
+        "net:connect:tcp"
+      ],
+      "applies_to": "sandbox:project-e",
+      "decision": "allow",
+      "editable": true,
+      "id": "b9b3364f-95cd-4115-9be4-09875de4d552",
+      "layer": "local",
+      "name": "approval:b9b3364f-95cd-4115-9be4-09875de4d552",
+      "origin": "scoped",
+      "policy_id": "b1f9d19c-74bd-5fa4-87ff-ce92d65e06fd",
+      "provenance": {
+        "created_via": "approval"
+      },
+      "resource_type": "network",
+      "resources": [
+        "host94.example.test:443"
+      ],
+      "sandbox_id": "project-e",
+      "scope": "sandbox:project-e",
+      "status": "active"
+    },
+    {
+      "actions": [
+        "net:connect:tcp"
+      ],
+      "applies_to": "sandbox:project-e",
+      "decision": "allow",
+      "editable": true,
+      "id": "3a64ac0b-5447-47a3-b9d8-fbf730490050",
+      "layer": "local",
+      "name": "approval:3a64ac0b-5447-47a3-b9d8-fbf730490050",
+      "origin": "scoped",
+      "policy_id": "b1f9d19c-74bd-5fa4-87ff-ce92d65e06fd",
+      "provenance": {
+        "created_via": "approval"
+      },
+      "resource_type": "network",
+      "resources": [
+        "host95.example.test:443"
+      ],
+      "sandbox_id": "project-e",
+      "scope": "sandbox:project-e",
+      "status": "active"
+    },
+    {
+      "actions": [
+        "net:connect:tcp",
+        "net:connect:udp"
+      ],
+      "applies_to": "sandbox:project-j",
+      "decision": "deny",
+      "editable": true,
+      "id": "c432cc6c-2bb3-4955-801c-370d21108d9a",
+      "layer": "local",
+      "name": "c432cc6c-2bb3-4955-801c-370d21108d9a",
+      "origin": "scoped",
+      "policy_id": "2a35deb0-e380-45cb-8229-28d13664e76c",
+      "provenance": {
+        "created_via": "added"
+      },
+      "resource_type": "network",
+      "resources": [
+        "localhost:17434"
+      ],
+      "sandbox_id": "project-j",
+      "scope": "sandbox:project-j",
+      "status": "active"
+    },
+    {
+      "actions": [
+        "net:connect:tcp",
+        "net:connect:udp"
+      ],
+      "applies_to": "sandbox:project-j",
+      "decision": "deny",
+      "editable": true,
+      "id": "6572aff2-b8e7-4353-8049-bc8fd246ddd7",
+      "layer": "local",
+      "name": "6572aff2-b8e7-4353-8049-bc8fd246ddd7",
+      "origin": "scoped",
+      "policy_id": "2a35deb0-e380-45cb-8229-28d13664e76c",
+      "provenance": {
+        "created_via": "added"
+      },
+      "resource_type": "network",
+      "resources": [
+        "host.docker.internal:17434"
+      ],
+      "sandbox_id": "project-j",
+      "scope": "sandbox:project-j",
+      "status": "active"
+    },
+    {
+      "actions": [
+        "net:connect:tcp"
+      ],
+      "applies_to": "sandbox:project-j",
+      "decision": "allow",
+      "editable": true,
+      "id": "d465f610-30bb-4470-b117-de3473a73256",
+      "layer": "local",
+      "name": "approval:d465f610-30bb-4470-b117-de3473a73256",
+      "origin": "scoped",
+      "policy_id": "c20a3ca3-a1ea-5898-a752-cf3d0c1b7f44",
+      "provenance": {
+        "created_via": "approval"
+      },
+      "resource_type": "network",
+      "resources": [
+        "host96.example.test:443"
+      ],
+      "sandbox_id": "project-j",
+      "scope": "sandbox:project-j",
+      "status": "active"
+    },
+    {
+      "actions": [
+        "net:connect:tcp"
+      ],
+      "applies_to": "sandbox:project-j",
+      "decision": "allow",
+      "editable": true,
+      "id": "6a569133-49ab-4c87-9659-2d3368650cef",
+      "layer": "local",
+      "name": "approval:6a569133-49ab-4c87-9659-2d3368650cef",
+      "origin": "scoped",
+      "policy_id": "c20a3ca3-a1ea-5898-a752-cf3d0c1b7f44",
+      "provenance": {
+        "created_via": "approval"
+      },
+      "resource_type": "network",
+      "resources": [
+        "host74.example.test:443"
+      ],
+      "sandbox_id": "project-j",
+      "scope": "sandbox:project-j",
+      "status": "active"
+    },
+    {
+      "actions": [
+        "net:connect:tcp"
+      ],
+      "applies_to": "sandbox:project-e",
+      "decision": "allow",
+      "editable": false,
+      "id": "738faf3d-8f96-41e0-8fe6-fc71533a0c2b",
+      "layer": "local",
+      "name": "kit:project-e",
+      "origin": "scoped",
+      "policy_id": "2a650b27-c9a2-49ed-a498-ab2772d01ede",
+      "provenance": {
+        "created_via": "provisioned",
+        "source": "sandboxes"
+      },
+      "resource_type": "network",
+      "resources": [
+        "api.anthropic.com:443",
+        "platform.claude.com:443",
+        "downloads.claude.ai:443",
+        "claude.com:443",
+        "mcp-proxy.anthropic.com:443",
+        "bridge.claudeusercontent.com:443",
+        "deb.debian.org:80",
+        "dhi.io:80",
+        "github.com",
+        "api.github.com",
+        "objects.githubusercontent.com",
+        "release-assets.githubusercontent.com"
+      ],
+      "sandbox_id": "project-e",
+      "scope": "sandbox:project-e",
+      "status": "active"
+    },
+    {
+      "actions": [
+        "net:connect:tcp"
+      ],
+      "applies_to": "sandbox:project-j",
+      "decision": "allow",
+      "editable": false,
+      "id": "7db64f7c-ccfc-49a6-bd77-7f052a9e473d",
+      "layer": "local",
+      "name": "kit:project-iwebsite",
+      "origin": "scoped",
+      "policy_id": "0a56bb7d-0453-4e8b-ab76-17683380feb0",
+      "provenance": {
+        "created_via": "provisioned",
+        "source": "sandboxes"
+      },
+      "resource_type": "network",
+      "resources": [
+        "api.anthropic.com:443",
+        "platform.claude.com:443",
+        "downloads.claude.ai:443",
+        "claude.com:443",
+        "mcp-proxy.anthropic.com:443",
+        "bridge.claudeusercontent.com:443",
+        "deb.debian.org:80",
+        "dhi.io:80"
+      ],
+      "sandbox_id": "project-j",
+      "scope": "sandbox:project-j",
+      "status": "active"
+    },
+    {
+      "actions": [
+        "net:connect:tcp"
+      ],
+      "applies_to": "sandbox:project-a",
+      "decision": "allow",
+      "editable": false,
+      "id": "30b0cd18-f9be-4245-887e-6e5f2a596cb1",
+      "layer": "local",
+      "name": "kit:project-a",
+      "origin": "scoped",
+      "policy_id": "d6866dc4-5bb2-4c74-84dc-12cf858901e4",
+      "provenance": {
+        "created_via": "provisioned",
+        "source": "sandboxes"
+      },
+      "resource_type": "network",
+      "resources": [
+        "api.anthropic.com:443",
+        "platform.claude.com:443",
+        "downloads.claude.ai:443",
+        "claude.com:443",
+        "mcp-proxy.anthropic.com:443",
+        "bridge.claudeusercontent.com:443",
+        "deb.debian.org:80",
+        "dhi.io:80",
+        "host71.example.test",
+        "mise-versions.jdx.dev",
+        "github.com",
+        "api.github.com",
+        "objects.githubusercontent.com",
+        "release-assets.githubusercontent.com",
+        "nodejs.org",
+        "registry.npmjs.org",
+        "releases.hashicorp.com",
+        "checkpoint-api.hashicorp.com",
+        "awscli.amazonaws.com",
+        "host97.example.test"
+      ],
+      "sandbox_id": "project-a",
+      "scope": "sandbox:project-a",
+      "status": "active"
+    },
+    {
+      "actions": [
+        "net:connect:tcp"
+      ],
+      "applies_to": "sandbox:project-k",
+      "decision": "allow",
+      "editable": false,
+      "id": "36190795-e2ba-4215-83b8-ead463ce04b1",
+      "layer": "local",
+      "name": "kit:project-k",
+      "origin": "scoped",
+      "policy_id": "a1492f15-ee0a-48ce-96ae-a8c7fd47cf13",
+      "provenance": {
+        "created_via": "provisioned",
+        "source": "sandboxes"
+      },
+      "resource_type": "network",
+      "resources": [
+        "api.anthropic.com:443",
+        "platform.claude.com:443",
+        "downloads.claude.ai:443",
+        "claude.com:443",
+        "mcp-proxy.anthropic.com:443",
+        "bridge.claudeusercontent.com:443",
+        "deb.debian.org:80",
+        "dhi.io:80",
+        "mise.run",
+        "host71.example.test",
+        "mise-versions.jdx.dev",
+        "github.com",
+        "api.github.com",
+        "objects.githubusercontent.com",
+        "release-assets.githubusercontent.com",
+        "releases.hashicorp.com",
+        "host1.example.test",
+        "checkpoint-api.hashicorp.com",
+        "awscli.amazonaws.com",
+        "nodejs.org",
+        "registry.npmjs.org",
+        "pypi.org",
+        "files.pythonhosted.org",
+        "login.microsoftonline.com",
+        "host98.example.test",
+        "host99.example.test",
+        "host100.example.test",
+        "host101.example.test"
+      ],
+      "sandbox_id": "project-k",
+      "scope": "sandbox:project-k",
+      "status": "active"
+    },
+    {
+      "actions": [
+        "net:connect:tcp"
+      ],
+      "applies_to": "sandbox:project-i",
+      "decision": "allow",
+      "editable": false,
+      "id": "5e2d39d3-1013-40ae-9365-087fa5d559ac",
+      "layer": "local",
+      "name": "kit:project-i",
+      "origin": "scoped",
+      "policy_id": "6f60867a-5c70-4363-9a4c-92edec1f02c8",
+      "provenance": {
+        "created_via": "provisioned",
+        "source": "sandboxes"
+      },
+      "resource_type": "network",
+      "resources": [
+        "api.anthropic.com:443",
+        "platform.claude.com:443",
+        "downloads.claude.ai:443",
+        "claude.com:443",
+        "mcp-proxy.anthropic.com:443",
+        "bridge.claudeusercontent.com:443",
+        "deb.debian.org:80",
+        "dhi.io:80"
+      ],
+      "sandbox_id": "project-i",
+      "scope": "sandbox:project-i",
+      "status": "active"
+    },
+    {
+      "actions": [
+        "net:connect:tcp"
+      ],
+      "applies_to": "sandbox:project-m",
+      "decision": "allow",
+      "editable": false,
+      "id": "10a01b9b-a64a-41df-9eca-c8a1c73b0eb3",
+      "layer": "local",
+      "name": "kit:project-m",
+      "origin": "scoped",
+      "policy_id": "3aab0f95-89c7-4b5c-916e-3d6c1dda64ad",
+      "provenance": {
+        "created_via": "provisioned",
+        "source": "sandboxes"
+      },
+      "resource_type": "network",
+      "resources": [
+        "api.anthropic.com:443",
+        "platform.claude.com:443",
+        "downloads.claude.ai:443",
+        "claude.com:443",
+        "mcp-proxy.anthropic.com:443",
+        "bridge.claudeusercontent.com:443",
+        "deb.debian.org:80",
+        "dhi.io:80",
+        "registry.npmjs.org:443",
+        "cdn.playwright.dev:443",
+        "host9.example.test:443",
+        "storage.googleapis.com:443",
+        "host13.example.test",
+        "host101.example.test",
+        "host102.example.test",
+        "host71.example.test",
+        "github.com",
+        "*.github.com",
+        "api.github.com",
+        "objects.githubusercontent.com",
+        "raw.githubusercontent.com",
+        "nodejs.org",
+        "registry.npmjs.org",
+        "dot.net",
+        "*.host103.example.test",
+        "host104.example.test",
+        "host105.example.test",
+        "host106.example.test",
+        "dotnetcli.blob.core.windows.net",
+        "host93.example.test",
+        "host107.example.test",
+        "*.host108.example.test",
+        "registry-1.docker.io",
+        "auth.docker.io",
+        "production.cloudflare.docker.com",
+        "mcr.microsoft.com",
+        "*.data.mcr.microsoft.com",
+        "host109.example.test",
+        "cognito-idp.us-east-1.amazonaws.com",
+        "release-assets.githubusercontent.com",
+        "cdn.playwright.dev",
+        "host9.example.test",
+        "storage.googleapis.com"
+      ],
+      "sandbox_id": "project-m",
+      "scope": "sandbox:project-m",
+      "status": "active"
+    },
+    {
+      "actions": [
+        "net:connect:tcp"
+      ],
+      "applies_to": "sandbox:project-b",
+      "decision": "allow",
+      "editable": false,
+      "id": "eb36077d-96ff-41d0-a4ed-25219e23a368",
+      "layer": "local",
+      "name": "kit:project-b",
+      "origin": "scoped",
+      "policy_id": "9296f69b-2344-4292-977b-25c191626740",
+      "provenance": {
+        "created_via": "provisioned",
+        "source": "sandboxes"
+      },
+      "resource_type": "network",
+      "resources": [
+        "api.anthropic.com:443",
+        "platform.claude.com:443",
+        "downloads.claude.ai:443",
+        "claude.com:443",
+        "mcp-proxy.anthropic.com:443",
+        "bridge.claudeusercontent.com:443",
+        "deb.debian.org:80",
+        "dhi.io:80",
+        "registry.npmjs.org:443",
+        "cdn.playwright.dev:443",
+        "host9.example.test:443",
+        "storage.googleapis.com:443",
+        "github.com",
+        "api.github.com",
+        "objects.githubusercontent.com",
+        "release-assets.githubusercontent.com",
+        "cdn.playwright.dev",
+        "host9.example.test",
+        "storage.googleapis.com"
+      ],
+      "sandbox_id": "project-b",
+      "scope": "sandbox:project-b",
+      "status": "active"
+    },
+    {
+      "actions": [
+        "net:connect:tcp"
+      ],
+      "applies_to": "sandbox:project-g",
+      "decision": "allow",
+      "editable": false,
+      "id": "49aa0554-0c9d-44ab-90f9-e11671ffe009",
+      "layer": "local",
+      "name": "kit:project-g",
+      "origin": "scoped",
+      "policy_id": "3d11146c-4c7a-498b-b0ed-5ea9fbb83d28",
+      "provenance": {
+        "created_via": "provisioned",
+        "source": "sandboxes"
+      },
+      "resource_type": "network",
+      "resources": [
+        "api.anthropic.com:443",
+        "platform.claude.com:443",
+        "downloads.claude.ai:443",
+        "claude.com:443",
+        "mcp-proxy.anthropic.com:443",
+        "bridge.claudeusercontent.com:443",
+        "deb.debian.org:80",
+        "dhi.io:80",
+        "mise.run",
+        "host71.example.test",
+        "mise-versions.jdx.dev",
+        "github.com",
+        "api.github.com",
+        "objects.githubusercontent.com",
+        "release-assets.githubusercontent.com",
+        "releases.hashicorp.com",
+        "host1.example.test",
+        "checkpoint-api.hashicorp.com",
+        "awscli.amazonaws.com"
+      ],
+      "sandbox_id": "project-g",
+      "scope": "sandbox:project-g",
+      "status": "active"
+    },
+    {
+      "actions": [
+        "net:connect:tcp"
+      ],
+      "applies_to": "sandbox:project-l",
+      "decision": "allow",
+      "editable": false,
+      "id": "da247123-6f07-4403-8a3c-56b674b78e68",
+      "layer": "local",
+      "name": "kit:project-l",
+      "origin": "scoped",
+      "policy_id": "e2db2a41-04b7-4f45-844f-c3326dcb8197",
+      "provenance": {
+        "created_via": "provisioned",
+        "source": "sandboxes"
+      },
+      "resource_type": "network",
+      "resources": [
+        "host2.example.test"
+      ],
+      "sandbox_id": "project-l",
+      "scope": "sandbox:project-l",
+      "status": "active"
+    },
+    {
+      "actions": [
+        "net:connect:tcp"
+      ],
+      "applies_to": "sandbox:project-i",
+      "decision": "allow",
+      "editable": true,
+      "id": "2e5016f5-c544-4c9b-8a7a-590c665e2bc6",
+      "layer": "local",
+      "name": "approval:2e5016f5-c544-4c9b-8a7a-590c665e2bc6",
+      "origin": "scoped",
+      "policy_id": "ccc7b5c1-896a-50f4-9691-5466ad68ab03",
+      "provenance": {
+        "created_via": "approval"
+      },
+      "resource_type": "network",
+      "resources": [
+        "host110.example.test:443"
+      ],
+      "sandbox_id": "project-i",
+      "scope": "sandbox:project-i",
+      "status": "active"
+    },
+    {
+      "actions": [
+        "net:connect:tcp"
+      ],
+      "applies_to": "sandbox:project-i",
+      "decision": "allow",
+      "editable": true,
+      "id": "836ced61-e359-4965-a6ec-1ec56d014d7c",
+      "layer": "local",
+      "name": "approval:836ced61-e359-4965-a6ec-1ec56d014d7c",
+      "origin": "scoped",
+      "policy_id": "ccc7b5c1-896a-50f4-9691-5466ad68ab03",
+      "provenance": {
+        "created_via": "approval"
+      },
+      "resource_type": "network",
+      "resources": [
+        "host13.example.test:443"
+      ],
+      "sandbox_id": "project-i",
+      "scope": "sandbox:project-i",
+      "status": "active"
+    },
+    {
+      "actions": [
+        "net:connect:tcp"
+      ],
+      "applies_to": "sandbox:project-i",
+      "decision": "allow",
+      "editable": true,
+      "id": "6718d18d-4b43-4f51-aa94-f303b9ac699d",
+      "layer": "local",
+      "name": "approval:6718d18d-4b43-4f51-aa94-f303b9ac699d",
+      "origin": "scoped",
+      "policy_id": "ccc7b5c1-896a-50f4-9691-5466ad68ab03",
+      "provenance": {
+        "created_via": "approval"
+      },
+      "resource_type": "network",
+      "resources": [
+        "host10.example.test:443"
+      ],
+      "sandbox_id": "project-i",
+      "scope": "sandbox:project-i",
+      "status": "active"
+    },
+    {
+      "actions": [
+        "net:connect:tcp"
+      ],
+      "applies_to": "sandbox:project-i",
+      "decision": "allow",
+      "editable": true,
+      "id": "62f2979a-1668-4abd-8e16-572c1ed3958b",
+      "layer": "local",
+      "name": "approval:62f2979a-1668-4abd-8e16-572c1ed3958b",
+      "origin": "scoped",
+      "policy_id": "ccc7b5c1-896a-50f4-9691-5466ad68ab03",
+      "provenance": {
+        "created_via": "approval"
+      },
+      "resource_type": "network",
+      "resources": [
+        "host92.example.test:443"
+      ],
+      "sandbox_id": "project-i",
+      "scope": "sandbox:project-i",
+      "status": "active"
+    },
+    {
+      "actions": [
+        "net:connect:tcp"
+      ],
+      "applies_to": "sandbox:project-i",
+      "decision": "allow",
+      "editable": true,
+      "id": "4bd7d2f4-e812-4195-b677-eb884a972718",
+      "layer": "local",
+      "name": "approval:4bd7d2f4-e812-4195-b677-eb884a972718",
+      "origin": "scoped",
+      "policy_id": "ccc7b5c1-896a-50f4-9691-5466ad68ab03",
+      "provenance": {
+        "created_via": "approval"
+      },
+      "resource_type": "network",
+      "resources": [
+        "host102.example.test:443"
+      ],
+      "sandbox_id": "project-i",
+      "scope": "sandbox:project-i",
+      "status": "active"
+    },
+    {
+      "actions": [
+        "net:connect:tcp"
+      ],
+      "applies_to": "sandbox:project-i",
+      "decision": "allow",
+      "editable": true,
+      "id": "97a4b4eb-607e-447a-9138-c418eaf462e9",
+      "layer": "local",
+      "name": "approval:97a4b4eb-607e-447a-9138-c418eaf462e9",
+      "origin": "scoped",
+      "policy_id": "ccc7b5c1-896a-50f4-9691-5466ad68ab03",
+      "provenance": {
+        "created_via": "approval"
+      },
+      "resource_type": "network",
+      "resources": [
+        "host111.example.test:443"
+      ],
+      "sandbox_id": "project-i",
+      "scope": "sandbox:project-i",
+      "status": "active"
+    },
+    {
+      "actions": [
+        "net:connect:tcp"
+      ],
+      "applies_to": "sandbox:project-i",
+      "decision": "allow",
+      "editable": true,
+      "id": "f08fe496-5bd1-44b4-bba9-0a03d2de4cdd",
+      "layer": "local",
+      "name": "approval:f08fe496-5bd1-44b4-bba9-0a03d2de4cdd",
+      "origin": "scoped",
+      "policy_id": "ccc7b5c1-896a-50f4-9691-5466ad68ab03",
+      "provenance": {
+        "created_via": "approval"
+      },
+      "resource_type": "network",
+      "resources": [
+        "host112.example.test:443"
+      ],
+      "sandbox_id": "project-i",
+      "scope": "sandbox:project-i",
+      "status": "active"
+    },
+    {
+      "actions": [
+        "net:connect:tcp"
+      ],
+      "applies_to": "sandbox:project-i",
+      "decision": "allow",
+      "editable": true,
+      "id": "7350b510-19a2-486f-a84f-7e57d5b09a61",
+      "layer": "local",
+      "name": "approval:7350b510-19a2-486f-a84f-7e57d5b09a61",
+      "origin": "scoped",
+      "policy_id": "ccc7b5c1-896a-50f4-9691-5466ad68ab03",
+      "provenance": {
+        "created_via": "approval"
+      },
+      "resource_type": "network",
+      "resources": [
+        "host25.example.test:443"
+      ],
+      "sandbox_id": "project-i",
+      "scope": "sandbox:project-i",
+      "status": "active"
+    },
+    {
+      "actions": [
+        "net:connect:tcp"
+      ],
+      "applies_to": "sandbox:project-d",
+      "decision": "allow",
+      "editable": false,
+      "id": "30a10ee9-6162-4cf8-b8e6-68ada800f5ec",
+      "layer": "local",
+      "name": "kit:project-d",
+      "origin": "scoped",
+      "policy_id": "09537c3d-bfc5-4f18-a524-7f3242d7fcc7",
+      "provenance": {
+        "created_via": "provisioned",
+        "source": "sandboxes"
+      },
+      "resource_type": "network",
+      "resources": [
+        "api.anthropic.com:443",
+        "platform.claude.com:443",
+        "downloads.claude.ai:443",
+        "claude.com:443",
+        "mcp-proxy.anthropic.com:443",
+        "bridge.claudeusercontent.com:443",
+        "deb.debian.org:80",
+        "dhi.io:80"
+      ],
+      "sandbox_id": "project-d",
+      "scope": "sandbox:project-d",
+      "status": "active"
+    },
+    {
+      "actions": [
+        "net:connect:tcp",
+        "net:connect:udp"
+      ],
+      "applies_to": "sandbox:project-d",
+      "decision": "deny",
+      "editable": true,
+      "id": "d3127854-c032-4022-9455-16a58dda27d0",
+      "layer": "local",
+      "name": "d3127854-c032-4022-9455-16a58dda27d0",
+      "origin": "scoped",
+      "policy_id": "0f2142c0-32d5-4c6b-b2e4-762da25829b9",
+      "provenance": {
+        "created_via": "added"
+      },
+      "resource_type": "network",
+      "resources": [
+        "localhost:17434"
+      ],
+      "sandbox_id": "project-d",
+      "scope": "sandbox:project-d",
+      "status": "active"
+    },
+    {
+      "actions": [
+        "net:connect:tcp",
+        "net:connect:udp"
+      ],
+      "applies_to": "sandbox:project-d",
+      "decision": "deny",
+      "editable": true,
+      "id": "8580bea7-2832-4842-9993-aa90718d7484",
+      "layer": "local",
+      "name": "8580bea7-2832-4842-9993-aa90718d7484",
+      "origin": "scoped",
+      "policy_id": "0f2142c0-32d5-4c6b-b2e4-762da25829b9",
+      "provenance": {
+        "created_via": "added"
+      },
+      "resource_type": "network",
+      "resources": [
+        "host.docker.internal:17434"
+      ],
+      "sandbox_id": "project-d",
+      "scope": "sandbox:project-d",
+      "status": "active"
+    },
+    {
+      "actions": [
+        "net:connect:tcp"
+      ],
+      "applies_to": "sandbox:project-m",
+      "decision": "allow",
+      "editable": true,
+      "id": "a97f02bc-54ea-4097-be93-600b46ca8084",
+      "layer": "local",
+      "name": "approval:a97f02bc-54ea-4097-be93-600b46ca8084",
+      "origin": "scoped",
+      "policy_id": "033fec83-b9f6-5e41-9e23-e15734d8ec22",
+      "provenance": {
+        "created_via": "approval"
+      },
+      "resource_type": "network",
+      "resources": [
+        "host10.example.test:443"
+      ],
+      "sandbox_id": "project-m",
+      "scope": "sandbox:project-m",
+      "status": "active"
+    },
+    {
+      "actions": [
+        "net:connect:tcp"
+      ],
+      "applies_to": "sandbox:project-m",
+      "decision": "allow",
+      "editable": true,
+      "id": "5c89e309-28f5-4267-9500-187bda0e9106",
+      "layer": "local",
+      "name": "approval:5c89e309-28f5-4267-9500-187bda0e9106",
+      "origin": "scoped",
+      "policy_id": "033fec83-b9f6-5e41-9e23-e15734d8ec22",
+      "provenance": {
+        "created_via": "approval"
+      },
+      "resource_type": "network",
+      "resources": [
+        "localhost:9200"
+      ],
+      "sandbox_id": "project-m",
+      "scope": "sandbox:project-m",
+      "status": "active"
+    },
+    {
+      "actions": [
+        "net:connect:tcp"
+      ],
+      "applies_to": "sandbox:project-m",
+      "decision": "allow",
+      "editable": true,
+      "id": "94a7cf84-9168-495b-a468-4b9afa9e512e",
+      "layer": "local",
+      "name": "approval:94a7cf84-9168-495b-a468-4b9afa9e512e",
+      "origin": "scoped",
+      "policy_id": "033fec83-b9f6-5e41-9e23-e15734d8ec22",
+      "provenance": {
+        "created_via": "approval"
+      },
+      "resource_type": "network",
+      "resources": [
+        "localhost:9000"
+      ],
+      "sandbox_id": "project-m",
+      "scope": "sandbox:project-m",
+      "status": "active"
+    },
+    {
+      "actions": [
+        "net:connect:tcp"
+      ],
+      "applies_to": "sandbox:project-m",
+      "decision": "allow",
+      "editable": true,
+      "id": "3a8d5689-26a9-4da4-987e-bf7a7cde7b2e",
+      "layer": "local",
+      "name": "approval:3a8d5689-26a9-4da4-987e-bf7a7cde7b2e",
+      "origin": "scoped",
+      "policy_id": "033fec83-b9f6-5e41-9e23-e15734d8ec22",
+      "provenance": {
+        "created_via": "approval"
+      },
+      "resource_type": "network",
+      "resources": [
+        "localhost:6379"
+      ],
+      "sandbox_id": "project-m",
+      "scope": "sandbox:project-m",
+      "status": "active"
+    },
+    {
+      "actions": [
+        "net:connect:tcp"
+      ],
+      "applies_to": "sandbox:project-m",
+      "decision": "allow",
+      "editable": true,
+      "id": "9ed91497-4e71-4344-8ef6-18c7489de4d1",
+      "layer": "local",
+      "name": "approval:9ed91497-4e71-4344-8ef6-18c7489de4d1",
+      "origin": "scoped",
+      "policy_id": "033fec83-b9f6-5e41-9e23-e15734d8ec22",
+      "provenance": {
+        "created_via": "approval"
+      },
+      "resource_type": "network",
+      "resources": [
+        "localhost:1433"
+      ],
+      "sandbox_id": "project-m",
+      "scope": "sandbox:project-m",
+      "status": "active"
+    },
+    {
+      "actions": [
+        "net:connect:tcp"
+      ],
+      "applies_to": "sandbox:project-m",
+      "decision": "allow",
+      "editable": true,
+      "id": "cc8d4866-c8d2-4a11-ad0f-7aa7b95aeda7",
+      "layer": "local",
+      "name": "approval:cc8d4866-c8d2-4a11-ad0f-7aa7b95aeda7",
+      "origin": "scoped",
+      "policy_id": "033fec83-b9f6-5e41-9e23-e15734d8ec22",
+      "provenance": {
+        "created_via": "approval"
+      },
+      "resource_type": "network",
+      "resources": [
+        "localhost:5432"
+      ],
+      "sandbox_id": "project-m",
+      "scope": "sandbox:project-m",
+      "status": "active"
+    },
+    {
+      "actions": [
+        "net:connect:tcp"
+      ],
+      "applies_to": "sandbox:project-m",
+      "decision": "allow",
+      "editable": true,
+      "id": "e1c5df04-b143-408f-a5a2-398b7ea3d403",
+      "layer": "local",
+      "name": "approval:e1c5df04-b143-408f-a5a2-398b7ea3d403",
+      "origin": "scoped",
+      "policy_id": "033fec83-b9f6-5e41-9e23-e15734d8ec22",
+      "provenance": {
+        "created_via": "approval"
+      },
+      "resource_type": "network",
+      "resources": [
+        "host14.example.test:443"
+      ],
+      "sandbox_id": "project-m",
+      "scope": "sandbox:project-m",
+      "status": "active"
+    },
+    {
+      "actions": [
+        "net:connect:tcp"
+      ],
+      "applies_to": "sandbox:project-m",
+      "decision": "allow",
+      "editable": true,
+      "id": "bd95c2ee-36d3-4cd7-a856-09e17f3bafd0",
+      "layer": "local",
+      "name": "approval:bd95c2ee-36d3-4cd7-a856-09e17f3bafd0",
+      "origin": "scoped",
+      "policy_id": "033fec83-b9f6-5e41-9e23-e15734d8ec22",
+      "provenance": {
+        "created_via": "approval"
+      },
+      "resource_type": "network",
+      "resources": [
+        "host113.example.test:443"
+      ],
+      "sandbox_id": "project-m",
+      "scope": "sandbox:project-m",
+      "status": "active"
+    },
+    {
+      "actions": [
+        "net:connect:tcp"
+      ],
+      "applies_to": "sandbox:project-m",
+      "decision": "allow",
+      "editable": true,
+      "id": "2c6ad435-dcb9-43f3-aa1e-5799c1329de3",
+      "layer": "local",
+      "name": "approval:2c6ad435-dcb9-43f3-aa1e-5799c1329de3",
+      "origin": "scoped",
+      "policy_id": "033fec83-b9f6-5e41-9e23-e15734d8ec22",
+      "provenance": {
+        "created_via": "approval"
+      },
+      "resource_type": "network",
+      "resources": [
+        "host114.example.test:443"
+      ],
+      "sandbox_id": "project-m",
+      "scope": "sandbox:project-m",
+      "status": "active"
+    },
+    {
+      "actions": [
+        "net:connect:tcp"
+      ],
+      "applies_to": "sandbox:project-m",
+      "decision": "allow",
+      "editable": true,
+      "id": "367bc1d6-a153-4523-bb15-d0606afbe33c",
+      "layer": "local",
+      "name": "approval:367bc1d6-a153-4523-bb15-d0606afbe33c",
+      "origin": "scoped",
+      "policy_id": "033fec83-b9f6-5e41-9e23-e15734d8ec22",
+      "provenance": {
+        "created_via": "approval"
+      },
+      "resource_type": "network",
+      "resources": [
+        "host25.example.test:443"
+      ],
+      "sandbox_id": "project-m",
+      "scope": "sandbox:project-m",
+      "status": "active"
+    },
+    {
+      "actions": [
+        "net:connect:tcp"
+      ],
+      "applies_to": "sandbox:project-m",
+      "decision": "allow",
+      "editable": true,
+      "id": "81183b1c-5d0e-44a6-877f-b13444cb4950",
+      "layer": "local",
+      "name": "approval:81183b1c-5d0e-44a6-877f-b13444cb4950",
+      "origin": "scoped",
+      "policy_id": "033fec83-b9f6-5e41-9e23-e15734d8ec22",
+      "provenance": {
+        "created_via": "approval"
+      },
+      "resource_type": "network",
+      "resources": [
+        "host75.example.test:443"
+      ],
+      "sandbox_id": "project-m",
+      "scope": "sandbox:project-m",
+      "status": "active"
+    },
+    {
+      "actions": [
+        "net:connect:tcp"
+      ],
+      "applies_to": "sandbox:project-m",
+      "decision": "allow",
+      "editable": true,
+      "id": "798c2888-06f9-4e78-a2a9-e53bb9cd9425",
+      "layer": "local",
+      "name": "approval:798c2888-06f9-4e78-a2a9-e53bb9cd9425",
+      "origin": "scoped",
+      "policy_id": "033fec83-b9f6-5e41-9e23-e15734d8ec22",
+      "provenance": {
+        "created_via": "approval"
+      },
+      "resource_type": "network",
+      "resources": [
+        "host65.example.test:443"
+      ],
+      "sandbox_id": "project-m",
+      "scope": "sandbox:project-m",
+      "status": "active"
+    },
+    {
+      "actions": [
+        "net:connect:tcp"
+      ],
+      "applies_to": "sandbox:project-m",
+      "decision": "allow",
+      "editable": true,
+      "id": "7d6cc508-a3b2-4dbb-af7e-32632b2d9821",
+      "layer": "local",
+      "name": "approval:7d6cc508-a3b2-4dbb-af7e-32632b2d9821",
+      "origin": "scoped",
+      "policy_id": "033fec83-b9f6-5e41-9e23-e15734d8ec22",
+      "provenance": {
+        "created_via": "approval"
+      },
+      "resource_type": "network",
+      "resources": [
+        "host12.example.test:443"
+      ],
+      "sandbox_id": "project-m",
+      "scope": "sandbox:project-m",
+      "status": "active"
+    },
+    {
+      "actions": [
+        "net:connect:tcp"
+      ],
+      "applies_to": "sandbox:project-k",
+      "decision": "allow",
+      "editable": true,
+      "id": "bcd6ed60-de23-4bed-bb44-3013e49538d7",
+      "layer": "local",
+      "name": "approval:bcd6ed60-de23-4bed-bb44-3013e49538d7",
+      "origin": "scoped",
+      "policy_id": "76d4fd9a-7552-5a74-a19b-4ecdf58cadc4",
+      "provenance": {
+        "created_via": "approval"
+      },
+      "resource_type": "network",
+      "resources": [
+        "host10.example.test:443"
+      ],
+      "sandbox_id": "project-k",
+      "scope": "sandbox:project-k",
+      "status": "active"
+    },
+    {
+      "actions": [
+        "net:connect:tcp"
+      ],
+      "applies_to": "sandbox:project-k",
+      "decision": "allow",
+      "editable": true,
+      "id": "cee4e672-fc94-40a1-96af-ffe67e3b6ce2",
+      "layer": "local",
+      "name": "approval:cee4e672-fc94-40a1-96af-ffe67e3b6ce2",
+      "origin": "scoped",
+      "policy_id": "76d4fd9a-7552-5a74-a19b-4ecdf58cadc4",
+      "provenance": {
+        "created_via": "approval"
+      },
+      "resource_type": "network",
+      "resources": [
+        "host13.example.test:443"
+      ],
+      "sandbox_id": "project-k",
+      "scope": "sandbox:project-k",
+      "status": "active"
+    },
+    {
+      "actions": [
+        "net:connect:tcp"
+      ],
+      "applies_to": "sandbox:project-k",
+      "decision": "allow",
+      "editable": true,
+      "id": "db6f27dc-248e-4300-a9ed-79e5d6bf6d3b",
+      "layer": "local",
+      "name": "approval:db6f27dc-248e-4300-a9ed-79e5d6bf6d3b",
+      "origin": "scoped",
+      "policy_id": "76d4fd9a-7552-5a74-a19b-4ecdf58cadc4",
+      "provenance": {
+        "created_via": "approval"
+      },
+      "resource_type": "network",
+      "resources": [
+        "host115.example.test:443"
+      ],
+      "sandbox_id": "project-k",
+      "scope": "sandbox:project-k",
+      "status": "active"
+    },
+    {
+      "actions": [
+        "net:connect:tcp"
+      ],
+      "applies_to": "sandbox:project-k",
+      "decision": "allow",
+      "editable": true,
+      "id": "70814d1e-a120-486e-864c-d8b02f08c2e7",
+      "layer": "local",
+      "name": "approval:70814d1e-a120-486e-864c-d8b02f08c2e7",
+      "origin": "scoped",
+      "policy_id": "76d4fd9a-7552-5a74-a19b-4ecdf58cadc4",
+      "provenance": {
+        "created_via": "approval"
+      },
+      "resource_type": "network",
+      "resources": [
+        "host102.example.test:443"
+      ],
+      "sandbox_id": "project-k",
+      "scope": "sandbox:project-k",
+      "status": "active"
+    },
+    {
+      "actions": [
+        "net:connect:tcp"
+      ],
+      "applies_to": "sandbox:project-k",
+      "decision": "allow",
+      "editable": true,
+      "id": "ff269720-bff3-49ec-a29c-3d11a1660b3e",
+      "layer": "local",
+      "name": "approval:ff269720-bff3-49ec-a29c-3d11a1660b3e",
+      "origin": "scoped",
+      "policy_id": "76d4fd9a-7552-5a74-a19b-4ecdf58cadc4",
+      "provenance": {
+        "created_via": "approval"
+      },
+      "resource_type": "network",
+      "resources": [
+        "host116.example.test:443"
+      ],
+      "sandbox_id": "project-k",
+      "scope": "sandbox:project-k",
+      "status": "active"
+    },
+    {
+      "actions": [
+        "net:connect:tcp"
+      ],
+      "applies_to": "sandbox:project-k",
+      "decision": "allow",
+      "editable": true,
+      "id": "ba03aec2-612e-4a31-bb76-0f9a3f0b54fb",
+      "layer": "local",
+      "name": "approval:ba03aec2-612e-4a31-bb76-0f9a3f0b54fb",
+      "origin": "scoped",
+      "policy_id": "76d4fd9a-7552-5a74-a19b-4ecdf58cadc4",
+      "provenance": {
+        "created_via": "approval"
+      },
+      "resource_type": "network",
+      "resources": [
+        "host14.example.test:443"
+      ],
+      "sandbox_id": "project-k",
+      "scope": "sandbox:project-k",
+      "status": "active"
+    },
+    {
+      "actions": [
+        "net:connect:tcp"
+      ],
+      "applies_to": "sandbox:project-k",
+      "decision": "allow",
+      "editable": true,
+      "id": "c332dd2c-4dca-4c33-b3a1-20f577e7ec23",
+      "layer": "local",
+      "name": "approval:c332dd2c-4dca-4c33-b3a1-20f577e7ec23",
+      "origin": "scoped",
+      "policy_id": "76d4fd9a-7552-5a74-a19b-4ecdf58cadc4",
+      "provenance": {
+        "created_via": "approval"
+      },
+      "resource_type": "network",
+      "resources": [
+        "host117.example.test:443"
+      ],
+      "sandbox_id": "project-k",
+      "scope": "sandbox:project-k",
+      "status": "active"
+    },
+    {
+      "actions": [
+        "net:connect:tcp"
+      ],
+      "applies_to": "sandbox:project-k",
+      "decision": "allow",
+      "editable": true,
+      "id": "21d79ce4-8822-4263-bfc4-3ee30b19f97d",
+      "layer": "local",
+      "name": "approval:21d79ce4-8822-4263-bfc4-3ee30b19f97d",
+      "origin": "scoped",
+      "policy_id": "76d4fd9a-7552-5a74-a19b-4ecdf58cadc4",
+      "provenance": {
+        "created_via": "approval"
+      },
+      "resource_type": "network",
+      "resources": [
+        "host91.example.test:443"
+      ],
+      "sandbox_id": "project-k",
+      "scope": "sandbox:project-k",
+      "status": "active"
+    },
+    {
+      "actions": [
+        "net:connect:tcp"
+      ],
+      "applies_to": "sandbox:project-k",
+      "decision": "allow",
+      "editable": true,
+      "id": "81f93786-1b2d-41e9-acba-c06c00de3db7",
+      "layer": "local",
+      "name": "approval:81f93786-1b2d-41e9-acba-c06c00de3db7",
+      "origin": "scoped",
+      "policy_id": "76d4fd9a-7552-5a74-a19b-4ecdf58cadc4",
+      "provenance": {
+        "created_via": "approval"
+      },
+      "resource_type": "network",
+      "resources": [
+        "host92.example.test:443"
+      ],
+      "sandbox_id": "project-k",
+      "scope": "sandbox:project-k",
+      "status": "active"
+    },
+    {
+      "actions": [
+        "net:connect:tcp"
+      ],
+      "applies_to": "sandbox:project-k",
+      "decision": "allow",
+      "editable": true,
+      "id": "54bed9d7-ff3e-47d5-9093-df40267c3f97",
+      "layer": "local",
+      "name": "approval:54bed9d7-ff3e-47d5-9093-df40267c3f97",
+      "origin": "scoped",
+      "policy_id": "76d4fd9a-7552-5a74-a19b-4ecdf58cadc4",
+      "provenance": {
+        "created_via": "approval"
+      },
+      "resource_type": "network",
+      "resources": [
+        "host107.example.test:443"
+      ],
+      "sandbox_id": "project-k",
+      "scope": "sandbox:project-k",
+      "status": "active"
+    },
+    {
+      "actions": [
+        "net:connect:tcp"
+      ],
+      "applies_to": "sandbox:project-k",
+      "decision": "allow",
+      "editable": true,
+      "id": "94c00f52-d4fc-480a-b94a-1f2675a38a44",
+      "layer": "local",
+      "name": "approval:94c00f52-d4fc-480a-b94a-1f2675a38a44",
+      "origin": "scoped",
+      "policy_id": "76d4fd9a-7552-5a74-a19b-4ecdf58cadc4",
+      "provenance": {
+        "created_via": "approval"
+      },
+      "resource_type": "network",
+      "resources": [
+        "host118.example.test:443"
+      ],
+      "sandbox_id": "project-k",
+      "scope": "sandbox:project-k",
+      "status": "active"
+    },
+    {
+      "actions": [
+        "net:connect:tcp"
+      ],
+      "applies_to": "sandbox:project-k",
+      "decision": "allow",
+      "editable": true,
+      "id": "be62c94b-4b42-4b03-8951-f2e9d8132c13",
+      "layer": "local",
+      "name": "approval:be62c94b-4b42-4b03-8951-f2e9d8132c13",
+      "origin": "scoped",
+      "policy_id": "76d4fd9a-7552-5a74-a19b-4ecdf58cadc4",
+      "provenance": {
+        "created_via": "approval"
+      },
+      "resource_type": "network",
+      "resources": [
+        "host119.example.test:443"
+      ],
+      "sandbox_id": "project-k",
+      "scope": "sandbox:project-k",
+      "status": "active"
+    },
+    {
+      "actions": [
+        "net:connect:tcp"
+      ],
+      "applies_to": "sandbox:project-k",
+      "decision": "allow",
+      "editable": true,
+      "id": "02be54b7-3879-4e44-9e3c-277fac3c8e7e",
+      "layer": "local",
+      "name": "approval:02be54b7-3879-4e44-9e3c-277fac3c8e7e",
+      "origin": "scoped",
+      "policy_id": "76d4fd9a-7552-5a74-a19b-4ecdf58cadc4",
+      "provenance": {
+        "created_via": "approval"
+      },
+      "resource_type": "network",
+      "resources": [
+        "host120.example.test:443"
+      ],
+      "sandbox_id": "project-k",
+      "scope": "sandbox:project-k",
+      "status": "active"
+    },
+    {
+      "actions": [
+        "net:connect:tcp"
+      ],
+      "applies_to": "sandbox:project-k",
+      "decision": "allow",
+      "editable": true,
+      "id": "4a6abf83-c91d-4e5c-98cc-4854e7fc072c",
+      "layer": "local",
+      "name": "approval:4a6abf83-c91d-4e5c-98cc-4854e7fc072c",
+      "origin": "scoped",
+      "policy_id": "76d4fd9a-7552-5a74-a19b-4ecdf58cadc4",
+      "provenance": {
+        "created_via": "approval"
+      },
+      "resource_type": "network",
+      "resources": [
+        "host121.example.test:443"
+      ],
+      "sandbox_id": "project-k",
+      "scope": "sandbox:project-k",
+      "status": "active"
+    },
+    {
+      "actions": [
+        "net:connect:tcp"
+      ],
+      "applies_to": "sandbox:project-k",
+      "decision": "allow",
+      "editable": true,
+      "id": "8f739802-d401-49e4-a6ca-2a37fcbb5a68",
+      "layer": "local",
+      "name": "approval:8f739802-d401-49e4-a6ca-2a37fcbb5a68",
+      "origin": "scoped",
+      "policy_id": "76d4fd9a-7552-5a74-a19b-4ecdf58cadc4",
+      "provenance": {
+        "created_via": "approval"
+      },
+      "resource_type": "network",
+      "resources": [
+        "host122.example.test:443"
+      ],
+      "sandbox_id": "project-k",
+      "scope": "sandbox:project-k",
+      "status": "active"
+    },
+    {
+      "actions": [
+        "net:connect:tcp"
+      ],
+      "applies_to": "sandbox:project-k",
+      "decision": "allow",
+      "editable": true,
+      "id": "4673b010-368d-4979-892e-1c3dfae2d83c",
+      "layer": "local",
+      "name": "approval:4673b010-368d-4979-892e-1c3dfae2d83c",
+      "origin": "scoped",
+      "policy_id": "76d4fd9a-7552-5a74-a19b-4ecdf58cadc4",
+      "provenance": {
+        "created_via": "approval"
+      },
+      "resource_type": "network",
+      "resources": [
+        "host123.example.test:443"
+      ],
+      "sandbox_id": "project-k",
+      "scope": "sandbox:project-k",
+      "status": "active"
+    },
+    {
+      "actions": [
+        "net:connect:tcp"
+      ],
+      "applies_to": "sandbox:project-k",
+      "decision": "allow",
+      "editable": true,
+      "id": "0d01630e-247d-4dcd-b072-ce519ab3badc",
+      "layer": "local",
+      "name": "approval:0d01630e-247d-4dcd-b072-ce519ab3badc",
+      "origin": "scoped",
+      "policy_id": "76d4fd9a-7552-5a74-a19b-4ecdf58cadc4",
+      "provenance": {
+        "created_via": "approval"
+      },
+      "resource_type": "network",
+      "resources": [
+        "host124.example.test:443"
+      ],
+      "sandbox_id": "project-k",
+      "scope": "sandbox:project-k",
+      "status": "active"
+    },
+    {
+      "actions": [
+        "net:connect:tcp"
+      ],
+      "applies_to": "sandbox:project-k",
+      "decision": "allow",
+      "editable": true,
+      "id": "a2d33ea8-4974-41db-b4bd-7a2acf362034",
+      "layer": "local",
+      "name": "approval:a2d33ea8-4974-41db-b4bd-7a2acf362034",
+      "origin": "scoped",
+      "policy_id": "76d4fd9a-7552-5a74-a19b-4ecdf58cadc4",
+      "provenance": {
+        "created_via": "approval"
+      },
+      "resource_type": "network",
+      "resources": [
+        "host12.example.test:443"
+      ],
+      "sandbox_id": "project-k",
+      "scope": "sandbox:project-k",
+      "status": "active"
+    },
+    {
+      "actions": [
+        "net:connect:tcp"
+      ],
+      "applies_to": "sandbox:project-k",
+      "decision": "allow",
+      "editable": true,
+      "id": "7fee1411-a8b4-4570-9e44-1e488d9f8a77",
+      "layer": "local",
+      "name": "approval:7fee1411-a8b4-4570-9e44-1e488d9f8a77",
+      "origin": "scoped",
+      "policy_id": "76d4fd9a-7552-5a74-a19b-4ecdf58cadc4",
+      "provenance": {
+        "created_via": "approval"
+      },
+      "resource_type": "network",
+      "resources": [
+        "host125.example.test:443"
+      ],
+      "sandbox_id": "project-k",
+      "scope": "sandbox:project-k",
+      "status": "active"
+    },
+    {
+      "actions": [
+        "net:connect:tcp"
+      ],
+      "applies_to": "sandbox:project-k",
+      "decision": "allow",
+      "editable": true,
+      "id": "a1e5dce5-de74-4745-9df0-795758755c51",
+      "layer": "local",
+      "name": "approval:a1e5dce5-de74-4745-9df0-795758755c51",
+      "origin": "scoped",
+      "policy_id": "76d4fd9a-7552-5a74-a19b-4ecdf58cadc4",
+      "provenance": {
+        "created_via": "approval"
+      },
+      "resource_type": "network",
+      "resources": [
+        "host74.example.test:443"
+      ],
+      "sandbox_id": "project-k",
+      "scope": "sandbox:project-k",
+      "status": "active"
+    },
+    {
+      "actions": [
+        "net:connect:tcp"
+      ],
+      "applies_to": "sandbox:project-k",
+      "decision": "allow",
+      "editable": true,
+      "id": "f6e4f400-f663-4bf7-92cb-2eabf9692c7f",
+      "layer": "local",
+      "name": "approval:f6e4f400-f663-4bf7-92cb-2eabf9692c7f",
+      "origin": "scoped",
+      "policy_id": "76d4fd9a-7552-5a74-a19b-4ecdf58cadc4",
+      "provenance": {
+        "created_via": "approval"
+      },
+      "resource_type": "network",
+      "resources": [
+        "host126.example.test:443"
+      ],
+      "sandbox_id": "project-k",
+      "scope": "sandbox:project-k",
+      "status": "active"
+    },
+    {
+      "actions": [
+        "net:connect:tcp"
+      ],
+      "applies_to": "sandbox:project-k",
+      "decision": "allow",
+      "editable": true,
+      "id": "89a80d62-f21a-4607-8d3d-7d47aea8eaad",
+      "layer": "local",
+      "name": "approval:89a80d62-f21a-4607-8d3d-7d47aea8eaad",
+      "origin": "scoped",
+      "policy_id": "76d4fd9a-7552-5a74-a19b-4ecdf58cadc4",
+      "provenance": {
+        "created_via": "approval"
+      },
+      "resource_type": "network",
+      "resources": [
+        "host127.example.test:443"
+      ],
+      "sandbox_id": "project-k",
+      "scope": "sandbox:project-k",
+      "status": "active"
+    },
+    {
+      "actions": [
+        "net:connect:tcp"
+      ],
+      "applies_to": "sandbox:project-k",
+      "decision": "allow",
+      "editable": true,
+      "id": "9a4fdd00-4cf1-4a6d-881a-5b98074cc410",
+      "layer": "local",
+      "name": "approval:9a4fdd00-4cf1-4a6d-881a-5b98074cc410",
+      "origin": "scoped",
+      "policy_id": "76d4fd9a-7552-5a74-a19b-4ecdf58cadc4",
+      "provenance": {
+        "created_via": "approval"
+      },
+      "resource_type": "network",
+      "resources": [
+        "host25.example.test:443"
+      ],
+      "sandbox_id": "project-k",
+      "scope": "sandbox:project-k",
+      "status": "active"
+    },
+    {
+      "actions": [
+        "net:connect:tcp"
+      ],
+      "applies_to": "sandbox:project-k",
+      "decision": "allow",
+      "editable": true,
+      "id": "748a95dc-aaea-4918-b8ed-f0f3c429a8a5",
+      "layer": "local",
+      "name": "approval:748a95dc-aaea-4918-b8ed-f0f3c429a8a5",
+      "origin": "scoped",
+      "policy_id": "76d4fd9a-7552-5a74-a19b-4ecdf58cadc4",
+      "provenance": {
+        "created_via": "approval"
+      },
+      "resource_type": "network",
+      "resources": [
+        "host64.example.test:443"
+      ],
+      "sandbox_id": "project-k",
+      "scope": "sandbox:project-k",
+      "status": "active"
+    },
+    {
+      "actions": [
+        "net:connect:tcp"
+      ],
+      "applies_to": "sandbox:project-d",
+      "decision": "allow",
+      "editable": true,
+      "id": "0d880952-1680-4bc9-aa36-07dfa5e66704",
+      "layer": "local",
+      "name": "approval:0d880952-1680-4bc9-aa36-07dfa5e66704",
+      "origin": "scoped",
+      "policy_id": "0799b16e-7c97-520c-ad1a-03d446c1f79f",
+      "provenance": {
+        "created_via": "approval"
+      },
+      "resource_type": "network",
+      "resources": [
+        "host25.example.test:443"
+      ],
+      "sandbox_id": "project-d",
+      "scope": "sandbox:project-d",
+      "status": "active"
+    },
+    {
+      "actions": [
+        "net:connect:tcp"
+      ],
+      "applies_to": "sandbox:project-d",
+      "decision": "allow",
+      "editable": true,
+      "id": "90bb041e-164a-4af6-bcb5-b40677668b76",
+      "layer": "local",
+      "name": "approval:90bb041e-164a-4af6-bcb5-b40677668b76",
+      "origin": "scoped",
+      "policy_id": "0799b16e-7c97-520c-ad1a-03d446c1f79f",
+      "provenance": {
+        "created_via": "approval"
+      },
+      "resource_type": "network",
+      "resources": [
+        "host29.example.test:443"
+      ],
+      "sandbox_id": "project-d",
+      "scope": "sandbox:project-d",
+      "status": "active"
+    },
+    {
+      "actions": [
+        "net:connect:tcp"
+      ],
+      "applies_to": "sandbox:project-d",
+      "decision": "allow",
+      "editable": true,
+      "id": "17ad44da-2f53-49e6-8bdf-e5175f7c9a15",
+      "layer": "local",
+      "name": "approval:17ad44da-2f53-49e6-8bdf-e5175f7c9a15",
+      "origin": "scoped",
+      "policy_id": "0799b16e-7c97-520c-ad1a-03d446c1f79f",
+      "provenance": {
+        "created_via": "approval"
+      },
+      "resource_type": "network",
+      "resources": [
+        "host30.example.test:443"
+      ],
+      "sandbox_id": "project-d",
+      "scope": "sandbox:project-d",
+      "status": "active"
+    },
+    {
+      "actions": [
+        "net:connect:tcp"
+      ],
+      "applies_to": "sandbox:project-d",
+      "decision": "allow",
+      "editable": true,
+      "id": "4267ef73-b661-491f-a04d-681488f77014",
+      "layer": "local",
+      "name": "approval:4267ef73-b661-491f-a04d-681488f77014",
+      "origin": "scoped",
+      "policy_id": "0799b16e-7c97-520c-ad1a-03d446c1f79f",
+      "provenance": {
+        "created_via": "approval"
+      },
+      "resource_type": "network",
+      "resources": [
+        "host28.example.test:443"
+      ],
+      "sandbox_id": "project-d",
+      "scope": "sandbox:project-d",
+      "status": "active"
+    },
+    {
+      "actions": [
+        "net:connect:tcp"
+      ],
+      "applies_to": "sandbox:project-d",
+      "decision": "allow",
+      "editable": true,
+      "id": "223cfc71-c669-4eba-9ffc-bdefc218cd7c",
+      "layer": "local",
+      "name": "approval:223cfc71-c669-4eba-9ffc-bdefc218cd7c",
+      "origin": "scoped",
+      "policy_id": "0799b16e-7c97-520c-ad1a-03d446c1f79f",
+      "provenance": {
+        "created_via": "approval"
+      },
+      "resource_type": "network",
+      "resources": [
+        "host31.example.test:443"
+      ],
+      "sandbox_id": "project-d",
+      "scope": "sandbox:project-d",
+      "status": "active"
+    },
+    {
+      "actions": [
+        "net:connect:tcp"
+      ],
+      "applies_to": "sandbox:project-d",
+      "decision": "allow",
+      "editable": true,
+      "id": "2588d2da-b0fe-41bd-9cf6-7f65e33993bb",
+      "layer": "local",
+      "name": "approval:2588d2da-b0fe-41bd-9cf6-7f65e33993bb",
+      "origin": "scoped",
+      "policy_id": "0799b16e-7c97-520c-ad1a-03d446c1f79f",
+      "provenance": {
+        "created_via": "approval"
+      },
+      "resource_type": "network",
+      "resources": [
+        "host71.example.test:443"
+      ],
+      "sandbox_id": "project-d",
+      "scope": "sandbox:project-d",
+      "status": "active"
+    },
+    {
+      "actions": [
+        "net:connect:tcp"
+      ],
+      "applies_to": "sandbox:project-d",
+      "decision": "allow",
+      "editable": true,
+      "id": "315e35c8-e2a7-456e-a4f7-fa3244cb4b0b",
+      "layer": "local",
+      "name": "approval:315e35c8-e2a7-456e-a4f7-fa3244cb4b0b",
+      "origin": "scoped",
+      "policy_id": "0799b16e-7c97-520c-ad1a-03d446c1f79f",
+      "provenance": {
+        "created_via": "approval"
+      },
+      "resource_type": "network",
+      "resources": [
+        "host9.example.test:443"
+      ],
+      "sandbox_id": "project-d",
+      "scope": "sandbox:project-d",
+      "status": "active"
+    },
+    {
+      "actions": [
+        "net:connect:tcp"
+      ],
+      "applies_to": "sandbox:project-d",
+      "decision": "allow",
+      "editable": true,
+      "id": "70c91e6a-e928-4486-b098-36fa2bc2dd2f",
+      "layer": "local",
+      "name": "approval:70c91e6a-e928-4486-b098-36fa2bc2dd2f",
+      "origin": "scoped",
+      "policy_id": "0799b16e-7c97-520c-ad1a-03d446c1f79f",
+      "provenance": {
+        "created_via": "approval"
+      },
+      "resource_type": "network",
+      "resources": [
+        "host70.example.test:443"
+      ],
+      "sandbox_id": "project-d",
+      "scope": "sandbox:project-d",
+      "status": "active"
+    },
+    {
+      "actions": [
+        "net:connect:tcp"
+      ],
+      "applies_to": "sandbox:project-d",
+      "decision": "allow",
+      "editable": true,
+      "id": "60bfcb5d-b4b7-4829-8976-b6ac2c502b0c",
+      "layer": "local",
+      "name": "approval:60bfcb5d-b4b7-4829-8976-b6ac2c502b0c",
+      "origin": "scoped",
+      "policy_id": "0799b16e-7c97-520c-ad1a-03d446c1f79f",
+      "provenance": {
+        "created_via": "approval"
+      },
+      "resource_type": "network",
+      "resources": [
+        "host16.example.test:443"
+      ],
+      "sandbox_id": "project-d",
+      "scope": "sandbox:project-d",
+      "status": "active"
+    },
+    {
+      "actions": [
+        "net:connect:tcp"
+      ],
+      "applies_to": "sandbox:project-d",
+      "decision": "allow",
+      "editable": true,
+      "id": "2a46eeb7-4e1f-4d99-a5ac-ca20fe4dc1b8",
+      "layer": "local",
+      "name": "approval:2a46eeb7-4e1f-4d99-a5ac-ca20fe4dc1b8",
+      "origin": "scoped",
+      "policy_id": "0799b16e-7c97-520c-ad1a-03d446c1f79f",
+      "provenance": {
+        "created_via": "approval"
+      },
+      "resource_type": "network",
+      "resources": [
+        "host68.example.test:443"
+      ],
+      "sandbox_id": "project-d",
+      "scope": "sandbox:project-d",
+      "status": "active"
+    },
+    {
+      "actions": [
+        "net:connect:tcp"
+      ],
+      "applies_to": "sandbox:project-d",
+      "decision": "allow",
+      "editable": true,
+      "id": "c4cf11eb-0671-43d4-8c1d-206fa89d9155",
+      "layer": "local",
+      "name": "approval:c4cf11eb-0671-43d4-8c1d-206fa89d9155",
+      "origin": "scoped",
+      "policy_id": "0799b16e-7c97-520c-ad1a-03d446c1f79f",
+      "provenance": {
+        "created_via": "approval"
+      },
+      "resource_type": "network",
+      "resources": [
+        "host69.example.test:443"
+      ],
+      "sandbox_id": "project-d",
+      "scope": "sandbox:project-d",
+      "status": "active"
+    },
+    {
+      "actions": [
+        "net:connect:tcp"
+      ],
+      "applies_to": "sandbox:project-d",
+      "decision": "allow",
+      "editable": true,
+      "id": "4afd5024-d5f8-4bca-85da-607a3f3d523d",
+      "layer": "local",
+      "name": "approval:4afd5024-d5f8-4bca-85da-607a3f3d523d",
+      "origin": "scoped",
+      "policy_id": "0799b16e-7c97-520c-ad1a-03d446c1f79f",
+      "provenance": {
+        "created_via": "approval"
+      },
+      "resource_type": "network",
+      "resources": [
+        "host67.example.test:443"
+      ],
+      "sandbox_id": "project-d",
+      "scope": "sandbox:project-d",
+      "status": "active"
+    },
+    {
+      "actions": [
+        "net:connect:tcp"
+      ],
+      "applies_to": "sandbox:project-d",
+      "decision": "allow",
+      "editable": true,
+      "id": "da544160-8238-47ef-9455-8a821a66d45e",
+      "layer": "local",
+      "name": "approval:da544160-8238-47ef-9455-8a821a66d45e",
+      "origin": "scoped",
+      "policy_id": "0799b16e-7c97-520c-ad1a-03d446c1f79f",
+      "provenance": {
+        "created_via": "approval"
+      },
+      "resource_type": "network",
+      "resources": [
+        "host11.example.test:443"
+      ],
+      "sandbox_id": "project-d",
+      "scope": "sandbox:project-d",
+      "status": "active"
+    },
+    {
+      "actions": [
+        "net:connect:tcp"
+      ],
+      "applies_to": "sandbox:project-d",
+      "decision": "allow",
+      "editable": true,
+      "id": "107b62bc-612e-4e03-b39e-27b788bd8097",
+      "layer": "local",
+      "name": "approval:107b62bc-612e-4e03-b39e-27b788bd8097",
+      "origin": "scoped",
+      "policy_id": "0799b16e-7c97-520c-ad1a-03d446c1f79f",
+      "provenance": {
+        "created_via": "approval"
+      },
+      "resource_type": "network",
+      "resources": [
+        "host18.example.test:443"
+      ],
+      "sandbox_id": "project-d",
+      "scope": "sandbox:project-d",
+      "status": "active"
+    },
+    {
+      "actions": [
+        "net:connect:tcp"
+      ],
+      "applies_to": "sandbox:project-d",
+      "decision": "allow",
+      "editable": true,
+      "id": "8e2d7e10-fc93-4dae-8e4f-55409a74df6e",
+      "layer": "local",
+      "name": "approval:8e2d7e10-fc93-4dae-8e4f-55409a74df6e",
+      "origin": "scoped",
+      "policy_id": "0799b16e-7c97-520c-ad1a-03d446c1f79f",
+      "provenance": {
+        "created_via": "approval"
+      },
+      "resource_type": "network",
+      "resources": [
+        "host17.example.test:443"
+      ],
+      "sandbox_id": "project-d",
+      "scope": "sandbox:project-d",
+      "status": "active"
+    },
+    {
+      "actions": [
+        "net:connect:tcp"
+      ],
+      "applies_to": "sandbox:project-d",
+      "decision": "allow",
+      "editable": true,
+      "id": "0316db0c-c015-49a8-a727-41011b9a5b4d",
+      "layer": "local",
+      "name": "approval:0316db0c-c015-49a8-a727-41011b9a5b4d",
+      "origin": "scoped",
+      "policy_id": "0799b16e-7c97-520c-ad1a-03d446c1f79f",
+      "provenance": {
+        "created_via": "approval"
+      },
+      "resource_type": "network",
+      "resources": [
+        "host15.example.test:443"
+      ],
+      "sandbox_id": "project-d",
+      "scope": "sandbox:project-d",
+      "status": "active"
+    },
+    {
+      "actions": [
+        "net:connect:tcp"
+      ],
+      "applies_to": "sandbox:project-d",
+      "decision": "allow",
+      "editable": true,
+      "id": "240e1294-28e3-421c-b099-ede51d051dda",
+      "layer": "local",
+      "name": "approval:240e1294-28e3-421c-b099-ede51d051dda",
+      "origin": "scoped",
+      "policy_id": "0799b16e-7c97-520c-ad1a-03d446c1f79f",
+      "provenance": {
+        "created_via": "approval"
+      },
+      "resource_type": "network",
+      "resources": [
+        "host54.example.test:443"
+      ],
+      "sandbox_id": "project-d",
+      "scope": "sandbox:project-d",
+      "status": "active"
+    },
+    {
+      "actions": [
+        "net:connect:tcp"
+      ],
+      "applies_to": "sandbox:project-d",
+      "decision": "allow",
+      "editable": true,
+      "id": "1773a459-458c-4b7a-b60a-c679d6d09ab6",
+      "layer": "local",
+      "name": "approval:1773a459-458c-4b7a-b60a-c679d6d09ab6",
+      "origin": "scoped",
+      "policy_id": "0799b16e-7c97-520c-ad1a-03d446c1f79f",
+      "provenance": {
+        "created_via": "approval"
+      },
+      "resource_type": "network",
+      "resources": [
+        "host52.example.test:443"
+      ],
+      "sandbox_id": "project-d",
+      "scope": "sandbox:project-d",
+      "status": "active"
+    },
+    {
+      "actions": [
+        "net:connect:tcp"
+      ],
+      "applies_to": "sandbox:project-d",
+      "decision": "allow",
+      "editable": true,
+      "id": "455a6b0c-c9d1-4ac0-b12f-d9ef793dedc8",
+      "layer": "local",
+      "name": "approval:455a6b0c-c9d1-4ac0-b12f-d9ef793dedc8",
+      "origin": "scoped",
+      "policy_id": "0799b16e-7c97-520c-ad1a-03d446c1f79f",
+      "provenance": {
+        "created_via": "approval"
+      },
+      "resource_type": "network",
+      "resources": [
+        "host53.example.test:443"
+      ],
+      "sandbox_id": "project-d",
+      "scope": "sandbox:project-d",
+      "status": "active"
+    },
+    {
+      "actions": [
+        "net:connect:tcp"
+      ],
+      "applies_to": "sandbox:project-d",
+      "decision": "allow",
+      "editable": true,
+      "id": "740251c4-041c-4bc3-beb5-ee980a08911e",
+      "layer": "local",
+      "name": "approval:740251c4-041c-4bc3-beb5-ee980a08911e",
+      "origin": "scoped",
+      "policy_id": "0799b16e-7c97-520c-ad1a-03d446c1f79f",
+      "provenance": {
+        "created_via": "approval"
+      },
+      "resource_type": "network",
+      "resources": [
+        "host23.example.test:443"
+      ],
+      "sandbox_id": "project-d",
+      "scope": "sandbox:project-d",
+      "status": "active"
+    },
+    {
+      "actions": [
+        "net:connect:tcp"
+      ],
+      "applies_to": "sandbox:project-d",
+      "decision": "allow",
+      "editable": true,
+      "id": "3e0d6a3b-72e9-4ba8-80c7-993924a3d58f",
+      "layer": "local",
+      "name": "approval:3e0d6a3b-72e9-4ba8-80c7-993924a3d58f",
+      "origin": "scoped",
+      "policy_id": "0799b16e-7c97-520c-ad1a-03d446c1f79f",
+      "provenance": {
+        "created_via": "approval"
+      },
+      "resource_type": "network",
+      "resources": [
+        "host19.example.test:443"
+      ],
+      "sandbox_id": "project-d",
+      "scope": "sandbox:project-d",
+      "status": "active"
+    },
+    {
+      "actions": [
+        "net:connect:tcp"
+      ],
+      "applies_to": "sandbox:project-d",
+      "decision": "allow",
+      "editable": true,
+      "id": "4092668e-2189-4b06-910c-a85fee3e34ba",
+      "layer": "local",
+      "name": "approval:4092668e-2189-4b06-910c-a85fee3e34ba",
+      "origin": "scoped",
+      "policy_id": "0799b16e-7c97-520c-ad1a-03d446c1f79f",
+      "provenance": {
+        "created_via": "approval"
+      },
+      "resource_type": "network",
+      "resources": [
+        "host43.example.test:443"
+      ],
+      "sandbox_id": "project-d",
+      "scope": "sandbox:project-d",
+      "status": "active"
+    },
+    {
+      "actions": [
+        "net:connect:tcp"
+      ],
+      "applies_to": "sandbox:project-c",
+      "decision": "allow",
+      "editable": false,
+      "id": "9ffbb2cd-233f-44c3-ad52-6a1498bbb24c",
+      "layer": "local",
+      "name": "kit:project-c",
+      "origin": "scoped",
+      "policy_id": "e9f4eeca-3071-471a-b7c8-d3a01b52cae2",
+      "provenance": {
+        "created_via": "provisioned",
+        "source": "sandboxes"
+      },
+      "resource_type": "network",
+      "resources": [
+        "api.anthropic.com:443",
+        "platform.claude.com:443",
+        "downloads.claude.ai:443",
+        "claude.com:443",
+        "mcp-proxy.anthropic.com:443",
+        "bridge.claudeusercontent.com:443",
+        "deb.debian.org:80",
+        "dhi.io:80",
+        "registry.npmjs.org:443",
+        "cdn.playwright.dev:443",
+        "host9.example.test:443",
+        "storage.googleapis.com:443",
+        "host8.example.test:443",
+        "cdn.playwright.dev",
+        "host9.example.test",
+        "storage.googleapis.com"
+      ],
+      "sandbox_id": "project-c",
+      "scope": "sandbox:project-c",
+      "status": "active"
+    },
+    {
+      "actions": [
+        "net:connect:tcp",
+        "net:connect:udp"
+      ],
+      "applies_to": "sandbox:project-c",
+      "decision": "deny",
+      "editable": true,
+      "id": "2608295c-30e5-4c7e-92ec-0caf4e53c0a9",
+      "layer": "local",
+      "name": "2608295c-30e5-4c7e-92ec-0caf4e53c0a9",
+      "origin": "scoped",
+      "policy_id": "a43774d6-2c3e-42d2-8ca0-5fef113b8d70",
+      "provenance": {
+        "created_via": "added"
+      },
+      "resource_type": "network",
+      "resources": [
+        "localhost:17434"
+      ],
+      "sandbox_id": "project-c",
+      "scope": "sandbox:project-c",
+      "status": "active"
+    },
+    {
+      "actions": [
+        "net:connect:tcp",
+        "net:connect:udp"
+      ],
+      "applies_to": "sandbox:project-c",
+      "decision": "deny",
+      "editable": true,
+      "id": "5aef8be3-d030-44be-b18b-82578ba35ecd",
+      "layer": "local",
+      "name": "5aef8be3-d030-44be-b18b-82578ba35ecd",
+      "origin": "scoped",
+      "policy_id": "a43774d6-2c3e-42d2-8ca0-5fef113b8d70",
+      "provenance": {
+        "created_via": "added"
+      },
+      "resource_type": "network",
+      "resources": [
+        "host.docker.internal:17434"
+      ],
+      "sandbox_id": "project-c",
+      "scope": "sandbox:project-c",
+      "status": "active"
+    },
+    {
+      "actions": [
+        "net:connect:tcp"
+      ],
+      "applies_to": "sandbox:project-c",
+      "decision": "allow",
+      "editable": true,
+      "id": "5197177c-40a0-4de8-8588-517ee061f891",
+      "layer": "local",
+      "name": "approval:5197177c-40a0-4de8-8588-517ee061f891",
+      "origin": "scoped",
+      "policy_id": "7e8672cb-37c0-505f-aa76-6bd42827736a",
+      "provenance": {
+        "created_via": "approval"
+      },
+      "resource_type": "network",
+      "resources": [
+        "host25.example.test:443"
+      ],
+      "sandbox_id": "project-c",
+      "scope": "sandbox:project-c",
+      "status": "active"
+    },
+    {
+      "actions": [
+        "net:connect:tcp"
+      ],
+      "applies_to": "sandbox:project-h",
+      "decision": "allow",
+      "editable": false,
+      "id": "5f09f61b-dd70-43ff-912d-4a807b18b73b",
+      "layer": "local",
+      "name": "kit:project-h",
+      "origin": "scoped",
+      "policy_id": "0891e335-3a25-4055-b820-de78faa5a29f",
+      "provenance": {
+        "created_via": "provisioned",
+        "source": "sandboxes"
+      },
+      "resource_type": "network",
+      "resources": [
+        "api.anthropic.com:443",
+        "platform.claude.com:443",
+        "downloads.claude.ai:443",
+        "claude.com:443",
+        "mcp-proxy.anthropic.com:443",
+        "bridge.claudeusercontent.com:443",
+        "deb.debian.org:80",
+        "dhi.io:80",
+        "host71.example.test",
+        "github.com",
+        "api.github.com",
+        "codeload.github.com",
+        "*.githubusercontent.com",
+        "registry.npmjs.org",
+        "objects.githubusercontent.com",
+        "release-assets.githubusercontent.com"
+      ],
+      "sandbox_id": "project-h",
+      "scope": "sandbox:project-h",
+      "status": "active"
+    },
+    {
+      "actions": [
+        "net:connect:tcp",
+        "net:connect:udp"
+      ],
+      "applies_to": "sandbox:project-h",
+      "decision": "deny",
+      "editable": true,
+      "id": "70703f93-8311-4c8c-b2cb-999c9eba0a7f",
+      "layer": "local",
+      "name": "70703f93-8311-4c8c-b2cb-999c9eba0a7f",
+      "origin": "scoped",
+      "policy_id": "793b9c71-4229-4b6d-886f-8a780c929b25",
+      "provenance": {
+        "created_via": "added"
+      },
+      "resource_type": "network",
+      "resources": [
+        "localhost:17434"
+      ],
+      "sandbox_id": "project-h",
+      "scope": "sandbox:project-h",
+      "status": "active"
+    },
+    {
+      "actions": [
+        "net:connect:tcp",
+        "net:connect:udp"
+      ],
+      "applies_to": "sandbox:project-h",
+      "decision": "deny",
+      "editable": true,
+      "id": "56eac306-d665-4baa-abfe-747e20e75373",
+      "layer": "local",
+      "name": "56eac306-d665-4baa-abfe-747e20e75373",
+      "origin": "scoped",
+      "policy_id": "793b9c71-4229-4b6d-886f-8a780c929b25",
+      "provenance": {
+        "created_via": "added"
+      },
+      "resource_type": "network",
+      "resources": [
+        "host.docker.internal:17434"
+      ],
+      "sandbox_id": "project-h",
+      "scope": "sandbox:project-h",
+      "status": "active"
+    },
+    {
+      "actions": [
+        "net:connect:tcp"
+      ],
+      "applies_to": "sandbox:project-f",
+      "decision": "allow",
+      "editable": false,
+      "id": "cdb5a5a8-d221-4c05-882c-3251e6dc08d9",
+      "layer": "local",
+      "name": "kit:project-f",
+      "origin": "scoped",
+      "policy_id": "cebe9d48-59d7-4541-b750-5be5d0842c0c",
+      "provenance": {
+        "created_via": "provisioned",
+        "source": "sandboxes"
+      },
+      "resource_type": "network",
+      "resources": [
+        "api.anthropic.com:443",
+        "platform.claude.com:443",
+        "downloads.claude.ai:443",
+        "claude.com:443",
+        "mcp-proxy.anthropic.com:443",
+        "bridge.claudeusercontent.com:443",
+        "deb.debian.org:80",
+        "dhi.io:80",
+        "github.com",
+        "api.github.com",
+        "objects.githubusercontent.com",
+        "release-assets.githubusercontent.com"
+      ],
+      "sandbox_id": "project-f",
+      "scope": "sandbox:project-f",
+      "status": "active"
+    },
+    {
+      "actions": [
+        "net:connect:tcp",
+        "net:connect:udp"
+      ],
+      "applies_to": "sandbox:project-f",
+      "decision": "deny",
+      "editable": true,
+      "id": "b8bdc633-be42-4267-96bb-0d7564463bdb",
+      "layer": "local",
+      "name": "b8bdc633-be42-4267-96bb-0d7564463bdb",
+      "origin": "scoped",
+      "policy_id": "fb02a872-8ec0-4fef-b53d-f5fe12ca4028",
+      "provenance": {
+        "created_via": "added"
+      },
+      "resource_type": "network",
+      "resources": [
+        "localhost:17434"
+      ],
+      "sandbox_id": "project-f",
+      "scope": "sandbox:project-f",
+      "status": "active"
+    },
+    {
+      "actions": [
+        "net:connect:tcp",
+        "net:connect:udp"
+      ],
+      "applies_to": "sandbox:project-f",
+      "decision": "deny",
+      "editable": true,
+      "id": "79e7b9e8-5a54-418e-8cab-4560ad0d0c71",
+      "layer": "local",
+      "name": "79e7b9e8-5a54-418e-8cab-4560ad0d0c71",
+      "origin": "scoped",
+      "policy_id": "fb02a872-8ec0-4fef-b53d-f5fe12ca4028",
+      "provenance": {
+        "created_via": "added"
+      },
+      "resource_type": "network",
+      "resources": [
+        "host.docker.internal:17434"
+      ],
+      "sandbox_id": "project-f",
+      "scope": "sandbox:project-f",
+      "status": "active"
+    },
+    {
+      "actions": [
+        "net:connect:tcp",
+        "net:connect:udp"
+      ],
+      "applies_to": "sandbox:project-f",
+      "decision": "deny",
+      "editable": true,
+      "id": "d1796ac8-ac59-4c0e-88cc-906311fdfbbe",
+      "layer": "local",
+      "name": "d1796ac8-ac59-4c0e-88cc-906311fdfbbe",
+      "origin": "scoped",
+      "policy_id": "fb02a872-8ec0-4fef-b53d-f5fe12ca4028",
+      "provenance": {
+        "created_via": "added"
+      },
+      "resource_type": "network",
+      "resources": [
+        "host25.example.test:443"
+      ],
+      "sandbox_id": "project-f",
+      "scope": "sandbox:project-f",
+      "status": "active"
+    },
+    {
+      "actions": [
+        "net:connect:tcp"
+      ],
+      "applies_to": "sandbox:project-h",
+      "decision": "allow",
+      "editable": true,
+      "id": "e28ac668-3794-4c2f-b61c-a1c00eedff85",
+      "layer": "local",
+      "name": "approval:e28ac668-3794-4c2f-b61c-a1c00eedff85",
+      "origin": "scoped",
+      "policy_id": "bc02b430-6ab0-5c52-bac7-3c4b880ee634",
+      "provenance": {
+        "created_via": "approval"
+      },
+      "resource_type": "network",
+      "resources": [
+        "host29.example.test:443"
+      ],
+      "sandbox_id": "project-h",
+      "scope": "sandbox:project-h",
+      "status": "active"
+    },
+    {
+      "actions": [
+        "net:connect:tcp"
+      ],
+      "applies_to": "sandbox:project-h",
+      "decision": "allow",
+      "editable": true,
+      "id": "2c274e36-b31e-426a-b948-a2cc39db991e",
+      "layer": "local",
+      "name": "approval:2c274e36-b31e-426a-b948-a2cc39db991e",
+      "origin": "scoped",
+      "policy_id": "bc02b430-6ab0-5c52-bac7-3c4b880ee634",
+      "provenance": {
+        "created_via": "approval"
+      },
+      "resource_type": "network",
+      "resources": [
+        "host31.example.test:443"
+      ],
+      "sandbox_id": "project-h",
+      "scope": "sandbox:project-h",
+      "status": "active"
+    },
+    {
+      "actions": [
+        "net:connect:tcp"
+      ],
+      "applies_to": "sandbox:project-h",
+      "decision": "allow",
+      "editable": true,
+      "id": "2a48a8b0-8fea-4a1e-857f-71fd0ba9039c",
+      "layer": "local",
+      "name": "approval:2a48a8b0-8fea-4a1e-857f-71fd0ba9039c",
+      "origin": "scoped",
+      "policy_id": "bc02b430-6ab0-5c52-bac7-3c4b880ee634",
+      "provenance": {
+        "created_via": "approval"
+      },
+      "resource_type": "network",
+      "resources": [
+        "host30.example.test:443"
+      ],
+      "sandbox_id": "project-h",
+      "scope": "sandbox:project-h",
+      "status": "active"
+    },
+    {
+      "actions": [
+        "net:connect:tcp"
+      ],
+      "applies_to": "sandbox:project-h",
+      "decision": "allow",
+      "editable": true,
+      "id": "f12aa410-3150-414b-9119-705c461cde89",
+      "layer": "local",
+      "name": "approval:f12aa410-3150-414b-9119-705c461cde89",
+      "origin": "scoped",
+      "policy_id": "bc02b430-6ab0-5c52-bac7-3c4b880ee634",
+      "provenance": {
+        "created_via": "approval"
+      },
+      "resource_type": "network",
+      "resources": [
+        "host28.example.test:443"
+      ],
+      "sandbox_id": "project-h",
+      "scope": "sandbox:project-h",
+      "status": "active"
+    },
+    {
+      "actions": [
+        "net:connect:tcp"
+      ],
+      "applies_to": "sandbox:project-h",
+      "decision": "allow",
+      "editable": true,
+      "id": "f891b9bd-1894-49be-8191-c71447c29ae5",
+      "layer": "local",
+      "name": "approval:f891b9bd-1894-49be-8191-c71447c29ae5",
+      "origin": "scoped",
+      "policy_id": "bc02b430-6ab0-5c52-bac7-3c4b880ee634",
+      "provenance": {
+        "created_via": "approval"
+      },
+      "resource_type": "network",
+      "resources": [
+        "host25.example.test:443"
+      ],
+      "sandbox_id": "project-h",
+      "scope": "sandbox:project-h",
+      "status": "active"
+    },
+    {
+      "actions": [
+        "net:connect:tcp"
+      ],
+      "applies_to": "sandbox:project-h",
+      "decision": "allow",
+      "editable": true,
+      "id": "2e5eb246-bc3d-4434-ae34-cebc6c707239",
+      "layer": "local",
+      "name": "approval:2e5eb246-bc3d-4434-ae34-cebc6c707239",
+      "origin": "scoped",
+      "policy_id": "bc02b430-6ab0-5c52-bac7-3c4b880ee634",
+      "provenance": {
+        "created_via": "approval"
+      },
+      "resource_type": "network",
+      "resources": [
+        "host5.example.test:443"
+      ],
+      "sandbox_id": "project-h",
+      "scope": "sandbox:project-h",
+      "status": "active"
+    },
+    {
+      "actions": [
+        "net:connect:tcp",
+        "net:connect:udp"
+      ],
+      "applies_to": "all",
+      "decision": "deny",
+      "editable": false,
+      "id": "default-deny-all",
+      "layer": "local",
+      "name": "default-deny-all",
+      "origin": "local",
+      "policy_name": "default-deny-all",
+      "reason": "Implicit fallback when no applicable policy decides the request.",
+      "resource_type": "network",
+      "resources": [
+        "host2.example.test"
+      ],
+      "scope": "global",
+      "status": "active"
+    }
+  ]
+}

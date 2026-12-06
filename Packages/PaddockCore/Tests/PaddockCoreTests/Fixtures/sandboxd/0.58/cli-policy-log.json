@@ -1,0 +1,1791 @@
+{
+  "allowed": [
+    {
+      "sandbox_id": "project-m",
+      "host": "registry.npmjs.org:443",
+      "proxy_type": "forward-bypass",
+      "count": 23639,
+      "first_seen": "2026-12-04T14:11:00.252571+01:00",
+      "last_seen": "2026-12-06T17:49:01.957851+01:00"
+    },
+    {
+      "sandbox_id": "project-h",
+      "host": "api.anthropic.com:443",
+      "proxy_type": "forward",
+      "count": 277,
+      "first_seen": "2026-12-06T13:08:01.785022+01:00",
+      "last_seen": "2026-12-06T17:48:25.886727+01:00"
+    },
+    {
+      "sandbox_id": "project-h",
+      "host": "downloads.claude.ai:443",
+      "proxy_type": "forward-bypass",
+      "count": 27,
+      "first_seen": "2026-12-06T13:08:12.242415+01:00",
+      "last_seen": "2026-12-06T17:46:27.964304+01:00"
+    },
+    {
+      "sandbox_id": "project-e",
+      "host": "api.anthropic.com:443",
+      "proxy_type": "forward",
+      "count": 1,
+      "first_seen": "2026-12-06T17:46:27.234099+01:00",
+      "last_seen": "2026-12-06T17:46:27.234099+01:00"
+    },
+    {
+      "sandbox_id": "project-e",
+      "host": "dhi.io:80",
+      "proxy_type": "forward",
+      "count": 1,
+      "first_seen": "2026-12-06T17:46:27.119957+01:00",
+      "last_seen": "2026-12-06T17:46:27.119957+01:00"
+    },
+    {
+      "sandbox_id": "project-e",
+      "host": "deb.debian.org:80",
+      "proxy_type": "forward",
+      "count": 1,
+      "first_seen": "2026-12-06T17:46:27.114784+01:00",
+      "last_seen": "2026-12-06T17:46:27.114784+01:00"
+    },
+    {
+      "sandbox_id": "project-k",
+      "host": "api.anthropic.com:443",
+      "proxy_type": "forward",
+      "count": 484,
+      "first_seen": "2026-12-04T16:29:32.28188+01:00",
+      "last_seen": "2026-12-06T17:41:54.904633+01:00"
+    },
+    {
+      "sandbox_id": "project-d",
+      "host": "api.anthropic.com:443",
+      "proxy_type": "forward",
+      "count": 807,
+      "first_seen": "2026-12-04T09:35:35.861257+01:00",
+      "last_seen": "2026-12-06T17:41:39.310652+01:00"
+    },
+    {
+      "sandbox_id": "project-k",
+      "host": "platform.claude.com:443",
+      "proxy_type": "forward",
+      "count": 1378,
+      "first_seen": "2026-12-04T16:29:31.736478+01:00",
+      "last_seen": "2026-12-06T17:41:25.591078+01:00"
+    },
+    {
+      "sandbox_id": "project-m",
+      "host": "api.anthropic.com:443",
+      "proxy_type": "forward",
+      "count": 452,
+      "first_seen": "2026-12-04T14:10:59.679565+01:00",
+      "last_seen": "2026-12-06T17:40:26.103014+01:00"
+    },
+    {
+      "sandbox_id": "project-m",
+      "host": "platform.claude.com:443",
+      "proxy_type": "forward",
+      "count": 1136,
+      "first_seen": "2026-12-04T14:10:59.008941+01:00",
+      "last_seen": "2026-12-06T17:39:56.764694+01:00"
+    },
+    {
+      "sandbox_id": "project-h",
+      "host": "api.github.com:443",
+      "proxy_type": "forward-bypass",
+      "count": 89,
+      "first_seen": "2026-12-06T13:08:02.875673+01:00",
+      "last_seen": "2026-12-06T17:36:41.697138+01:00"
+    },
+    {
+      "sandbox_id": "project-h",
+      "host": "mcp-proxy.anthropic.com:443",
+      "proxy_type": "forward",
+      "count": 10,
+      "first_seen": "2026-12-06T13:08:03.260536+01:00",
+      "last_seen": "2026-12-06T17:36:15.628654+01:00"
+    },
+    {
+      "sandbox_id": "project-h",
+      "host": "host4.example.test:80",
+      "proxy_type": "forward",
+      "rule": "<daemon-managed alias>",
+      "count": 32,
+      "first_seen": "2026-12-06T13:08:02.789768+01:00",
+      "last_seen": "2026-12-06T17:36:15.289884+01:00"
+    },
+    {
+      "sandbox_id": "project-d",
+      "host": "downloads.claude.ai:443",
+      "proxy_type": "forward-bypass",
+      "count": 70,
+      "first_seen": "2026-12-04T09:36:36.19075+01:00",
+      "last_seen": "2026-12-06T17:27:38.310172+01:00"
+    },
+    {
+      "sandbox_id": "project-k",
+      "host": "downloads.claude.ai:443",
+      "proxy_type": "forward-bypass",
+      "count": 40,
+      "first_seen": "2026-12-04T16:29:42.540473+01:00",
+      "last_seen": "2026-12-06T17:24:11.458394+01:00"
+    },
+    {
+      "sandbox_id": "project-h",
+      "host": "host5.example.test:443",
+      "proxy_type": "forward-bypass",
+      "count": 17,
+      "first_seen": "2026-12-06T17:16:03.613345+01:00",
+      "last_seen": "2026-12-06T17:18:00.419911+01:00"
+    },
+    {
+      "sandbox_id": "project-h",
+      "host": "github.com:443",
+      "proxy_type": "forward-bypass",
+      "count": 50,
+      "first_seen": "2026-12-06T13:55:39.516564+01:00",
+      "last_seen": "2026-12-06T17:04:15.946443+01:00"
+    },
+    {
+      "sandbox_id": "project-h",
+      "host": "dhi.io:80",
+      "proxy_type": "forward",
+      "count": 3,
+      "first_seen": "2026-12-06T13:08:00.890772+01:00",
+      "last_seen": "2026-12-06T17:02:23.583975+01:00"
+    },
+    {
+      "sandbox_id": "project-h",
+      "host": "deb.debian.org:80",
+      "proxy_type": "forward",
+      "count": 3,
+      "first_seen": "2026-12-06T13:08:00.841836+01:00",
+      "last_seen": "2026-12-06T17:02:23.570836+01:00"
+    },
+    {
+      "sandbox_id": "project-d",
+      "host": "platform.claude.com:443",
+      "proxy_type": "forward",
+      "count": 1006,
+      "first_seen": "2026-12-04T09:35:35.383014+01:00",
+      "last_seen": "2026-12-06T16:21:06.020964+01:00"
+    },
+    {
+      "sandbox_id": "project-h",
+      "host": "cafe.github.com:443",
+      "proxy_type": "forward-bypass",
+      "count": 1,
+      "first_seen": "2026-12-06T16:03:42.698383+01:00",
+      "last_seen": "2026-12-06T16:03:42.698383+01:00"
+    },
+    {
+      "sandbox_id": "project-h",
+      "host": "github.com:22",
+      "proxy_type": "transparent",
+      "count": 4,
+      "first_seen": "2026-12-06T13:20:51.41794+01:00",
+      "last_seen": "2026-12-06T16:00:41.93277+01:00"
+    },
+    {
+      "sandbox_id": "project-f",
+      "host": "dhi.io:80",
+      "proxy_type": "forward",
+      "count": 1,
+      "first_seen": "2026-12-06T15:29:20.548819+01:00",
+      "last_seen": "2026-12-06T15:29:20.548819+01:00"
+    },
+    {
+      "sandbox_id": "project-f",
+      "host": "api.anthropic.com:443",
+      "proxy_type": "forward",
+      "count": 4,
+      "first_seen": "2026-12-06T15:29:19.245443+01:00",
+      "last_seen": "2026-12-06T15:29:20.447197+01:00"
+    },
+    {
+      "sandbox_id": "project-f",
+      "host": "deb.debian.org:80",
+      "proxy_type": "forward",
+      "count": 1,
+      "first_seen": "2026-12-06T15:29:20.382169+01:00",
+      "last_seen": "2026-12-06T15:29:20.382169+01:00"
+    },
+    {
+      "sandbox_id": "project-h",
+      "host": "raw.githubusercontent.com:443",
+      "proxy_type": "forward-bypass",
+      "count": 14,
+      "first_seen": "2026-12-06T13:30:35.070549+01:00",
+      "last_seen": "2026-12-06T14:18:31.201089+01:00"
+    },
+    {
+      "sandbox_id": "project-h",
+      "host": "registry.npmjs.org:443",
+      "proxy_type": "forward-bypass",
+      "count": 12,
+      "first_seen": "2026-12-06T14:17:46.381261+01:00",
+      "last_seen": "2026-12-06T14:17:47.962099+01:00"
+    },
+    {
+      "sandbox_id": "project-h",
+      "host": "tuf-repo-cdn.sigstore.dev:443",
+      "proxy_type": "forward-bypass",
+      "count": 1,
+      "first_seen": "2026-12-06T14:17:47.250925+01:00",
+      "last_seen": "2026-12-06T14:17:47.250925+01:00"
+    },
+    {
+      "sandbox_id": "project-h",
+      "host": "release-assets.githubusercontent.com:443",
+      "proxy_type": "forward-bypass",
+      "count": 3,
+      "first_seen": "2026-12-06T14:17:46.689715+01:00",
+      "last_seen": "2026-12-06T14:17:46.86213+01:00"
+    },
+    {
+      "sandbox_id": "project-h",
+      "host": "mise-versions.jdx.dev:443",
+      "proxy_type": "forward-bypass",
+      "count": 2,
+      "first_seen": "2026-12-06T13:08:02.109785+01:00",
+      "last_seen": "2026-12-06T14:17:46.065046+01:00"
+    },
+    {
+      "sandbox_id": "project-h",
+      "host": "host6.example.test:443",
+      "proxy_type": "forward-bypass",
+      "count": 1,
+      "first_seen": "2026-12-06T14:17:30.688397+01:00",
+      "last_seen": "2026-12-06T14:17:30.688397+01:00"
+    },
+    {
+      "sandbox_id": "project-h",
+      "host": "host7.example.test:443",
+      "proxy_type": "forward-bypass",
+      "count": 2,
+      "first_seen": "2026-12-06T14:17:13.301714+01:00",
+      "last_seen": "2026-12-06T14:17:30.302301+01:00"
+    },
+    {
+      "sandbox_id": "project-c",
+      "host": "mcp-proxy.anthropic.com:443",
+      "proxy_type": "forward",
+      "count": 1,
+      "first_seen": "2026-12-06T14:00:55.225291+01:00",
+      "last_seen": "2026-12-06T14:00:55.225291+01:00"
+    },
+    {
+      "sandbox_id": "project-c",
+      "host": "downloads.claude.ai:443",
+      "proxy_type": "forward-bypass",
+      "count": 2,
+      "first_seen": "2026-12-06T14:00:54.829842+01:00",
+      "last_seen": "2026-12-06T14:00:55.052427+01:00"
+    },
+    {
+      "sandbox_id": "project-c",
+      "host": "api.anthropic.com:443",
+      "proxy_type": "forward",
+      "count": 373,
+      "first_seen": "2026-12-04T19:46:13.741323+01:00",
+      "last_seen": "2026-12-06T14:00:54.865791+01:00"
+    },
+    {
+      "sandbox_id": "project-c",
+      "host": "host4.example.test:80",
+      "proxy_type": "forward",
+      "rule": "<daemon-managed alias>",
+      "count": 98,
+      "first_seen": "2026-12-04T19:47:16.598204+01:00",
+      "last_seen": "2026-12-06T14:00:54.815405+01:00"
+    },
+    {
+      "sandbox_id": "project-c",
+      "host": "api.github.com:443",
+      "proxy_type": "forward-bypass",
+      "count": 32,
+      "first_seen": "2026-12-04T19:47:16.648349+01:00",
+      "last_seen": "2026-12-06T14:00:54.797964+01:00"
+    },
+    {
+      "sandbox_id": "project-c",
+      "host": "host8.example.test:443",
+      "proxy_type": "forward-bypass",
+      "count": 84,
+      "first_seen": "2026-12-04T19:47:16.635747+01:00",
+      "last_seen": "2026-12-06T14:00:54.777037+01:00"
+    },
+    {
+      "sandbox_id": "project-c",
+      "host": "raw.githubusercontent.com:443",
+      "proxy_type": "forward-bypass",
+      "count": 1,
+      "first_seen": "2026-12-06T14:00:54.04428+01:00",
+      "last_seen": "2026-12-06T14:00:54.04428+01:00"
+    },
+    {
+      "sandbox_id": "project-c",
+      "host": "dhi.io:80",
+      "proxy_type": "forward",
+      "count": 1,
+      "first_seen": "2026-12-06T13:59:32.547229+01:00",
+      "last_seen": "2026-12-06T13:59:32.547229+01:00"
+    },
+    {
+      "sandbox_id": "project-c",
+      "host": "deb.debian.org:80",
+      "proxy_type": "forward",
+      "count": 1,
+      "first_seen": "2026-12-06T13:59:32.539746+01:00",
+      "last_seen": "2026-12-06T13:59:32.539746+01:00"
+    },
+    {
+      "sandbox_id": "project-c",
+      "host": "storage.googleapis.com:443",
+      "proxy_type": "forward-bypass",
+      "count": 2,
+      "first_seen": "2026-12-06T13:59:19.052944+01:00",
+      "last_seen": "2026-12-06T13:59:27.341687+01:00"
+    },
+    {
+      "sandbox_id": "project-c",
+      "host": "cdn.playwright.dev:443",
+      "proxy_type": "forward-bypass",
+      "count": 3,
+      "first_seen": "2026-12-06T13:59:18.928351+01:00",
+      "last_seen": "2026-12-06T13:59:27.159904+01:00"
+    },
+    {
+      "sandbox_id": "project-c",
+      "host": "host9.example.test:443",
+      "proxy_type": "forward-bypass",
+      "count": 1,
+      "first_seen": "2026-12-06T13:59:26.817938+01:00",
+      "last_seen": "2026-12-06T13:59:26.817938+01:00"
+    },
+    {
+      "sandbox_id": "project-c",
+      "host": "registry.npmjs.org:443",
+      "proxy_type": "transparent",
+      "count": 1,
+      "first_seen": "2026-12-06T13:59:18.492423+01:00",
+      "last_seen": "2026-12-06T13:59:18.492423+01:00"
+    },
+    {
+      "sandbox_id": "project-c",
+      "host": "registry.npmjs.org:443",
+      "proxy_type": "forward-bypass",
+      "count": 14977,
+      "first_seen": "2026-12-04T19:46:14.333103+01:00",
+      "last_seen": "2026-12-06T13:59:18.140158+01:00"
+    },
+    {
+      "sandbox_id": "project-h",
+      "host": "production.cloudfront.docker.com:443",
+      "proxy_type": "forward-bypass",
+      "count": 8,
+      "first_seen": "2026-12-06T13:31:07.510282+01:00",
+      "last_seen": "2026-12-06T13:37:27.75897+01:00"
+    },
+    {
+      "sandbox_id": "project-h",
+      "host": "registry-1.docker.io:443",
+      "proxy_type": "forward",
+      "count": 9,
+      "first_seen": "2026-12-06T13:12:15.990627+01:00",
+      "last_seen": "2026-12-06T13:37:27.712195+01:00"
+    },
+    {
+      "sandbox_id": "project-h",
+      "host": "auth.docker.io:443",
+      "proxy_type": "forward",
+      "count": 3,
+      "first_seen": "2026-12-06T13:12:15.609642+01:00",
+      "last_seen": "2026-12-06T13:37:26.524433+01:00"
+    },
+    {
+      "sandbox_id": "project-h",
+      "host": "nodejs.org:443",
+      "proxy_type": "forward-bypass",
+      "count": 1,
+      "first_seen": "2026-12-06T13:36:04.363523+01:00",
+      "last_seen": "2026-12-06T13:36:04.363523+01:00"
+    },
+    {
+      "sandbox_id": "project-h",
+      "host": "hub.docker.com:443",
+      "proxy_type": "forward-bypass",
+      "count": 21,
+      "first_seen": "2026-12-06T13:10:19.715773+01:00",
+      "last_seen": "2026-12-06T13:36:04.09769+01:00"
+    },
+    {
+      "sandbox_id": "project-h",
+      "host": "platform.claude.com:443",
+      "proxy_type": "forward",
+      "count": 1,
+      "first_seen": "2026-12-06T13:08:01.399228+01:00",
+      "last_seen": "2026-12-06T13:08:01.399228+01:00"
+    },
+    {
+      "sandbox_id": "project-c",
+      "host": "update.googleapis.com:443",
+      "proxy_type": "forward-bypass",
+      "count": 13,
+      "first_seen": "2026-12-04T20:10:20.514291+01:00",
+      "last_seen": "2026-12-06T13:07:22.951892+01:00"
+    },
+    {
+      "sandbox_id": "project-k",
+      "host": "host4.example.test:80",
+      "proxy_type": "forward",
+      "rule": "<daemon-managed alias>",
+      "count": 108,
+      "first_seen": "2026-12-04T16:29:34.624466+01:00",
+      "last_seen": "2026-12-06T12:13:53.781748+01:00"
+    },
+    {
+      "sandbox_id": "project-m",
+      "host": "host4.example.test:80",
+      "proxy_type": "forward",
+      "rule": "<daemon-managed alias>",
+      "count": 110,
+      "first_seen": "2026-12-04T14:11:02.260442+01:00",
+      "last_seen": "2026-12-06T12:13:45.757667+01:00"
+    },
+    {
+      "sandbox_id": "project-d",
+      "host": "host4.example.test:80",
+      "proxy_type": "forward",
+      "rule": "<daemon-managed alias>",
+      "count": 130,
+      "first_seen": "2026-12-04T09:36:27.199209+01:00",
+      "last_seen": "2026-12-06T12:13:36.51725+01:00"
+    },
+    {
+      "sandbox_id": "project-c",
+      "host": "github.com:443",
+      "proxy_type": "forward-bypass",
+      "count": 23,
+      "first_seen": "2026-12-04T20:13:39.583859+01:00",
+      "last_seen": "2026-12-06T10:57:54.196359+01:00"
+    },
+    {
+      "sandbox_id": "project-m",
+      "host": "host10.example.test:443",
+      "proxy_type": "forward-bypass",
+      "count": 96,
+      "first_seen": "2026-12-04T14:11:02.378051+01:00",
+      "last_seen": "2026-12-06T10:40:56.565122+01:00"
+    },
+    {
+      "sandbox_id": "project-c",
+      "host": "www.google.com:443",
+      "proxy_type": "forward-bypass",
+      "count": 24,
+      "first_seen": "2026-12-04T20:10:20.547693+01:00",
+      "last_seen": "2026-12-06T08:45:58.816658+01:00"
+    },
+    {
+      "sandbox_id": "project-c",
+      "host": "host5.example.test:443",
+      "proxy_type": "forward-bypass",
+      "count": 50,
+      "first_seen": "2026-12-04T20:14:10.133543+01:00",
+      "last_seen": "2026-12-06T08:38:57.785741+01:00"
+    },
+    {
+      "sandbox_id": "project-c",
+      "host": "platform.claude.com:443",
+      "proxy_type": "forward",
+      "count": 4,
+      "first_seen": "2026-12-05T02:13:34.916774+01:00",
+      "last_seen": "2026-12-06T08:13:04.508634+01:00"
+    },
+    {
+      "sandbox_id": "project-d",
+      "host": "github.com:443",
+      "proxy_type": "forward-bypass",
+      "count": 1169,
+      "first_seen": "2026-12-04T10:37:37.400907+01:00",
+      "last_seen": "2026-12-06T00:57:08.701464+01:00"
+    },
+    {
+      "sandbox_id": "project-d",
+      "host": "api.github.com:443",
+      "proxy_type": "forward-bypass",
+      "count": 369,
+      "first_seen": "2026-12-04T11:01:31.139588+01:00",
+      "last_seen": "2026-12-06T00:55:37.379765+01:00"
+    },
+    {
+      "sandbox_id": "project-d",
+      "host": "pypi.org:443",
+      "proxy_type": "forward-bypass",
+      "count": 662,
+      "first_seen": "2026-12-04T09:37:23.036018+01:00",
+      "last_seen": "2026-12-06T00:44:12.528957+01:00"
+    },
+    {
+      "sandbox_id": "project-d",
+      "host": "registry.npmjs.org:443",
+      "proxy_type": "forward-bypass",
+      "count": 1104,
+      "first_seen": "2026-12-04T10:37:55.738965+01:00",
+      "last_seen": "2026-12-06T00:33:54.489232+01:00"
+    },
+    {
+      "sandbox_id": "project-d",
+      "host": "raw.githubusercontent.com:443",
+      "proxy_type": "forward-bypass",
+      "count": 1806,
+      "first_seen": "2026-12-04T15:06:22.518879+01:00",
+      "last_seen": "2026-12-06T00:28:32.485548+01:00"
+    },
+    {
+      "sandbox_id": "project-d",
+      "host": "host11.example.test:443",
+      "proxy_type": "forward-bypass",
+      "count": 5,
+      "first_seen": "2026-12-05T23:37:04.823778+01:00",
+      "last_seen": "2026-12-05T23:49:44.041222+01:00"
+    },
+    {
+      "sandbox_id": "project-d",
+      "host": "files.pythonhosted.org:443",
+      "proxy_type": "forward-bypass",
+      "count": 876,
+      "first_seen": "2026-12-04T14:25:31.626524+01:00",
+      "last_seen": "2026-12-05T23:37:57.464523+01:00"
+    },
+    {
+      "sandbox_id": "project-k",
+      "host": "github.com:22",
+      "proxy_type": "transparent",
+      "count": 1,
+      "first_seen": "2026-12-05T21:58:14.700568+01:00",
+      "last_seen": "2026-12-05T21:58:14.700568+01:00"
+    },
+    {
+      "sandbox_id": "project-k",
+      "host": "host12.example.test:443",
+      "proxy_type": "forward-bypass",
+      "count": 4,
+      "first_seen": "2026-12-05T21:26:02.229175+01:00",
+      "last_seen": "2026-12-05T21:57:10.928587+01:00"
+    },
+    {
+      "sandbox_id": "project-k",
+      "host": "checkpoint-api.hashicorp.com:443",
+      "proxy_type": "forward-bypass",
+      "count": 1,
+      "first_seen": "2026-12-05T21:51:22.930345+01:00",
+      "last_seen": "2026-12-05T21:51:22.930345+01:00"
+    },
+    {
+      "sandbox_id": "project-k",
+      "host": "host13.example.test:443",
+      "proxy_type": "forward-bypass",
+      "count": 3,
+      "first_seen": "2026-12-05T21:26:02.07666+01:00",
+      "last_seen": "2026-12-05T21:47:07.026887+01:00"
+    },
+    {
+      "sandbox_id": "project-k",
+      "host": "api.github.com:443",
+      "proxy_type": "forward-bypass",
+      "count": 5,
+      "first_seen": "2026-12-05T21:26:02.036567+01:00",
+      "last_seen": "2026-12-05T21:34:35.408756+01:00"
+    },
+    {
+      "sandbox_id": "project-k",
+      "host": "mcp-proxy.anthropic.com:443",
+      "proxy_type": "forward",
+      "count": 1,
+      "first_seen": "2026-12-05T21:26:02.788685+01:00",
+      "last_seen": "2026-12-05T21:26:02.788685+01:00"
+    },
+    {
+      "sandbox_id": "project-k",
+      "host": "host14.example.test:443",
+      "proxy_type": "forward-bypass",
+      "count": 1,
+      "first_seen": "2026-12-05T21:26:02.075393+01:00",
+      "last_seen": "2026-12-05T21:26:02.075393+01:00"
+    },
+    {
+      "sandbox_id": "project-k",
+      "host": "raw.githubusercontent.com:443",
+      "proxy_type": "forward-bypass",
+      "count": 1,
+      "first_seen": "2026-12-05T21:26:00.069733+01:00",
+      "last_seen": "2026-12-05T21:26:00.069733+01:00"
+    },
+    {
+      "sandbox_id": "project-d",
+      "host": "host15.example.test:443",
+      "proxy_type": "forward-bypass",
+      "count": 2,
+      "first_seen": "2026-12-05T20:55:06.268795+01:00",
+      "last_seen": "2026-12-05T20:55:06.958965+01:00"
+    },
+    {
+      "sandbox_id": "project-d",
+      "host": "host16.example.test:443",
+      "proxy_type": "transparent",
+      "count": 24,
+      "first_seen": "2026-12-04T15:27:49.450524+01:00",
+      "last_seen": "2026-12-05T20:31:43.041745+01:00"
+    },
+    {
+      "sandbox_id": "project-d",
+      "host": "host17.example.test:443",
+      "proxy_type": "forward-bypass",
+      "count": 33,
+      "first_seen": "2026-12-04T22:33:06.686745+01:00",
+      "last_seen": "2026-12-05T12:49:27.665266+01:00"
+    },
+    {
+      "sandbox_id": "project-d",
+      "host": "host18.example.test:443",
+      "proxy_type": "forward-bypass",
+      "count": 126,
+      "first_seen": "2026-12-04T22:32:53.69515+01:00",
+      "last_seen": "2026-12-05T12:49:27.634651+01:00"
+    },
+    {
+      "sandbox_id": "project-d",
+      "host": "fonts.gstatic.com:443",
+      "proxy_type": "forward-bypass",
+      "count": 122,
+      "first_seen": "2026-12-04T22:32:28.275751+01:00",
+      "last_seen": "2026-12-05T12:49:27.573106+01:00"
+    },
+    {
+      "sandbox_id": "project-d",
+      "host": "fonts.googleapis.com:443",
+      "proxy_type": "forward-bypass",
+      "count": 58,
+      "first_seen": "2026-12-04T22:32:28.048664+01:00",
+      "last_seen": "2026-12-05T12:49:27.394043+01:00"
+    },
+    {
+      "sandbox_id": "project-d",
+      "host": "host19.example.test:443",
+      "proxy_type": "forward-bypass",
+      "count": 12,
+      "first_seen": "2026-12-05T12:16:21.248424+01:00",
+      "last_seen": "2026-12-05T12:43:31.696522+01:00"
+    },
+    {
+      "sandbox_id": "project-d",
+      "host": "mcp-proxy.anthropic.com:443",
+      "proxy_type": "forward",
+      "count": 3,
+      "first_seen": "2026-12-05T10:39:02.513765+01:00",
+      "last_seen": "2026-12-05T11:55:11.416512+01:00"
+    },
+    {
+      "sandbox_id": "project-n",
+      "host": "api.anthropic.com:443",
+      "proxy_type": "forward",
+      "count": 138,
+      "first_seen": "2026-12-05T08:42:34.55303+01:00",
+      "last_seen": "2026-12-05T11:43:23.618668+01:00"
+    },
+    {
+      "sandbox_id": "project-n",
+      "host": "www.google.com:443",
+      "proxy_type": "forward-bypass",
+      "count": 102,
+      "first_seen": "2026-12-05T09:10:48.221879+01:00",
+      "last_seen": "2026-12-05T11:34:03.732003+01:00"
+    },
+    {
+      "sandbox_id": "project-n",
+      "host": "host20.example.test:443",
+      "proxy_type": "forward-bypass",
+      "count": 103,
+      "first_seen": "2026-12-05T09:10:48.058514+01:00",
+      "last_seen": "2026-12-05T11:34:03.591937+01:00"
+    },
+    {
+      "sandbox_id": "project-n",
+      "host": "host21.example.test:443",
+      "proxy_type": "forward-bypass",
+      "count": 125,
+      "first_seen": "2026-12-05T09:08:55.979843+01:00",
+      "last_seen": "2026-12-05T11:33:46.381752+01:00"
+    },
+    {
+      "sandbox_id": "project-n",
+      "host": "downloads.claude.ai:443",
+      "proxy_type": "forward-bypass",
+      "count": 13,
+      "first_seen": "2026-12-05T08:43:47.815033+01:00",
+      "last_seen": "2026-12-05T11:23:38.258694+01:00"
+    },
+    {
+      "sandbox_id": "project-n",
+      "host": "host21.example.test:80",
+      "proxy_type": "forward",
+      "count": 1,
+      "first_seen": "2026-12-05T11:11:36.320297+01:00",
+      "last_seen": "2026-12-05T11:11:36.320297+01:00"
+    },
+    {
+      "sandbox_id": "project-n",
+      "host": "maps.gstatic.com:443",
+      "proxy_type": "forward-bypass",
+      "count": 99,
+      "first_seen": "2026-12-05T09:10:48.529782+01:00",
+      "last_seen": "2026-12-05T11:08:07.119149+01:00"
+    },
+    {
+      "sandbox_id": "project-n",
+      "host": "maps.googleapis.com:443",
+      "proxy_type": "forward-bypass",
+      "count": 194,
+      "first_seen": "2026-12-05T09:10:48.512613+01:00",
+      "last_seen": "2026-12-05T11:08:07.101696+01:00"
+    },
+    {
+      "sandbox_id": "project-n",
+      "host": "fonts.gstatic.com:443",
+      "proxy_type": "forward-bypass",
+      "count": 271,
+      "first_seen": "2026-12-05T09:03:17.293891+01:00",
+      "last_seen": "2026-12-05T11:08:04.764871+01:00"
+    },
+    {
+      "sandbox_id": "project-n",
+      "host": "places.googleapis.com:443",
+      "proxy_type": "forward-bypass",
+      "count": 48,
+      "first_seen": "2026-12-05T09:10:49.474378+01:00",
+      "last_seen": "2026-12-05T11:08:04.714884+01:00"
+    },
+    {
+      "sandbox_id": "project-n",
+      "host": "fonts.googleapis.com:443",
+      "proxy_type": "forward-bypass",
+      "count": 159,
+      "first_seen": "2026-12-05T09:03:17.109213+01:00",
+      "last_seen": "2026-12-05T11:08:04.584778+01:00"
+    },
+    {
+      "sandbox_id": "project-n",
+      "host": "host22.example.test:443",
+      "proxy_type": "forward-bypass",
+      "count": 4,
+      "first_seen": "2026-12-05T10:57:15.025803+01:00",
+      "last_seen": "2026-12-05T11:07:46.521106+01:00"
+    },
+    {
+      "sandbox_id": "project-n",
+      "host": "s3.eu-central-1.amazonaws.com:443",
+      "proxy_type": "forward-bypass",
+      "count": 3,
+      "first_seen": "2026-12-05T10:57:21.660122+01:00",
+      "last_seen": "2026-12-05T10:57:21.871845+01:00"
+    },
+    {
+      "sandbox_id": "project-n",
+      "host": "api.github.com:443",
+      "proxy_type": "forward-bypass",
+      "count": 15,
+      "first_seen": "2026-12-05T08:43:47.798029+01:00",
+      "last_seen": "2026-12-05T10:53:48.598163+01:00"
+    },
+    {
+      "sandbox_id": "project-d",
+      "host": "host23.example.test:443",
+      "proxy_type": "forward-bypass",
+      "count": 3,
+      "first_seen": "2026-12-05T10:49:45.41301+01:00",
+      "last_seen": "2026-12-05T10:50:31.50011+01:00"
+    }
+  ],
+  "blocked": [
+    {
+      "sandbox_id": "project-h",
+      "host": "host24.example.test:443",
+      "proxy_type": "forward",
+      "rule": "no applicable policies for op(action=net:connect:tcp, resource=net:domain:host24.example.test:443)",
+      "reason": "No matching allow rule (default deny)",
+      "count": 344,
+      "first_seen": "2026-12-06T13:08:01.721895+01:00",
+      "last_seen": "2026-12-06T17:48:43.538171+01:00"
+    },
+    {
+      "sandbox_id": "project-e",
+      "host": "host24.example.test:443",
+      "proxy_type": "forward",
+      "rule": "no applicable policies for op(action=net:connect:tcp, resource=net:domain:host24.example.test:443)",
+      "reason": "No matching allow rule (default deny)",
+      "count": 1,
+      "first_seen": "2026-12-06T17:46:27.185614+01:00",
+      "last_seen": "2026-12-06T17:46:27.185614+01:00"
+    },
+    {
+      "sandbox_id": "project-e",
+      "host": "host25.example.test",
+      "proxy_type": "network",
+      "rule": "<dns proxy policy>",
+      "reason": "DNS lookup blocked by proxy policy",
+      "count": 2,
+      "first_seen": "2026-12-06T17:46:27.087051+01:00",
+      "last_seen": "2026-12-06T17:46:27.087119+01:00"
+    },
+    {
+      "sandbox_id": "project-k",
+      "host": "host24.example.test:443",
+      "proxy_type": "forward",
+      "rule": "no applicable policies for op(action=net:connect:tcp, resource=net:domain:host24.example.test:443)",
+      "reason": "No matching allow rule (default deny)",
+      "count": 394,
+      "first_seen": "2026-12-04T16:29:32.153184+01:00",
+      "last_seen": "2026-12-06T17:41:39.894559+01:00"
+    },
+    {
+      "sandbox_id": "project-d",
+      "host": "host24.example.test:443",
+      "proxy_type": "forward",
+      "rule": "no applicable policies for op(action=net:connect:tcp, resource=net:domain:host24.example.test:443)",
+      "reason": "No matching allow rule (default deny)",
+      "count": 1939,
+      "first_seen": "2026-12-04T09:35:35.769638+01:00",
+      "last_seen": "2026-12-06T17:41:24.287216+01:00"
+    },
+    {
+      "sandbox_id": "project-m",
+      "host": "host24.example.test:443",
+      "proxy_type": "forward",
+      "rule": "no applicable policies for op(action=net:connect:tcp, resource=net:domain:host24.example.test:443)",
+      "reason": "No matching allow rule (default deny)",
+      "count": 326,
+      "first_seen": "2026-12-04T14:10:59.627506+01:00",
+      "last_seen": "2026-12-06T17:40:11.066636+01:00"
+    },
+    {
+      "sandbox_id": "project-h",
+      "host": "host5.example.test:443",
+      "proxy_type": "forward",
+      "rule": "no applicable policies for op(action=net:connect:tcp, resource=net:domain:host5.example.test:443)",
+      "reason": "No matching allow rule (default deny)",
+      "count": 1,
+      "first_seen": "2026-12-06T17:15:39.833029+01:00",
+      "last_seen": "2026-12-06T17:15:39.833029+01:00"
+    },
+    {
+      "sandbox_id": "project-f",
+      "host": "host25.example.test",
+      "proxy_type": "network",
+      "rule": "<dns proxy policy>",
+      "reason": "DNS lookup blocked by proxy policy",
+      "count": 2,
+      "first_seen": "2026-12-06T15:29:20.358781+01:00",
+      "last_seen": "2026-12-06T15:29:20.359004+01:00"
+    },
+    {
+      "sandbox_id": "project-d",
+      "host": "host26.example.test",
+      "proxy_type": "network",
+      "rule": "<dns proxy policy>",
+      "reason": "DNS lookup blocked by proxy policy",
+      "count": 172,
+      "first_seen": "2026-12-04T09:35:43.445172+01:00",
+      "last_seen": "2026-12-06T14:40:03.270807+01:00"
+    },
+    {
+      "sandbox_id": "project-d",
+      "host": "host27.example.test",
+      "proxy_type": "network",
+      "rule": "<dns proxy policy>",
+      "reason": "DNS lookup blocked by proxy policy",
+      "count": 172,
+      "first_seen": "2026-12-04T09:35:43.443179+01:00",
+      "last_seen": "2026-12-06T14:40:03.267588+01:00"
+    },
+    {
+      "sandbox_id": "project-h",
+      "host": "host28.example.test:443",
+      "proxy_type": "forward",
+      "rule": "no applicable policies for op(action=net:connect:tcp, resource=net:domain:host28.example.test:443)",
+      "reason": "No matching allow rule (default deny)",
+      "count": 2,
+      "first_seen": "2026-12-06T14:17:46.383281+01:00",
+      "last_seen": "2026-12-06T14:17:46.931604+01:00"
+    },
+    {
+      "sandbox_id": "project-h",
+      "host": "host29.example.test:443",
+      "proxy_type": "forward",
+      "rule": "no applicable policies for op(action=net:connect:tcp, resource=net:domain:host29.example.test:443)",
+      "reason": "No matching allow rule (default deny)",
+      "count": 1,
+      "first_seen": "2026-12-06T14:17:46.64765+01:00",
+      "last_seen": "2026-12-06T14:17:46.64765+01:00"
+    },
+    {
+      "sandbox_id": "project-h",
+      "host": "host30.example.test:443",
+      "proxy_type": "forward",
+      "rule": "no applicable policies for op(action=net:connect:tcp, resource=net:domain:host30.example.test:443)",
+      "reason": "No matching allow rule (default deny)",
+      "count": 1,
+      "first_seen": "2026-12-06T14:17:46.638163+01:00",
+      "last_seen": "2026-12-06T14:17:46.638163+01:00"
+    },
+    {
+      "sandbox_id": "project-h",
+      "host": "host31.example.test:443",
+      "proxy_type": "forward",
+      "rule": "no applicable policies for op(action=net:connect:tcp, resource=net:domain:host31.example.test:443)",
+      "reason": "No matching allow rule (default deny)",
+      "count": 1,
+      "first_seen": "2026-12-06T14:17:46.383421+01:00",
+      "last_seen": "2026-12-06T14:17:46.383421+01:00"
+    },
+    {
+      "sandbox_id": "project-h",
+      "host": "host25.example.test",
+      "proxy_type": "network",
+      "rule": "<dns proxy policy>",
+      "reason": "DNS lookup blocked by proxy policy",
+      "count": 8,
+      "first_seen": "2026-12-06T13:08:00.81322+01:00",
+      "last_seen": "2026-12-06T14:17:45.714612+01:00"
+    },
+    {
+      "sandbox_id": "project-c",
+      "host": "host24.example.test:443",
+      "proxy_type": "forward",
+      "rule": "no applicable policies for op(action=net:connect:tcp, resource=net:domain:host24.example.test:443)",
+      "reason": "No matching allow rule (default deny)",
+      "count": 238,
+      "first_seen": "2026-12-04T19:47:31.41072+01:00",
+      "last_seen": "2026-12-06T14:00:56.652701+01:00"
+    },
+    {
+      "sandbox_id": "project-c",
+      "host": "host25.example.test",
+      "proxy_type": "network",
+      "rule": "<dns proxy policy>",
+      "reason": "DNS lookup blocked by proxy policy",
+      "count": 17,
+      "first_seen": "2026-12-04T19:46:30.750672+01:00",
+      "last_seen": "2026-12-06T14:00:35.216381+01:00"
+    },
+    {
+      "sandbox_id": "project-c",
+      "host": "host32.example.test:443",
+      "proxy_type": "forward",
+      "rule": "no applicable policies for op(action=net:connect:tcp, resource=net:domain:host32.example.test:443)",
+      "reason": "No matching allow rule (default deny)",
+      "count": 156,
+      "first_seen": "2026-12-04T20:10:22.698489+01:00",
+      "last_seen": "2026-12-06T13:39:02.222857+01:00"
+    },
+    {
+      "sandbox_id": "project-c",
+      "host": "host33.example.test:443",
+      "proxy_type": "forward",
+      "rule": "no applicable policies for op(action=net:connect:tcp, resource=net:domain:host33.example.test:443)",
+      "reason": "No matching allow rule (default deny)",
+      "count": 51,
+      "first_seen": "2026-12-04T20:10:20.470922+01:00",
+      "last_seen": "2026-12-06T08:44:02.546946+01:00"
+    },
+    {
+      "sandbox_id": "project-c",
+      "host": "host34.example.test:443",
+      "proxy_type": "forward",
+      "rule": "no applicable policies for op(action=net:connect:tcp, resource=net:domain:host34.example.test:443)",
+      "reason": "No matching allow rule (default deny)",
+      "count": 12,
+      "first_seen": "2026-12-04T20:10:20.896803+01:00",
+      "last_seen": "2026-12-06T08:38:14.407002+01:00"
+    },
+    {
+      "sandbox_id": "project-d",
+      "host": "203.0.113.35:22",
+      "proxy_type": "transparent",
+      "rule": "no applicable policies for op(action=net:connect:tcp, resource=net:domain:203.0.113.35:22)",
+      "reason": "No matching allow rule (default deny)",
+      "count": 2,
+      "first_seen": "2026-12-06T00:48:54.00374+01:00",
+      "last_seen": "2026-12-06T00:48:54.011579+01:00"
+    },
+    {
+      "sandbox_id": "project-d",
+      "host": "host36.example.test",
+      "proxy_type": "network",
+      "rule": "<dns proxy policy>",
+      "reason": "DNS lookup blocked by proxy policy",
+      "count": 651,
+      "first_seen": "2026-12-04T09:35:36.886066+01:00",
+      "last_seen": "2026-12-06T00:44:52.820433+01:00"
+    },
+    {
+      "sandbox_id": "project-d",
+      "host": "host37.example.test",
+      "proxy_type": "network",
+      "rule": "<dns proxy policy>",
+      "reason": "DNS lookup blocked by proxy policy",
+      "count": 106,
+      "first_seen": "2026-12-04T09:35:36.88992+01:00",
+      "last_seen": "2026-12-06T00:44:48.175319+01:00"
+    },
+    {
+      "sandbox_id": "project-d",
+      "host": "host38.example.test",
+      "proxy_type": "network",
+      "rule": "<dns proxy policy>",
+      "reason": "DNS lookup blocked by proxy policy",
+      "count": 106,
+      "first_seen": "2026-12-04T09:35:36.888153+01:00",
+      "last_seen": "2026-12-06T00:44:48.173242+01:00"
+    },
+    {
+      "sandbox_id": "project-d",
+      "host": "host39.example.test",
+      "proxy_type": "network",
+      "rule": "<dns proxy policy>",
+      "reason": "DNS lookup blocked by proxy policy",
+      "count": 54,
+      "first_seen": "2026-12-04T09:35:43.437755+01:00",
+      "last_seen": "2026-12-05T23:29:44.627089+01:00"
+    },
+    {
+      "sandbox_id": "project-d",
+      "host": "host40.example.test",
+      "proxy_type": "network",
+      "rule": "<dns proxy policy>",
+      "reason": "DNS lookup blocked by proxy policy",
+      "count": 54,
+      "first_seen": "2026-12-04T09:35:43.434728+01:00",
+      "last_seen": "2026-12-05T23:29:44.625098+01:00"
+    },
+    {
+      "sandbox_id": "project-k",
+      "host": "host41.example.test:443",
+      "proxy_type": "forward",
+      "rule": "no applicable policies for op(action=net:connect:tcp, resource=net:domain:host41.example.test:443)",
+      "reason": "No matching allow rule (default deny)",
+      "count": 59,
+      "first_seen": "2026-12-04T16:29:32.153131+01:00",
+      "last_seen": "2026-12-05T23:16:42.648752+01:00"
+    },
+    {
+      "sandbox_id": "project-d",
+      "host": "203.0.113.42:22",
+      "proxy_type": "transparent",
+      "rule": "no applicable policies for op(action=net:connect:tcp, resource=net:domain:203.0.113.42:22)",
+      "reason": "No matching allow rule (default deny)",
+      "count": 4,
+      "first_seen": "2026-12-04T15:37:41.618586+01:00",
+      "last_seen": "2026-12-05T23:03:38.949779+01:00"
+    },
+    {
+      "sandbox_id": "project-d",
+      "host": "host43.example.test:443",
+      "proxy_type": "forward",
+      "rule": "no applicable policies for op(action=net:connect:tcp, resource=net:domain:host43.example.test:443)",
+      "reason": "No matching allow rule (default deny)",
+      "count": 2,
+      "first_seen": "2026-12-05T20:55:08.896332+01:00",
+      "last_seen": "2026-12-05T20:55:09.475702+01:00"
+    },
+    {
+      "sandbox_id": "project-d",
+      "host": "host19.example.test:443",
+      "proxy_type": "forward",
+      "rule": "no applicable policies for op(action=net:connect:tcp, resource=net:domain:host19.example.test:443)",
+      "reason": "No matching allow rule (default deny)",
+      "count": 3,
+      "first_seen": "2026-12-05T12:12:36.824938+01:00",
+      "last_seen": "2026-12-05T12:12:36.831083+01:00"
+    },
+    {
+      "sandbox_id": "project-n",
+      "host": "host24.example.test:443",
+      "proxy_type": "forward",
+      "rule": "no applicable policies for op(action=net:connect:tcp, resource=net:domain:host24.example.test:443)",
+      "reason": "No matching allow rule (default deny)",
+      "count": 212,
+      "first_seen": "2026-12-05T08:44:02.611678+01:00",
+      "last_seen": "2026-12-05T11:43:23.605756+01:00"
+    },
+    {
+      "sandbox_id": "project-n",
+      "host": "host44.example.test:443",
+      "proxy_type": "forward",
+      "rule": "no applicable policies for op(action=net:connect:tcp, resource=net:domain:host44.example.test:443)",
+      "reason": "No matching allow rule (default deny)",
+      "count": 36,
+      "first_seen": "2026-12-05T09:08:46.352629+01:00",
+      "last_seen": "2026-12-05T11:33:58.852365+01:00"
+    },
+    {
+      "sandbox_id": "project-n",
+      "host": "host21.example.test:80",
+      "proxy_type": "forward",
+      "rule": "no applicable policies for op(action=net:connect:tcp, resource=net:domain:host21.example.test:80)",
+      "reason": "No matching allow rule (default deny)",
+      "count": 2,
+      "first_seen": "2026-12-05T11:07:47.046636+01:00",
+      "last_seen": "2026-12-05T11:07:53.808791+01:00"
+    },
+    {
+      "sandbox_id": "project-n",
+      "host": "brijons.si.s3-website.eu-central-1.amazonaws.com:80",
+      "proxy_type": "forward",
+      "rule": "no applicable policies for op(action=net:connect:tcp, resource=net:domain:brijons.si.s3-website.eu-central-1.amazonaws.com:80)",
+      "reason": "No matching allow rule (default deny)",
+      "count": 1,
+      "first_seen": "2026-12-05T10:57:21.846115+01:00",
+      "last_seen": "2026-12-05T10:57:21.846115+01:00"
+    },
+    {
+      "sandbox_id": "project-d",
+      "host": "host23.example.test:443",
+      "proxy_type": "forward",
+      "rule": "no applicable policies for op(action=net:connect:tcp, resource=net:domain:host23.example.test:443)",
+      "reason": "No matching allow rule (default deny)",
+      "count": 1,
+      "first_seen": "2026-12-05T10:48:14.003633+01:00",
+      "last_seen": "2026-12-05T10:48:14.003633+01:00"
+    },
+    {
+      "sandbox_id": "project-n",
+      "host": "host45.example.test:443",
+      "proxy_type": "forward",
+      "rule": "no applicable policies for op(action=net:connect:tcp, resource=net:domain:host45.example.test:443)",
+      "reason": "No matching allow rule (default deny)",
+      "count": 8,
+      "first_seen": "2026-12-05T10:45:11.13819+01:00",
+      "last_seen": "2026-12-05T10:45:11.733829+01:00"
+    },
+    {
+      "sandbox_id": "project-n",
+      "host": "host46.example.test",
+      "proxy_type": "network",
+      "rule": "<dns proxy policy>",
+      "reason": "DNS lookup blocked by proxy policy",
+      "count": 1,
+      "first_seen": "2026-12-05T10:45:06.910968+01:00",
+      "last_seen": "2026-12-05T10:45:06.910968+01:00"
+    },
+    {
+      "sandbox_id": "project-n",
+      "host": "host22.example.test",
+      "proxy_type": "network",
+      "rule": "<dns proxy policy>",
+      "reason": "DNS lookup blocked by proxy policy",
+      "count": 1,
+      "first_seen": "2026-12-05T10:45:06.905778+01:00",
+      "last_seen": "2026-12-05T10:45:06.905778+01:00"
+    },
+    {
+      "sandbox_id": "project-n",
+      "host": "169.254.169.254:80",
+      "proxy_type": "forward",
+      "rule": "no applicable policies for op(action=net:connect:tcp, resource=net:domain:169.254.169.254:80)",
+      "reason": "No matching allow rule (default deny)",
+      "count": 20,
+      "first_seen": "2026-12-05T10:27:44.744206+01:00",
+      "last_seen": "2026-12-05T10:27:44.795028+01:00"
+    },
+    {
+      "sandbox_id": "project-n",
+      "host": "host1.example.test:443",
+      "proxy_type": "forward",
+      "rule": "no applicable policies for op(action=net:connect:tcp, resource=net:domain:host1.example.test:443)",
+      "reason": "No matching allow rule (default deny)",
+      "count": 3,
+      "first_seen": "2026-12-05T10:27:00.919535+01:00",
+      "last_seen": "2026-12-05T10:27:03.405009+01:00"
+    },
+    {
+      "sandbox_id": "project-n",
+      "host": "host47.example.test:443",
+      "proxy_type": "forward",
+      "rule": "no applicable policies for op(action=net:connect:tcp, resource=net:domain:host47.example.test:443)",
+      "reason": "No matching allow rule (default deny)",
+      "count": 45,
+      "first_seen": "2026-12-05T09:28:20.412708+01:00",
+      "last_seen": "2026-12-05T09:28:51.566558+01:00"
+    },
+    {
+      "sandbox_id": "project-n",
+      "host": "host48.example.test:443",
+      "proxy_type": "forward",
+      "rule": "no applicable policies for op(action=net:connect:tcp, resource=net:domain:host48.example.test:443)",
+      "reason": "No matching allow rule (default deny)",
+      "count": 12,
+      "first_seen": "2026-12-05T09:28:20.412646+01:00",
+      "last_seen": "2026-12-05T09:28:51.220468+01:00"
+    },
+    {
+      "sandbox_id": "project-n",
+      "host": "host49.example.test:443",
+      "proxy_type": "forward",
+      "rule": "no applicable policies for op(action=net:connect:tcp, resource=net:domain:host49.example.test:443)",
+      "reason": "No matching allow rule (default deny)",
+      "count": 9,
+      "first_seen": "2026-12-05T09:09:33.580112+01:00",
+      "last_seen": "2026-12-05T09:10:43.80904+01:00"
+    },
+    {
+      "sandbox_id": "project-n",
+      "host": "host50.example.test:443",
+      "proxy_type": "forward",
+      "rule": "no applicable policies for op(action=net:connect:tcp, resource=net:domain:host50.example.test:443)",
+      "reason": "No matching allow rule (default deny)",
+      "count": 3,
+      "first_seen": "2026-12-05T09:09:34.128704+01:00",
+      "last_seen": "2026-12-05T09:10:43.756051+01:00"
+    },
+    {
+      "sandbox_id": "project-n",
+      "host": "host51.example.test:443",
+      "proxy_type": "forward",
+      "rule": "no applicable policies for op(action=net:connect:tcp, resource=net:domain:host51.example.test:443)",
+      "reason": "No matching allow rule (default deny)",
+      "count": 3,
+      "first_seen": "2026-12-05T09:08:46.81414+01:00",
+      "last_seen": "2026-12-05T09:08:47.058306+01:00"
+    },
+    {
+      "sandbox_id": "project-n",
+      "host": "host20.example.test:443",
+      "proxy_type": "forward",
+      "rule": "no applicable policies for op(action=net:connect:tcp, resource=net:domain:host20.example.test:443)",
+      "reason": "No matching allow rule (default deny)",
+      "count": 1,
+      "first_seen": "2026-12-05T09:03:17.068796+01:00",
+      "last_seen": "2026-12-05T09:03:17.068796+01:00"
+    },
+    {
+      "sandbox_id": "project-n",
+      "host": "host21.example.test:443",
+      "proxy_type": "forward",
+      "rule": "no applicable policies for op(action=net:connect:tcp, resource=net:domain:host21.example.test:443)",
+      "reason": "No matching allow rule (default deny)",
+      "count": 2,
+      "first_seen": "2026-12-05T09:02:20.976099+01:00",
+      "last_seen": "2026-12-05T09:02:23.079528+01:00"
+    },
+    {
+      "sandbox_id": "project-d",
+      "host": "host52.example.test",
+      "proxy_type": "network",
+      "rule": "<dns proxy policy>",
+      "reason": "DNS lookup blocked by proxy policy",
+      "count": 2,
+      "first_seen": "2026-12-05T09:01:02.936401+01:00",
+      "last_seen": "2026-12-05T09:01:02.936504+01:00"
+    },
+    {
+      "sandbox_id": "project-d",
+      "host": "host53.example.test",
+      "proxy_type": "network",
+      "rule": "<dns proxy policy>",
+      "reason": "DNS lookup blocked by proxy policy",
+      "count": 2,
+      "first_seen": "2026-12-05T09:01:02.934502+01:00",
+      "last_seen": "2026-12-05T09:01:02.934522+01:00"
+    },
+    {
+      "sandbox_id": "project-n",
+      "host": "host25.example.test",
+      "proxy_type": "network",
+      "rule": "<dns proxy policy>",
+      "reason": "DNS lookup blocked by proxy policy",
+      "count": 6,
+      "first_seen": "2026-12-05T08:43:01.635341+01:00",
+      "last_seen": "2026-12-05T08:43:11.610086+01:00"
+    },
+    {
+      "sandbox_id": "project-d",
+      "host": "host54.example.test:443",
+      "proxy_type": "forward",
+      "rule": "no applicable policies for op(action=net:connect:tcp, resource=net:domain:host54.example.test:443)",
+      "reason": "No matching allow rule (default deny)",
+      "count": 1,
+      "first_seen": "2026-12-05T08:28:47.452297+01:00",
+      "last_seen": "2026-12-05T08:28:47.452297+01:00"
+    },
+    {
+      "sandbox_id": "project-d",
+      "host": "host15.example.test:443",
+      "proxy_type": "forward",
+      "rule": "no applicable policies for op(action=net:connect:tcp, resource=net:domain:host15.example.test:443)",
+      "reason": "No matching allow rule (default deny)",
+      "count": 1,
+      "first_seen": "2026-12-05T08:28:12.950536+01:00",
+      "last_seen": "2026-12-05T08:28:12.950536+01:00"
+    },
+    {
+      "sandbox_id": "project-d",
+      "host": "host55.example.test",
+      "proxy_type": "network",
+      "rule": "<dns proxy policy>",
+      "reason": "PTR lookup blocked by proxy policy",
+      "count": 1,
+      "first_seen": "2026-12-05T08:13:25.067115+01:00",
+      "last_seen": "2026-12-05T08:13:25.067115+01:00"
+    },
+    {
+      "sandbox_id": "project-d",
+      "host": "host17.example.test:443",
+      "proxy_type": "forward",
+      "rule": "no applicable policies for op(action=net:connect:tcp, resource=net:domain:host17.example.test:443)",
+      "reason": "No matching allow rule (default deny)",
+      "count": 1,
+      "first_seen": "2026-12-04T22:32:54.034728+01:00",
+      "last_seen": "2026-12-04T22:32:54.034728+01:00"
+    },
+    {
+      "sandbox_id": "project-d",
+      "host": "host18.example.test:443",
+      "proxy_type": "forward",
+      "rule": "no applicable policies for op(action=net:connect:tcp, resource=net:domain:host18.example.test:443)",
+      "reason": "No matching allow rule (default deny)",
+      "count": 8,
+      "first_seen": "2026-12-04T22:32:27.994912+01:00",
+      "last_seen": "2026-12-04T22:32:28.064836+01:00"
+    },
+    {
+      "sandbox_id": "project-d",
+      "host": "host11.example.test:443",
+      "proxy_type": "forward",
+      "rule": "no applicable policies for op(action=net:connect:tcp, resource=net:domain:host11.example.test:443)",
+      "reason": "No matching allow rule (default deny)",
+      "count": 5,
+      "first_seen": "2026-12-04T11:01:36.63251+01:00",
+      "last_seen": "2026-12-04T21:12:49.13493+01:00"
+    },
+    {
+      "sandbox_id": "project-c",
+      "host": "host56.example.test:443",
+      "proxy_type": "forward",
+      "rule": "no applicable policies for op(action=net:connect:tcp, resource=net:domain:host56.example.test:443)",
+      "reason": "No matching allow rule (default deny)",
+      "count": 1,
+      "first_seen": "2026-12-04T20:13:42.814505+01:00",
+      "last_seen": "2026-12-04T20:13:42.814505+01:00"
+    },
+    {
+      "sandbox_id": "project-c",
+      "host": "host57.example.test:443",
+      "proxy_type": "forward",
+      "rule": "no applicable policies for op(action=net:connect:tcp, resource=net:domain:host57.example.test:443)",
+      "reason": "No matching allow rule (default deny)",
+      "count": 1,
+      "first_seen": "2026-12-04T20:13:41.192277+01:00",
+      "last_seen": "2026-12-04T20:13:41.192277+01:00"
+    },
+    {
+      "sandbox_id": "project-c",
+      "host": "host58.example.test:443",
+      "proxy_type": "forward",
+      "rule": "no applicable policies for op(action=net:connect:tcp, resource=net:domain:host58.example.test:443)",
+      "reason": "No matching allow rule (default deny)",
+      "count": 1,
+      "first_seen": "2026-12-04T20:13:41.174759+01:00",
+      "last_seen": "2026-12-04T20:13:41.174759+01:00"
+    },
+    {
+      "sandbox_id": "project-c",
+      "host": "host59.example.test:443",
+      "proxy_type": "forward",
+      "rule": "no applicable policies for op(action=net:connect:tcp, resource=net:domain:host59.example.test:443)",
+      "reason": "No matching allow rule (default deny)",
+      "count": 1,
+      "first_seen": "2026-12-04T20:13:41.096+01:00",
+      "last_seen": "2026-12-04T20:13:41.096+01:00"
+    },
+    {
+      "sandbox_id": "project-c",
+      "host": "host60.example.test:443",
+      "proxy_type": "forward",
+      "rule": "no applicable policies for op(action=net:connect:tcp, resource=net:domain:host60.example.test:443)",
+      "reason": "No matching allow rule (default deny)",
+      "count": 1,
+      "first_seen": "2026-12-04T20:13:40.333351+01:00",
+      "last_seen": "2026-12-04T20:13:40.333351+01:00"
+    },
+    {
+      "sandbox_id": "project-c",
+      "host": "host61.example.test:443",
+      "proxy_type": "forward",
+      "rule": "no applicable policies for op(action=net:connect:tcp, resource=net:domain:host61.example.test:443)",
+      "reason": "No matching allow rule (default deny)",
+      "count": 1,
+      "first_seen": "2026-12-04T20:13:40.288876+01:00",
+      "last_seen": "2026-12-04T20:13:40.288876+01:00"
+    },
+    {
+      "sandbox_id": "project-c",
+      "host": "host62.example.test:443",
+      "proxy_type": "forward",
+      "rule": "no applicable policies for op(action=net:connect:tcp, resource=net:domain:host62.example.test:443)",
+      "reason": "No matching allow rule (default deny)",
+      "count": 1,
+      "first_seen": "2026-12-04T20:13:40.226149+01:00",
+      "last_seen": "2026-12-04T20:13:40.226149+01:00"
+    },
+    {
+      "sandbox_id": "project-c",
+      "host": "host63.example.test:443",
+      "proxy_type": "forward",
+      "rule": "no applicable policies for op(action=net:connect:tcp, resource=net:domain:host63.example.test:443)",
+      "reason": "No matching allow rule (default deny)",
+      "count": 1,
+      "first_seen": "2026-12-04T20:13:39.474589+01:00",
+      "last_seen": "2026-12-04T20:13:39.474589+01:00"
+    },
+    {
+      "sandbox_id": "project-c",
+      "host": "host5.example.test:443",
+      "proxy_type": "forward",
+      "rule": "no applicable policies for op(action=net:connect:tcp, resource=net:domain:host5.example.test:443)",
+      "reason": "No matching allow rule (default deny)",
+      "count": 16,
+      "first_seen": "2026-12-04T20:10:21.399486+01:00",
+      "last_seen": "2026-12-04T20:11:06.310125+01:00"
+    },
+    {
+      "sandbox_id": "project-c",
+      "host": "host5.example.test",
+      "proxy_type": "network",
+      "rule": "<dns proxy policy>",
+      "reason": "DNS lookup blocked by proxy policy",
+      "count": 2,
+      "first_seen": "2026-12-04T20:10:09.206854+01:00",
+      "last_seen": "2026-12-04T20:10:09.206887+01:00"
+    },
+    {
+      "sandbox_id": "project-c",
+      "host": "host11.example.test:443",
+      "proxy_type": "forward",
+      "rule": "no applicable policies for op(action=net:connect:tcp, resource=net:domain:host11.example.test:443)",
+      "reason": "No matching allow rule (default deny)",
+      "count": 2,
+      "first_seen": "2026-12-04T19:47:45.12756+01:00",
+      "last_seen": "2026-12-04T19:47:47.67341+01:00"
+    },
+    {
+      "sandbox_id": "project-m",
+      "host": "host41.example.test:443",
+      "proxy_type": "forward",
+      "rule": "no applicable policies for op(action=net:connect:tcp, resource=net:domain:host41.example.test:443)",
+      "reason": "No matching allow rule (default deny)",
+      "count": 64,
+      "first_seen": "2026-12-04T14:10:59.62736+01:00",
+      "last_seen": "2026-12-04T17:02:34.422752+01:00"
+    },
+    {
+      "sandbox_id": "project-k",
+      "host": "host64.example.test:443",
+      "proxy_type": "forward",
+      "rule": "no applicable policies for op(action=net:connect:tcp, resource=net:domain:host64.example.test:443)",
+      "reason": "No matching allow rule (default deny)",
+      "count": 3,
+      "first_seen": "2026-12-04T16:50:44.74722+01:00",
+      "last_seen": "2026-12-04T16:50:48.049304+01:00"
+    },
+    {
+      "sandbox_id": "project-k",
+      "host": "host25.example.test",
+      "proxy_type": "network",
+      "rule": "<dns proxy policy>",
+      "reason": "DNS lookup blocked by proxy policy",
+      "count": 2,
+      "first_seen": "2026-12-04T16:29:31.592579+01:00",
+      "last_seen": "2026-12-04T16:29:31.592677+01:00"
+    },
+    {
+      "sandbox_id": "project-m",
+      "host": "host65.example.test:443",
+      "proxy_type": "forward",
+      "rule": "no applicable policies for op(action=net:connect:tcp, resource=net:domain:host65.example.test:443)",
+      "reason": "No matching allow rule (default deny)",
+      "count": 1,
+      "first_seen": "2026-12-04T16:01:23.665949+01:00",
+      "last_seen": "2026-12-04T16:01:23.665949+01:00"
+    },
+    {
+      "sandbox_id": "project-m",
+      "host": "host12.example.test:443",
+      "proxy_type": "forward",
+      "rule": "no applicable policies for op(action=net:connect:tcp, resource=net:domain:host12.example.test:443)",
+      "reason": "No matching allow rule (default deny)",
+      "count": 2,
+      "first_seen": "2026-12-04T16:01:21.298855+01:00",
+      "last_seen": "2026-12-04T16:01:23.653612+01:00"
+    },
+    {
+      "sandbox_id": "project-d",
+      "host": "203.0.113.66:22",
+      "proxy_type": "transparent",
+      "rule": "no applicable policies for op(action=net:connect:tcp, resource=net:domain:203.0.113.66:22)",
+      "reason": "No matching allow rule (default deny)",
+      "count": 1,
+      "first_seen": "2026-12-04T15:43:33.207751+01:00",
+      "last_seen": "2026-12-04T15:43:33.207751+01:00"
+    },
+    {
+      "sandbox_id": "project-d",
+      "host": "host67.example.test",
+      "proxy_type": "network",
+      "rule": "<dns proxy policy>",
+      "reason": "DNS lookup blocked by proxy policy",
+      "count": 8,
+      "first_seen": "2026-12-04T15:34:51.633538+01:00",
+      "last_seen": "2026-12-04T15:34:57.009684+01:00"
+    },
+    {
+      "sandbox_id": "project-d",
+      "host": "host68.example.test",
+      "proxy_type": "network",
+      "rule": "<dns proxy policy>",
+      "reason": "DNS lookup blocked by proxy policy",
+      "count": 2,
+      "first_seen": "2026-12-04T15:30:54.398406+01:00",
+      "last_seen": "2026-12-04T15:30:54.398451+01:00"
+    },
+    {
+      "sandbox_id": "project-d",
+      "host": "host69.example.test",
+      "proxy_type": "network",
+      "rule": "<dns proxy policy>",
+      "reason": "DNS lookup blocked by proxy policy",
+      "count": 2,
+      "first_seen": "2026-12-04T15:30:54.395105+01:00",
+      "last_seen": "2026-12-04T15:30:54.395146+01:00"
+    },
+    {
+      "sandbox_id": "project-d",
+      "host": "host70.example.test",
+      "proxy_type": "network",
+      "rule": "<dns proxy policy>",
+      "reason": "DNS lookup blocked by proxy policy",
+      "count": 2,
+      "first_seen": "2026-12-04T15:26:45.49964+01:00",
+      "last_seen": "2026-12-04T15:26:45.499644+01:00"
+    },
+    {
+      "sandbox_id": "project-d",
+      "host": "host16.example.test",
+      "proxy_type": "network",
+      "rule": "<dns proxy policy>",
+      "reason": "DNS lookup blocked by proxy policy",
+      "count": 2,
+      "first_seen": "2026-12-04T15:26:45.495968+01:00",
+      "last_seen": "2026-12-04T15:26:45.495985+01:00"
+    },
+    {
+      "sandbox_id": "project-d",
+      "host": "host9.example.test:443",
+      "proxy_type": "forward",
+      "rule": "no applicable policies for op(action=net:connect:tcp, resource=net:domain:host9.example.test:443)",
+      "reason": "No matching allow rule (default deny)",
+      "count": 2,
+      "first_seen": "2026-12-04T15:24:10.941171+01:00",
+      "last_seen": "2026-12-04T15:24:11.067758+01:00"
+    },
+    {
+      "sandbox_id": "project-d",
+      "host": "host28.example.test:443",
+      "proxy_type": "forward",
+      "rule": "no applicable policies for op(action=net:connect:tcp, resource=net:domain:host28.example.test:443)",
+      "reason": "No matching allow rule (default deny)",
+      "count": 2,
+      "first_seen": "2026-12-04T15:08:17.795148+01:00",
+      "last_seen": "2026-12-04T15:08:18.168361+01:00"
+    },
+    {
+      "sandbox_id": "project-d",
+      "host": "host29.example.test:443",
+      "proxy_type": "forward",
+      "rule": "no applicable policies for op(action=net:connect:tcp, resource=net:domain:host29.example.test:443)",
+      "reason": "No matching allow rule (default deny)",
+      "count": 1,
+      "first_seen": "2026-12-04T15:08:18.065941+01:00",
+      "last_seen": "2026-12-04T15:08:18.065941+01:00"
+    },
+    {
+      "sandbox_id": "project-d",
+      "host": "host30.example.test:443",
+      "proxy_type": "forward",
+      "rule": "no applicable policies for op(action=net:connect:tcp, resource=net:domain:host30.example.test:443)",
+      "reason": "No matching allow rule (default deny)",
+      "count": 1,
+      "first_seen": "2026-12-04T15:08:18.065241+01:00",
+      "last_seen": "2026-12-04T15:08:18.065241+01:00"
+    },
+    {
+      "sandbox_id": "project-d",
+      "host": "host31.example.test:443",
+      "proxy_type": "forward",
+      "rule": "no applicable policies for op(action=net:connect:tcp, resource=net:domain:host31.example.test:443)",
+      "reason": "No matching allow rule (default deny)",
+      "count": 1,
+      "first_seen": "2026-12-04T15:08:17.795136+01:00",
+      "last_seen": "2026-12-04T15:08:17.795136+01:00"
+    },
+    {
+      "sandbox_id": "project-d",
+      "host": "host71.example.test:443",
+      "proxy_type": "forward",
+      "rule": "no applicable policies for op(action=net:connect:tcp, resource=net:domain:host71.example.test:443)",
+      "reason": "No matching allow rule (default deny)",
+      "count": 2,
+      "first_seen": "2026-12-04T15:07:45.624533+01:00",
+      "last_seen": "2026-12-04T15:07:49.872743+01:00"
+    },
+    {
+      "sandbox_id": "project-d",
+      "host": "host25.example.test",
+      "proxy_type": "network",
+      "rule": "<dns proxy policy>",
+      "reason": "DNS lookup blocked by proxy policy",
+      "count": 4,
+      "first_seen": "2026-12-04T09:35:35.142109+01:00",
+      "last_seen": "2026-12-04T15:05:58.82529+01:00"
+    },
+    {
+      "sandbox_id": "project-d",
+      "host": "host41.example.test:443",
+      "proxy_type": "forward",
+      "rule": "no applicable policies for op(action=net:connect:tcp, resource=net:domain:host41.example.test:443)",
+      "reason": "No matching allow rule (default deny)",
+      "count": 17,
+      "first_seen": "2026-12-04T09:35:35.769509+01:00",
+      "last_seen": "2026-12-04T15:00:48.98847+01:00"
+    },
+    {
+      "sandbox_id": "project-d",
+      "host": "host72.example.test",
+      "proxy_type": "network",
+      "rule": "<dns proxy policy>",
+      "reason": "DNS lookup blocked by proxy policy",
+      "count": 42,
+      "first_seen": "2026-12-04T09:35:45.218611+01:00",
+      "last_seen": "2026-12-04T14:48:19.035976+01:00"
+    },
+    {
+      "sandbox_id": "project-i",
+      "host": "host24.example.test:443",
+      "proxy_type": "forward",
+      "rule": "no applicable policies for op(action=net:connect:tcp, resource=net:domain:host24.example.test:443)",
+      "reason": "No matching allow rule (default deny)",
+      "count": 375,
+      "first_seen": "2026-12-04T09:41:26.900781+01:00",
+      "last_seen": "2026-12-04T14:47:29.952756+01:00"
+    },
+    {
+      "sandbox_id": "project-m",
+      "host": "host73.example.test",
+      "proxy_type": "network",
+      "rule": "<dns proxy policy>",
+      "reason": "DNS lookup blocked by proxy policy",
+      "count": 4,
+      "first_seen": "2026-12-04T14:18:42.704937+01:00",
+      "last_seen": "2026-12-04T14:27:04.462157+01:00"
+    },
+    {
+      "sandbox_id": "project-m",
+      "host": "host74.example.test",
+      "proxy_type": "network",
+      "rule": "<dns proxy policy>",
+      "reason": "DNS lookup blocked by proxy policy",
+      "count": 4,
+      "first_seen": "2026-12-04T14:18:42.702733+01:00",
+      "last_seen": "2026-12-04T14:27:04.460188+01:00"
+    },
+    {
+      "sandbox_id": "project-m",
+      "host": "169.254.169.254:80",
+      "proxy_type": "forward",
+      "rule": "no applicable policies for op(action=net:connect:tcp, resource=net:domain:169.254.169.254:80)",
+      "reason": "No matching allow rule (default deny)",
+      "count": 20,
+      "first_seen": "2026-12-04T14:14:39.95132+01:00",
+      "last_seen": "2026-12-04T14:25:03.902867+01:00"
+    },
+    {
+      "sandbox_id": "project-m",
+      "host": "host75.example.test:443",
+      "proxy_type": "forward",
+      "rule": "no applicable policies for op(action=net:connect:tcp, resource=net:domain:host75.example.test:443)",
+      "reason": "No matching allow rule (default deny)",
+      "count": 1,
+      "first_seen": "2026-12-04T14:15:52.218209+01:00",
+      "last_seen": "2026-12-04T14:15:52.218209+01:00"
+    },
+    {
+      "sandbox_id": "project-m",
+      "host": "host25.example.test",
+      "proxy_type": "network",
+      "rule": "<dns proxy policy>",
+      "reason": "DNS lookup blocked by proxy policy",
+      "count": 2,
+      "first_seen": "2026-12-04T14:10:58.771237+01:00",
+      "last_seen": "2026-12-04T14:10:58.771255+01:00"
+    },
+    {
+      "sandbox_id": "project-i",
+      "host": "host74.example.test",
+      "proxy_type": "network",
+      "rule": "<dns proxy policy>",
+      "reason": "DNS lookup blocked by proxy policy",
+      "count": 72,
+      "first_seen": "2026-12-04T09:48:25.211954+01:00",
+      "last_seen": "2026-12-04T12:33:08.102387+01:00"
+    },
+    {
+      "sandbox_id": "project-i",
+      "host": "203.0.113.66:22",
+      "proxy_type": "transparent",
+      "rule": "no applicable policies for op(action=net:connect:tcp, resource=net:domain:203.0.113.66:22)",
+      "reason": "No matching allow rule (default deny)",
+      "count": 15,
+      "first_seen": "2026-12-04T11:56:46.028282+01:00",
+      "last_seen": "2026-12-04T11:56:46.27304+01:00"
+    },
+    {
+      "sandbox_id": "project-i",
+      "host": "203.0.113.76:22",
+      "proxy_type": "transparent",
+      "rule": "no applicable policies for op(action=net:connect:tcp, resource=net:domain:203.0.113.76:22)",
+      "reason": "No matching allow rule (default deny)",
+      "count": 1,
+      "first_seen": "2026-12-04T09:49:27.696849+01:00",
+      "last_seen": "2026-12-04T09:49:27.696849+01:00"
+    },
+    {
+      "sandbox_id": "project-d",
+      "host": "host77.example.test",
+      "proxy_type": "network",
+      "rule": "<dns proxy policy>",
+      "reason": "DNS lookup blocked by proxy policy",
+      "count": 10,
+      "first_seen": "2026-12-04T09:35:45.220525+01:00",
+      "last_seen": "2026-12-04T09:45:47.212993+01:00"
+    },
+    {
+      "sandbox_id": "project-i",
+      "host": "host25.example.test",
+      "proxy_type": "network",
+      "rule": "<dns proxy policy>",
+      "reason": "DNS lookup blocked by proxy policy",
+      "count": 2,
+      "first_seen": "2026-12-04T09:41:26.444151+01:00",
+      "last_seen": "2026-12-04T09:41:26.444183+01:00"
+    }
+  ]
+}
