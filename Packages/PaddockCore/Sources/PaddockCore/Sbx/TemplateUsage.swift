@@ -131,6 +131,67 @@ public enum TemplateUsage {
     }
 }
 
+extension TemplateUsage {
+    /// `sbx df` and `sbx template prune` as Paddock uses them need sbx 0.55 (`prune` is new there);
+    /// an older sbx leaves the Templates page without them.
+    public static let diskUsageVersion = SemanticVersion(0, 55, 0)
+
+    /// `sbx template prune`: without `all`, the unused untagged and digest-only images; with it,
+    /// unused tagged images and saved templates too. sbx keeps every image a sandbox uses.
+    /// `--force` because sbx asks on a terminal Paddock does not have; Paddock asked already,
+    /// with the dry run's list.
+    static func pruneArguments(all: Bool, dryRun: Bool) -> [String] {
+        ["template", "prune"] + (all ? ["--all"] : []) + (dryRun ? ["--dry-run", "--json"] : ["--force"])
+    }
+}
+
+/// The images `sbx template prune` would remove, for the confirmation (backlog doc UI, Templates).
+/// A candidate carries no size: it comes from the image of the same id in `sbx df`.
+public struct UnusedImages: Sendable, Equatable {
+    public struct Image: Sendable, Equatable, Identifiable {
+        public let id: String
+        /// `repository:tag` or `repository@sha256:<12 digits>`, without `docker.io/`.
+        public let name: String
+        /// What only this image holds (`sbx df`'s `unique_size`); nil when `sbx df` does not list it.
+        public let size: Int64?
+        public let createdAt: Date
+    }
+
+    /// With unused tagged images and saved templates (`--all`).
+    public let all: Bool
+    /// Largest first, so the confirmation names the ones that matter.
+    public let images: [Image]
+
+    /// About what the prune frees: layers the removed images share with each other are not counted.
+    public var size: Int64 { Self.size(of: images) }
+
+    public static func size(of images: [Image]) -> Int64 {
+        images.reduce(0) { $0 + ($1.size ?? 0) }
+    }
+
+    public init(all: Bool, preview: SbxTemplatePrune, usage: SbxDiskUsage) {
+        let sizes = Dictionary(usage.images.map { ($0.id, $0.uniqueSize) }, uniquingKeysWith: { first, _ in first })
+        self.all = all
+        images = preview.candidates
+            .map { Image(id: $0.id, name: Self.shortName($0.name), size: sizes[$0.id], createdAt: $0.createdAt) }
+            .sorted { ($0.size ?? 0, $1.name) > ($1.size ?? 0, $0.name) }
+    }
+
+    /// The images a confirmation names, and the ones it only counts (`TemplateUsage.confirmationLimit`).
+    public func confirmationList(limit: Int = TemplateUsage.confirmationLimit) -> (named: [Image], more: [Image]) {
+        let shown = images.count > limit + 1 ? limit : images.count
+        return (Array(images.prefix(shown)), Array(images.dropFirst(shown)))
+    }
+
+    /// Without `docker.io/` (and `library/`), a digest cut to 12 digits.
+    static func shortName(_ name: String) -> String {
+        var short = name.hasPrefix("docker.io/") ? String(name.dropFirst(10)) : name
+        if short.hasPrefix("library/") { short = String(short.dropFirst(8)) }
+        guard let at = short.range(of: "@sha256:") else { return short }
+        return String(short[..<at.upperBound]) + short[at.upperBound...].prefix(12)
+    }
+}
+
 /// What `ProjectRunner.removeTemplates` did.
 public struct TemplateRemoval: Sendable, Equatable {
     public struct Failure: Sendable, Equatable {

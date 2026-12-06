@@ -95,6 +95,16 @@ public actor SbxService {
         try await cli.query([SbxTemplate].self, ["template", "ls", "--json"])
     }
 
+    /// `sbx df --json` (sbx 0.53 and later).
+    public func diskUsage() async throws -> SbxDiskUsage {
+        try await cli.query(SbxDiskUsage.self, ["df", "--json"])
+    }
+
+    /// `sbx template prune --dry-run --json`: what a prune would remove, removing nothing.
+    public func templatePrunePreview(all: Bool) async throws -> SbxTemplatePrune {
+        try await cli.query(SbxTemplatePrune.self, TemplateUsage.pruneArguments(all: all, dryRun: true))
+    }
+
     public func modelFeature() async throws -> SbxSetting<SbxModelFeature> {
         try await cli.query(SbxSetting<SbxModelFeature>.self, ["settings", "get", "feature.model", "--json"])
     }

@@ -3,7 +3,7 @@ id: doc-5
 title: SbxService
 type: specification
 created_date: '2026-10-25 15:55'
-updated_date: '2026-12-06 16:54'
+updated_date: '2026-12-06 17:02'
 ---
 Verified against sbx v0.49.2 help and output (M0).
 
@@ -19,6 +19,7 @@ Verified against sbx v0.49.2 help and output (M0).
 | Attach agent | `sbx run --name N` (in the terminal pane) |
 | Shell | `sbx exec -it N bash` (in the terminal pane) |
 | Ports | Publish with `-p` at **create time only** (ignored when re-attaching); later use `sbx ports N --publish/--unpublish`, list with `sbx ports N --json`. Binds loopback by default. |
+| Disk use, unused images | sbx 0.55 and later: `sbx df --json`: `{summaries:[{type, total_count, active, size, reclaimable}], images:[{id, names[], size, shared_size, unique_size, containers, created_at}], containers[], volumes[]}`; `sbx template prune [--all] --dry-run --json`: `{candidates:[{id, name, created_at, updated_at}], removed, skipped}`; `sbx template prune [--all] --force` after the operator confirmed (PAD-165) |
 | Stop / remove | `sbx stop N`, `sbx rm --force --json N` |
 | Policy | `sbx policy ls [N] --json`: `{rules:[{id, scope ("global" or "sandbox:N"), applies_to, resource_type, decision, resources[], origin, status, provenance:{created_via}, actions[]}]}`; `sbx policy allow/deny network [--sandbox N] RESOURCES [--method M,...] [--path GLOB]` (HTTP rules); `check`, `rm` |
 | Secrets | `... \| sbx secret set SERVICE [--sandbox N]` (stdin) |

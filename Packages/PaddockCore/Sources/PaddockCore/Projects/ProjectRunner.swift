@@ -400,6 +400,33 @@ public struct ProjectRunner: Sendable {
         return result
     }
 
+    /// What sbx's images, containers, and volumes take on disk; nil with an sbx that has no
+    /// `sbx df` and `sbx template prune` yet (`TemplateUsage.diskUsageVersion`).
+    public func diskUsage() async throws -> SbxDiskUsage? {
+        guard let version = SemanticVersion(parsing: try await sbx.clientVersion()), version >= TemplateUsage.diskUsageVersion else {
+            return nil
+        }
+        return try await sbx.diskUsage()
+    }
+
+    /// The images `sbx template prune` would remove now, with their sizes. Removes nothing.
+    public func unusedImages(all: Bool) async throws -> UnusedImages {
+        async let preview = sbx.templatePrunePreview(all: all)
+        async let usage = sbx.diskUsage()
+        return UnusedImages(all: all, preview: try await preview, usage: try await usage)
+    }
+
+    /// Removes sbx's unused images, an operator action confirmed first with `unusedImages`' list.
+    /// sbx decides again what is unused when it runs, and keeps what a sandbox uses. Answers the
+    /// images a fresh dry run named just before; none means nothing was run.
+    @discardableResult
+    public func removeUnusedImages(all: Bool) async throws -> UnusedImages {
+        let unused = try await unusedImages(all: all)
+        guard !unused.images.isEmpty else { return unused }
+        try await sbx.perform(TemplateUsage.pruneArguments(all: all, dryRun: false))
+        return unused
+    }
+
     /// Blocks a host for every sandbox with a global sbx deny: an operator action from Paddock's
     /// interface, confirmed first (CLAUDE.md: Paddock never changes global rules on its own).
     public func addGlobalDeny(_ host: String) async throws {

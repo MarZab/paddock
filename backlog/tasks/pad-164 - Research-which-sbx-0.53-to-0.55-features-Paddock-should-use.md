@@ -4,6 +4,7 @@ title: 'Research: which sbx 0.53 to 0.55 features Paddock should use'
 status: In Progress
 assignee: []
 created_date: '2026-12-06 16:56'
+updated_date: '2026-12-06 17:02'
 labels: []
 dependencies: []
 references:
@@ -20,7 +21,13 @@ sbx went from 0.51 to 0.55.0 (release notes: github.com/docker/sbx-releases, 0.5
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Help and read-only output of the new commands are captured on the Mac with sbx 0.55
+- [x] #1 Help and read-only output of the new commands are captured on the Mac with sbx 0.55
 - [ ] #2 Each candidate is decided with the operator: build (with its own ticket), defer, or drop, with the reason noted here
 - [ ] #3 Every candidate chosen to build has a ticket with acceptance criteria and names its fixtures
 <!-- AC:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Captured 2026-12-06 (sbx 0.55.0). JSON flag is --json or --format json on df, inspect, port ls, template prune, diagnose, policy check. Shapes: sbx df {summaries, images, containers, volumes}; template prune --dry-run {candidates, removed, skipped}; port ls like sbx ports (the stopped sandbox captured had no mapping, so an inactive one is not captured); inspect {id, created_at, mounts, kits, state, image, image_digest, auth_mode, workspace, additional_workspaces, network, proxy, mcp_mode, ports, sessions, host_mounts, ...}; policy check network {allowed, deny_kind, reason, context, resource_value, ...} (exit 1 when denied; an allowed one, which names the rule, is not captured); diagnose {version, checks:[{id, name, status, message, detail, hint}], summary}. Decisions so far: Templates disk use and prune: build (PAD-165). Daemon state starting: not captured, cannot be built yet. The others are undecided.
+<!-- SECTION:NOTES:END -->

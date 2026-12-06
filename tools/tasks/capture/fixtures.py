@@ -250,6 +250,34 @@ def main():
             t["repository"] = custom[t["repository"]]
     write("sbx/template-ls.json", templates)
 
+    # sbx df and the template prune preview (sbx 0.55, PAD-165): sandbox names, and a local kit's
+    # name in `sbx-kit-src:<kit>-<hash>` (Paddock's own kits keep theirs)
+    kits = {}
+
+    def clean_image(name):
+        m = re.fullmatch(r"(.*sbx-kit-src:)(.+)-([0-9a-f]+)", name)
+        if m and not m.group(2).startswith("paddock-"):
+            return m.group(1) + kits.setdefault(m.group(2), "kit-%d" % (len(kits) + 1)) + "-" + m.group(3)
+        return name
+
+    if (RAW / "sbx-df.json").exists():
+        usage = load_json("sbx-df.json")
+        for c in usage["containers"]:
+            c["name"] = s.name(c["name"])
+        for v in usage["volumes"]:
+            # `<sandbox>-docker`, or `<network>-docker` with the sandbox's name in dashes
+            v["name"] = s.text(v["name"])
+            for real, fake in s.names.items():
+                v["name"] = v["name"].replace(real.replace(".", "-"), fake)
+        for i in usage["images"]:
+            i["names"] = [clean_image(n) for n in i["names"]]
+        write("sbx/df.json", usage)
+    if (RAW / "sbx-template-prune-dry-json.json").exists():
+        prune = load_json("sbx-template-prune-dry-json.json")
+        for c in prune["candidates"]:
+            c["name"] = clean_image(c["name"])
+        write("sbx/template-prune-dry-run.json", prune)
+
     sandboxd_fixtures(s, clean_rule, clean_log, clean_approval)
 
     # llmman

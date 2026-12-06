@@ -228,6 +228,71 @@ public struct SbxApproval: Sendable, Equatable, Codable, Identifiable {
     }
 }
 
+/// `sbx df --json` (sbx 0.53 and later; captured on 0.55.0): what sbx's images, containers, and
+/// volumes take on disk. JSON always has the details that `--verbose` adds to the table.
+public struct SbxDiskUsage: Sendable, Equatable, Codable {
+    /// One line of the summary: `Images`, `Containers`, `Local Volumes`, `Kit Registry Cache`.
+    public struct Summary: Sendable, Equatable, Codable, Identifiable {
+        public let type: String
+        public let totalCount: Int
+        public let active: Int
+        public let size: Int64
+        public let reclaimable: Int64
+
+        public var id: String { type }
+    }
+
+    /// Every image, the untagged and digest-only ones too, which `sbx template ls` leaves out.
+    public struct Image: Sendable, Equatable, Codable, Identifiable {
+        /// `sha256:...`, the `id` of a prune candidate.
+        public let id: String
+        public let names: [String]
+        public let size: Int64
+        public let sharedSize: Int64
+        /// What only this image holds: about what removing it alone frees.
+        public let uniqueSize: Int64
+        /// The sandboxes made from it.
+        public let containers: Int
+        public let createdAt: Date
+    }
+
+    /// A sandbox's container.
+    public struct Container: Sendable, Equatable, Codable, Identifiable {
+        public let id: String
+        public let name: String
+        public let image: String
+        public let state: String
+        public let size: Int64
+        public let localVolumes: Int
+        public let createdAt: Date
+    }
+
+    public struct Volume: Sendable, Equatable, Codable {
+        public let name: String
+        public let size: Int64
+        public let links: Int
+    }
+
+    public let summaries: [Summary]
+    public let images: [Image]
+    public let containers: [Container]
+    public let volumes: [Volume]
+}
+
+/// `sbx template prune --dry-run --json` (sbx 0.55): the images a prune would remove. A prune that
+/// removes something was not captured, so its `removed` and `skipped` are not read (PAD-165).
+public struct SbxTemplatePrune: Sendable, Equatable, Codable {
+    public struct Candidate: Sendable, Equatable, Codable, Identifiable {
+        /// `sha256:...`, an image id of `sbx df`.
+        public let id: String
+        /// `repository:tag` or `repository@sha256:...`
+        public let name: String
+        public let createdAt: Date
+    }
+
+    public let candidates: [Candidate]
+}
+
 /// `sbx settings get KEY --json` and the entries of `sbx settings ls --json`.
 public struct SbxSetting<Value: Sendable & Equatable & Codable>: Sendable, Equatable, Codable {
     public let key: String
