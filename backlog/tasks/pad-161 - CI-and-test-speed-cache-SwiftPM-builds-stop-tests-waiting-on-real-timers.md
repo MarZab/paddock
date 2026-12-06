@@ -4,7 +4,7 @@ title: 'CI and test speed: cache SwiftPM builds, stop tests waiting on real time
 status: In Progress
 assignee: []
 created_date: '2026-12-06 14:43'
-updated_date: '2026-12-06 15:03'
+updated_date: '2026-12-06 15:05'
 labels: []
 dependencies: []
 priority: medium
@@ -31,6 +31,8 @@ Watcher tests stop the watcher once the expected output has arrived (until/grace
 CodeQL: .github/workflows/codeql.yml (advanced setup, Swift, build-mode none) replaces GitHub's default setup, whose autobuild found nothing to build and compiled all dependencies under the tracer (10+ min). The operator turns the default setup off in the repo settings.
 
 CodeQL: Swift has no build-mode none (CodeQL 2.27.6 refuses it), so codeql.yml uses manual: swift build of PaddockCore on ci.yml's restored SwiftPM cache.
+
+Actions on Node 24 (read from each action.yml): checkout v5, cache v5, upload-artifact v6, mise-action v4; codeql-action v4 already was.
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary
