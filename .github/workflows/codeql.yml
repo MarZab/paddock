@@ -28,9 +28,9 @@ jobs:
       packages: read
     steps:
       # TODO: pin these actions by commit SHA, like in ci.yml.
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
       # ci.yml's cache, read only: the dependencies are not compiled again, and only what changed is.
-      - uses: actions/cache/restore@v5
+      - uses: actions/cache/restore@v6
         with:
           path: Packages/*/.build
           key: spm-macos-${{ hashFiles('Packages/*/Package.swift', 'Packages/*/Package.resolved') }}
