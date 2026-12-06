@@ -4,7 +4,7 @@ title: 'CI and test speed: cache SwiftPM builds, stop tests waiting on real time
 status: In Progress
 assignee: []
 created_date: '2026-12-06 14:43'
-updated_date: '2026-12-06 15:05'
+updated_date: '2026-12-06 15:25'
 labels: []
 dependencies: []
 priority: medium
@@ -33,6 +33,8 @@ CodeQL: .github/workflows/codeql.yml (advanced setup, Swift, build-mode none) re
 CodeQL: Swift has no build-mode none (CodeQL 2.27.6 refuses it), so codeql.yml uses manual: swift build of PaddockCore on ci.yml's restored SwiftPM cache.
 
 Actions on Node 24 (read from each action.yml): checkout v5, cache v5, upload-artifact v6, mise-action v4; codeql-action v4 already was.
+
+CodeQL job took 15+ min: the dependencies were compiled under the tracer. codeql.yml now builds them before init, then touches PaddockCore's sources and rebuilds only those under the tracer; it saves the SwiftPM cache itself (same key as ci.yml).
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary
