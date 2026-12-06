@@ -150,6 +150,41 @@ phase_readonly() {
   cap help-sbx-template-rm txt sbx template rm --help
   cap help-sbx-kit-builder txt sbx kit builder --help
 
+  log "sbx 0.53 to 0.55: new commands (PAD-164; read-only, a command sbx does not know just fails)"
+  for sub in df inspect port prune diagnose; do
+    cap "help-sbx-$sub" txt sbx "$sub" --help
+  done
+  for sub in ls publish unpublish; do cap "help-sbx-port-$sub" txt sbx port "$sub" --help; done
+  cap help-sbx-template-prune txt sbx template prune --help
+  cap help-sbx-template-inspect txt sbx template inspect --help
+  cap help-sbx-daemon-logs txt sbx daemon logs --help
+  cap help-sbx-policy-check-network txt sbx policy check network --help
+  cap help-sbx-policy-check-http txt sbx policy check http --help
+  # which flag gives JSON is not known yet: both are tried
+  cap sbx-df json sbx df --json
+  cap sbx-df-format json sbx df --format json
+  cap sbx-df-verbose json sbx df --verbose --json
+  cap sbx-df-plain txt sbx df
+  cap sbx-template-ls-all json sbx template ls --all --digests --no-trunc --json
+  # --dry-run only lists what a prune would remove
+  cap sbx-template-prune-dry txt sbx template prune --dry-run
+  cap sbx-template-prune-dry-json json sbx template prune --dry-run --json
+  cap sbx-template-prune-dry-all txt sbx template prune --dry-run --all
+  cap sbx-daemon-logs txt sbx daemon logs --tail 50
+  cap sbx-diagnose json sbx diagnose --format json
+  cap sbx-policy-check-network json sbx policy check network example.com:443 --json
+  cap sbx-policy-check-network-plain txt sbx policy check network example.com:443
+  # per sandbox: the first running one, and the first stopped one (inactive port mappings)
+  local box state
+  for state in running stopped; do
+    box=$(sbx ls --json 2>/dev/null | /usr/bin/python3 -c 'import json,sys; s=[x["name"] for x in json.load(sys.stdin) if x["status"]==sys.argv[1] and x.get("workspaces")]; print(s[0] if s else "")' "$state")
+    [ -n "$box" ] || continue
+    cap "sbx-inspect-$state" json sbx inspect "$box" --json
+    cap "sbx-inspect-$state-format" json sbx inspect "$box" --format json
+    cap "sbx-port-ls-$state" json sbx port ls "$box" --json
+    cap "sbx-port-ls-$state-plain" txt sbx port ls "$box"
+  done
+
   log "llmman: how sandboxd runs it (risk 4, 5)"
   cap llmman-processes txt /bin/sh -c "ps -axo pid,ppid,user,lstart,command | grep -iE '[l]lmman'"
   # walk each llmman's parent chain up to launchd, to see who starts it
