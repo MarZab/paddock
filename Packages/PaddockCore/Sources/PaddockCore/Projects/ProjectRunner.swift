@@ -303,15 +303,15 @@ public struct ProjectRunner: Sendable {
     /// Ports and rules are read separately, so one failing call never hides the other; both
     /// failing is an error.
     public func snapshot(of sandbox: SbxSandbox) async throws -> SandboxSnapshot {
-        let ports: [SbxPort]
+        let ports: SbxPortList
         let rules: [SbxPolicyRule]
         var failure: (any Error)?
-        do { ports = try await sbx.ports(sandbox: sandbox.name) } catch { ports = []; failure = error }
+        do { ports = try await sbx.portList(sandbox: sandbox.name) } catch { ports = SbxPortList(); failure = error }
         do { rules = try await sbx.policies(sandbox: sandbox.name).rules } catch {
             if let failure { throw failure }
             rules = []
         }
-        return SandboxSnapshot(sandbox: sandbox, ports: ports, rules: rules)
+        return SandboxSnapshot(sandbox: sandbox, ports: ports.active, keptPorts: ports.kept, rules: rules)
     }
 
     public func globalRules() async throws -> [SbxPolicyRule] {
@@ -465,7 +465,7 @@ public struct ProjectRunner: Sendable {
         try owned(project)
         if try await isPublished(mapping, on: project.name) { return }
         do {
-            try await sbx.perform(["ports", project.name, "--publish", Ports.spec(mapping)])
+            try await sbx.publishPort(sandbox: project.name, spec: Ports.spec(mapping))
         } catch {
             // Read sbx again: the port may have been published meanwhile, here or elsewhere.
             if (try? await isPublished(mapping, on: project.name)) == true { return }
@@ -485,16 +485,26 @@ public struct ProjectRunner: Sendable {
     /// The other sandbox that publishes `hostPort` on loopback, if any.
     private func sandbox(holding hostPort: Int, except name: String) async throws -> String? {
         for other in try await sbx.sandboxes() where other.name != name {
-            if try await sbx.ports(sandbox: other.name).contains(where: { $0.hostIP == Ports.hostIP && $0.hostPort == hostPort }) {
+            let ports = try await sbx.portList(sandbox: other.name)
+            // a stopped sandbox's kept port takes the host port again when it starts
+            if ports.active.contains(where: { $0.hostIP == Ports.hostIP && $0.hostPort == hostPort })
+                || ports.kept.contains(where: { $0.hostPort == hostPort && ($0.hostIP ?? Ports.hostIP) == Ports.hostIP }) {
                 return other.name
             }
         }
         return nil
     }
 
-    public func unpublish(hostIP: String, hostPort: Int, sandboxPort: Int, for project: Project) async throws {
+    /// Unpublishes one binding. An inactive port may lack what sbx chooses when it binds it: without
+    /// a host address, the host port on every address; without a host port, the sandbox port everywhere.
+    public func unpublish(hostIP: String, hostPort: Int?, sandboxPort: Int, for project: Project) async throws {
         try owned(project)
-        try await sbx.perform(["ports", project.name, "--unpublish", "\(hostIP):\(hostPort):\(sandboxPort)"])
+        try await sbx.unpublishPort(sandbox: project.name, spec: Ports.unpublishSpec(hostIP: hostIP, hostPort: hostPort, sandboxPort: sandboxPort))
+    }
+
+    /// What sbx decides for a host the operator typed, for every sandbox or one. Read-only.
+    public func checkNetwork(_ target: String, sandbox: String?) async throws -> SbxPolicyCheck {
+        try await sbx.policyCheck(target: target, sandbox: sandbox)
     }
 
     /// Lets an existing sandbox reach `localhost:port` on the Mac: removes the per-sandbox denies

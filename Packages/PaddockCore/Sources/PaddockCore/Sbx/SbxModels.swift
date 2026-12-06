@@ -88,6 +88,77 @@ public struct SbxPort: Sendable, Equatable, Codable {
     }
 }
 
+/// A port a sandbox keeps while it is not bound (`inactive` in `sbx port ls`, sbx 0.55): every port
+/// of a stopped sandbox, bound again when it starts. sbx leaves out what it chooses at that time:
+/// the host port of one published without it, and the host address of one published on both loopbacks.
+public struct SbxKeptPort: Sendable, Equatable {
+    public let hostIP: String?
+    public let hostPort: Int?
+    public let sandboxPort: Int
+    public let `protocol`: String
+
+    public init(hostIP: String?, hostPort: Int?, sandboxPort: Int, protocol: String) {
+        self.hostIP = hostIP
+        self.hostPort = hostPort
+        self.sandboxPort = sandboxPort
+        self.protocol = `protocol`
+    }
+}
+
+/// `sbx port ls N --json` (sbx 0.54; the deprecated `sbx ports N --json` prints the same): the
+/// ports that forward now, and the ones the sandbox keeps for its next start.
+public struct SbxPortList: Sendable, Equatable, Decodable {
+    public let active: [SbxPort]
+    public let kept: [SbxKeptPort]
+
+    public init(active: [SbxPort] = [], kept: [SbxKeptPort] = []) {
+        self.active = active
+        self.kept = kept
+    }
+
+    private struct Entry: Decodable {
+        let hostIp: String?
+        let hostPort: Int?
+        let sandboxPort: Int
+        let `protocol`: String
+        let inactive: Bool?
+    }
+
+    public init(from decoder: Decoder) throws {
+        var active: [SbxPort] = []
+        var kept: [SbxKeptPort] = []
+        for entry in try decoder.singleValueContainer().decode([Entry].self) {
+            if entry.inactive != true, let hostIP = entry.hostIp, let hostPort = entry.hostPort {
+                active.append(SbxPort(hostIP: hostIP, hostPort: hostPort, sandboxPort: entry.sandboxPort, protocol: entry.protocol))
+            } else {
+                kept.append(SbxKeptPort(hostIP: entry.hostIp, hostPort: entry.hostPort, sandboxPort: entry.sandboxPort, protocol: entry.protocol))
+            }
+        }
+        self.init(active: active, kept: kept)
+    }
+}
+
+/// `sbx policy check network [--sandbox N] TARGET --json` (the rule since sbx 0.54; captured on
+/// 0.55.0): what sbx's own authorizer decides for a host. Read-only.
+public struct SbxPolicyCheck: Sendable, Equatable, Codable {
+    public let allowed: Bool
+    /// The host and port sbx checked: a URL's host, `:443` when no port was given.
+    public let target: String
+    /// `global`, or `sandbox:<name>`.
+    public let context: String
+    /// The rule that allowed it (its name, as in `sbx policy ls`); none on a denied check.
+    public let rule: String?
+    /// Why it is denied ("No matching allow rule (default deny)"); none on an allowed check.
+    public let reason: String?
+    /// `implicit` when no rule matched. A host an explicit deny blocks was not captured.
+    public let denyKind: String?
+
+    /// The sandbox of a `sandbox:<name>` context.
+    public var sandbox: String? {
+        context.hasPrefix("sandbox:") ? String(context.dropFirst("sandbox:".count)) : nil
+    }
+}
+
 /// One entry of `sbx rm --json` (and other commands that report a result array).
 public struct SbxActionResult: Sendable, Equatable, Codable {
     public let action: String

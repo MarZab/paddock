@@ -791,7 +791,7 @@ final class AppModel {
     // MARK: - Ports and hosts (straight to sbx, the only store for them)
 
     /// What sbx publishes, by sandbox read so far.
-    private var publishedPorts: [String: [SbxPort]] { snapshots.mapValues(\.ports) }
+    private var publishedPorts: [String: [SbxPort]] { snapshots.mapValues(\.heldPorts) }
 
     /// Publishes `sandboxPort` on `hostPort` when the operator chose one, else on the one Paddock picks.
     func publish(sandboxPort: Int, hostPort: Int? = nil, on project: Project) {
@@ -1060,9 +1060,9 @@ final class AppModel {
 
     /// Unpublishes a published port, in any sandbox.
     func unpublish(_ row: PortRow) {
-        guard let hostPort = row.hostPort, let sandboxPort = row.sandboxPort, let project = project(named: row.sandbox) else { return }
-        run("unpublish \(hostPort)", on: project) { runner in
-            try await runner.unpublish(hostIP: row.hostIP, hostPort: hostPort, sandboxPort: sandboxPort, for: project)
+        guard let sandboxPort = row.sandboxPort, let project = project(named: row.sandbox) else { return }
+        run("unpublish \(row.hostPort ?? sandboxPort)", on: project) { runner in
+            try await runner.unpublish(hostIP: row.hostIP, hostPort: row.hostPort, sandboxPort: sandboxPort, for: project)
         }
     }
 

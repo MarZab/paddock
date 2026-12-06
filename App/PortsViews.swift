@@ -16,6 +16,7 @@ extension PortRow.State {
         switch self {
         case .live: "in effect"
         case .notDenied: "not denied"
+        case .inactive: "inactive until the sandbox starts"
         }
     }
 
@@ -23,7 +24,7 @@ extension PortRow.State {
     var differs: Bool {
         switch self {
         case .notDenied: true
-        case .live: false
+        case .live, .inactive: false
         }
     }
 
@@ -31,13 +32,15 @@ extension PortRow.State {
         switch self {
         case .live: .green
         case .notDenied: .red
+        case .inactive: .secondary
         }
     }
 }
 
 extension PortRow {
     var hostText: String {
-        hostPort.map { "\(hostIP):\($0)" } ?? "-"
+        // an inactive port may have no address or no host port yet: sbx chooses them when it binds it
+        hostPort.map { "\(hostIP.isEmpty ? "loopback" : hostIP):\($0)" } ?? "-"
     }
 
     var mapping: Project.PortMapping? {

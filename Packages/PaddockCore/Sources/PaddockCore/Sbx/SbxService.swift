@@ -29,8 +29,13 @@ public enum SbxError: Error, Equatable, CustomStringConvertible {
 public actor SbxService {
     public static let minimumVersion = SemanticVersion(0, 51, 0)
 
+    /// `sbx port ls|publish|unpublish` replaced `sbx ports`, which warns at every call since (PAD-163).
+    public static let portCommandVersion = SemanticVersion(0, 54, 0)
+
     private let cli: SbxCLI
     private let reads: any SbxReads
+    /// Whether this sbx has `sbx port`; nil until its version was read.
+    private var hasPortCommand: Bool?
 
     /// `reads` answers `sandboxes`, `policies`, `policyLog`, and `approvals`; sbx's CLI when nil.
     public init(runner: ProcessRunner, sbx: URL, reads: (any SbxReads)? = nil) {
@@ -87,8 +92,44 @@ public actor SbxService {
         try await reads.approvals()
     }
 
+    /// The ports that forward now. A stopped sandbox has none: see `portList` for the ones it keeps.
     public func ports(sandbox: String) async throws -> [SbxPort] {
-        try await cli.query([SbxPort].self, ["ports", sandbox, "--json"])
+        try await portList(sandbox: sandbox).active
+    }
+
+    /// `sbx port ls N --json`, or `sbx ports N --json` before sbx 0.54.
+    public func portList(sandbox: String) async throws -> SbxPortList {
+        let arguments = await usesPortCommand() ? ["port", "ls", sandbox, "--json"] : ["ports", sandbox, "--json"]
+        return try await cli.query(SbxPortList.self, arguments)
+    }
+
+    /// `sbx port publish N SPEC` (`[[HOST_IP:]HOST_PORT:]SANDBOX_PORT`), or `sbx ports N --publish SPEC`.
+    /// Publishing what is published already succeeds.
+    public func publishPort(sandbox: String, spec: String) async throws {
+        try await perform(await usesPortCommand() ? ["port", "publish", sandbox, spec] : ["ports", sandbox, "--publish", spec])
+    }
+
+    /// `sbx port unpublish N SPEC`, or `sbx ports N --unpublish SPEC`. The sandbox port alone
+    /// removes it from every host port; unpublishing what is gone succeeds.
+    public func unpublishPort(sandbox: String, spec: String) async throws {
+        try await perform(await usesPortCommand() ? ["port", "unpublish", sandbox, spec] : ["ports", sandbox, "--unpublish", spec])
+    }
+
+    /// An sbx whose version cannot be read is asked the old way, and asked again next time.
+    private func usesPortCommand() async -> Bool {
+        if let hasPortCommand { return hasPortCommand }
+        guard let text = try? await clientVersion(), let found = SemanticVersion(parsing: text) else { return false }
+        let answer = found >= Self.portCommandVersion
+        hasPortCommand = answer
+        return answer
+    }
+
+    /// `sbx policy check network [--sandbox N] TARGET --json`: what sbx decides for a host, for
+    /// every sandbox or one. A denied check exits 1 with its report, which is the answer.
+    public func policyCheck(target: String, sandbox: String?) async throws -> SbxPolicyCheck {
+        let checked = try PolicyCheckTarget.validated(target)
+        let scope = sandbox.map { ["--sandbox", $0] } ?? []
+        return try await cli.query(SbxPolicyCheck.self, ["policy", "check", "network"] + scope + ["--json", checked], whateverExitCode: true)
     }
 
     public func templates() async throws -> [SbxTemplate] {

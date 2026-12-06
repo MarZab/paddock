@@ -288,6 +288,25 @@ def main():
                 check["detail"] = "\n".join(check["detail"].split("\n")[:2])
         write("sbx/diagnose.json", report)
 
+    # sbx port ls (PAD-163): a running sandbox's ports, and a stopped one's, kept but inactive
+    for raw, rel in [("ports-published-port-ls.json", "sbx/port-ls.json"),
+                     ("ports-stopped-port-ls.json", "sbx/port-ls-inactive.json"),
+                     ("ports-publish-tcp.json", "sbx/port-publish.json"),
+                     ("ports-unpublish-ip.json", "sbx/port-unpublish.json")]:
+        if (RAW / raw).exists():
+            write(rel, load_json(raw))
+
+    # sbx policy check network (PAD-167): the context names the sandbox
+    for raw, rel in [("sbx-policy-check-network-allowed.json", "sbx/policy-check-allowed.json"),
+                     ("sbx-policy-check-network.json", "sbx/policy-check-denied.json"),
+                     ("sbx-policy-check-network-running-allowed.json", "sbx/policy-check-sandbox-allowed.json"),
+                     ("sbx-policy-check-network-running-denied.json", "sbx/policy-check-sandbox-denied.json")]:
+        if (RAW / raw).exists():
+            check = load_json(raw)
+            if check["context"].startswith("sandbox:"):
+                check["context"] = "sandbox:" + s.name(check["context"][len("sandbox:"):])
+            write(rel, check)
+
     sandboxd_fixtures(s, clean_rule, clean_log, clean_approval)
 
     # llmman

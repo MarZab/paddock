@@ -4,6 +4,8 @@ One line per change, newest first, grouped by the day of the version (yymmdd, as
 
 ## Unreleased
 
+- PAD-167 Network has Check Host: whether sbx allows a host, and by which rule.
+- PAD-163 A stopped sandbox's ports are listed as inactive; ports go through sbx port (sbx 0.54 and later).
 - PAD-166 System > Diagnose lists sbx's own checks of its installation (sbx diagnose).
 - PAD-165 Templates shows what sbx takes on disk and removes its unused images after a list of them (sbx 0.55).
 - PAD-162 Reads go through sandboxd's socket again with sbx 0.55 (API 0.58).
