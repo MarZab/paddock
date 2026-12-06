@@ -5,7 +5,7 @@ status: Done
 assignee:
   - '@claude'
 created_date: '2026-11-21 15:38'
-updated_date: '2026-11-21 15:39'
+updated_date: '2026-12-06 14:37'
 labels: []
 dependencies: []
 priority: medium
@@ -25,6 +25,12 @@ CI run 44919358292 (PR 3, macOS job) failed two tests whose code was unchanged: 
 - [x] #2 SandboxShellSession resend tests wait for the expected sizes with a deadline instead of fixed sleeps
 - [x] #3 mise run test passes
 <!-- AC:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Again on PR 6 CI (2026-12-06): the two missing-socket tests took 19-21 s on a stalled runner (every test in that run showed ~21 s). Their hang limit is now 60 s; the error message is still asserted.
+<!-- SECTION:NOTES:END -->
 
 ## Final Summary
 

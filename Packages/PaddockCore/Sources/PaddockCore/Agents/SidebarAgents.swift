@@ -10,6 +10,8 @@ public struct SidebarAgentRow: Sendable, Equatable, Identifiable {
         case shellTab
         /// An agent this app left running (`LeftAgents`, PAD-153): its row opens its host tab.
         case leftRunning
+        /// A login shell on this Mac (PAD-160): no agent, so no state; its row only opens the tab.
+        case macTab
         /// A session in no open tab: started outside Paddock, or its tab is gone. Nothing to open.
         case elsewhere
     }
@@ -29,9 +31,17 @@ public struct SidebarAgentRow: Sendable, Equatable, Identifiable {
     public let mark: AgentTabMark
     /// When the agent's current state began, when it reported one.
     public let since: Date?
+    /// What happened in a plain shell's tab (PAD-160); nil for every other row.
+    public let note: Note?
+
+    public enum Note: Sendable, Equatable {
+        case bell(Int)
+        case exited(Int32)
+    }
 
     public init(id: String, tab: UUID?, hostTab: String? = nil, title: String, tabName: String? = nil, place: Place, mark: AgentTabMark,
-                since: Date?) {
+                since: Date?, note: Note? = nil) {
+        self.note = note
         self.id = id
         self.tab = tab
         self.hostTab = hostTab
@@ -52,8 +62,20 @@ public enum SidebarAgents {
         /// The title its program set, as the tab bar shows it (sanitized there), when it set one.
         public let label: String?
         public let isAgent: Bool
+        /// What names a shell tab whose program set no title: its directory ("paddock", "paddock 2").
+        public let directoryLabel: String?
+        /// The tab rang the bell while out of view, or its process ended (PAD-160): shown on a plain shell's row.
+        public let bells: Int
+        public let exitCode: Int32?
+        /// A login shell on this Mac, not a session in the sandbox.
+        public let isMac: Bool
 
-        public init(id: UUID, title: String, label: String? = nil, isAgent: Bool) {
+        public init(id: UUID, title: String, label: String? = nil, directoryLabel: String? = nil, bells: Int = 0, exitCode: Int32? = nil, isAgent: Bool,
+                    isMac: Bool = false) {
+            self.bells = bells
+            self.exitCode = exitCode
+            self.isMac = isMac
+            self.directoryLabel = directoryLabel.flatMap { $0.isEmpty ? nil : $0 }
             self.id = id
             self.title = title
             self.label = label.flatMap { $0.isEmpty ? nil : $0 }
@@ -74,9 +96,16 @@ public enum SidebarAgents {
         var rows: [SidebarAgentRow] = []
         for tab in tabs {
             let state = states.state(ofTab: tab.id)
-            if tab.isAgent {
+            if tab.isMac {
+                rows.append(SidebarAgentRow(id: tab.id.uuidString, tab: tab.id, title: tab.label ?? tab.directoryLabel ?? tab.title, tabName: tab.title,
+                                            place: .macTab, mark: .none, since: nil, note: note(tab)))
+            } else if tab.isAgent {
                 rows.append(SidebarAgentRow(id: tab.id.uuidString, tab: tab.id, title: tab.label ?? tab.title, tabName: tab.title,
                                             place: .agentTab, mark: marks(tab.id), since: state?.time))
+            } else if state == nil {
+                // A shell in the sandbox with no agent in it (PAD-160): a plain row that opens the tab.
+                rows.append(SidebarAgentRow(id: tab.id.uuidString, tab: tab.id, title: tab.label ?? tab.directoryLabel ?? tab.title, tabName: tab.title,
+                                            place: .shellTab, mark: .none, since: nil, note: note(tab)))
             } else if let state {
                 // The agent in a shell sets the shell's title too.
                 rows.append(SidebarAgentRow(id: tab.id.uuidString, tab: tab.id, title: tab.label ?? "\(name(state.agent)) in \(tab.title)",
@@ -96,6 +125,12 @@ public enum SidebarAgents {
                                         mark: mark(state), since: state.time))
         }
         return rows
+    }
+
+    /// What a plain shell's row says happened: its process ended (with its status), else it rang the bell.
+    static func note(_ tab: Tab) -> SidebarAgentRow.Note? {
+        if let code = tab.exitCode { return .exited(code) }
+        return tab.bells > 0 ? .bell(tab.bells) : nil
     }
 
     /// A session's mark without a tab: what it says it does.
@@ -127,6 +162,8 @@ public enum SidebarAgents {
 
     /// The row's state and how long it has been in it: "waits 3m", "working 40s", "done 12m", "idle".
     public static func stateText(_ row: SidebarAgentRow, now: Date) -> String {
+        if row.place == .macTab { return "" }
+        if row.place == .shellTab, row.since == nil { return "" }
         let time = row.since.map { " " + elapsed(now.timeIntervalSince($0)) } ?? ""
         switch row.mark {
         case .waiting: return "waits" + time
@@ -138,6 +175,18 @@ public enum SidebarAgents {
 
     /// The row's tooltip.
     public static func help(_ row: SidebarAgentRow, now: Date) -> String {
+        let named = "\(row.title)\(row.tabName.map { $0 == row.title ? "" : " (\($0))" } ?? "")"
+        switch row.note {
+        case .bell: return "\(named) rang the bell while you were elsewhere"
+        case .exited(let code): return "\(named) ended" + (code == 0 ? "" : " with status \(code)")
+        case nil: break
+        }
+        if row.place == .macTab {
+            return "\(named): a shell on this Mac, not in the sandbox"
+        }
+        if row.place == .shellTab, row.since == nil {
+            return "\(row.title)\(row.tabName.map { $0 == row.title ? "" : " (\($0))" } ?? ""): a shell in the sandbox, no agent in it"
+        }
         let state = switch row.mark {
         case .waiting: "waits for you"
         case .working: "is working"
@@ -146,7 +195,7 @@ public enum SidebarAgents {
         }
         let time = row.since.map { " (\(elapsed(now.timeIntervalSince($0))))" } ?? ""
         let place = switch row.place {
-        case .agentTab, .shellTab: ""
+        case .agentTab, .shellTab, .macTab: ""
         case .leftRunning: "; left running in the sandbox by an earlier Paddock or a closed tab: open it to take it over or stop it"
         case .elsewhere: "; started outside Paddock or in a closed tab"
         }

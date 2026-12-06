@@ -169,7 +169,7 @@ struct ApprovalUpdatesTests {
         let request = try #require(lines.first)
         transport.stream("/user-prompts", lines: lines + [request])
         transport.hold("/user-prompts")
-        let stream = SandboxdReads(transport: transport).approvalUpdates()
+        let stream = SandboxdReads(transport: transport, replayTimeout: .seconds(5), approvalsRecheck: .milliseconds(100)).approvalUpdates()
         let reader = Task {
             var count = 0
             for try await _ in stream {

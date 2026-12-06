@@ -351,6 +351,36 @@ struct TerminalTabsTests {
         #expect(tabs.tabs.first?.activity == .attention)
     }
 
+    /// PAD-160: a shell tab is named by its directory (a path, or OSC 7's URL) until its program sets a title.
+    @Test func aShellTabIsNamedByItsDirectoryUntilItsProgramSetsATitle() {
+        var tabs = TerminalTabs()
+        let mac = tabs.add(.mac)
+        let mac2 = tabs.add(.mac)
+        #expect(tabs.tabs.map(\.label.text) == ["mac", "mac 2"])
+        tabs.setDirectory("/Users/me/paddock", for: mac.id)
+        tabs.setDirectory("file://host.local/Users/me/my%20app/", for: mac2.id)
+        #expect(tabs.tabs.map(\.label.text) == ["paddock", "my app 2"])
+        tabs.setTerminalTitle("vim notes.md", for: mac.id)
+        #expect(tabs.tabs[0].label.text == "vim notes.md")
+        tabs.setTerminalTitle("", for: mac.id)
+        #expect(tabs.tabs[0].label.text == "paddock")
+        tabs.setDirectory("file://host/tmp/a\u{202E}b", for: mac2.id)
+        #expect(tabs.tabs[1].label.text == "ab 2")
+    }
+
+    /// PAD-160: the bell and the end of a tab's process are kept on the tab.
+    @Test func aTabKeepsItsBellAndItsExit() {
+        var tabs = TerminalTabs()
+        let shell = tabs.add(.shell)
+        tabs.setRang(true, for: shell.id)
+        tabs.setExit(130, for: shell.id)
+        #expect(tabs.tabs[0].rang && tabs.tabs[0].exitCode == 130)
+        tabs.setRang(false, for: shell.id)
+        tabs.setExit(nil, for: shell.id)
+        tabs.setExit(1, for: UUID())
+        #expect(!tabs.tabs[0].rang && tabs.tabs[0].exitCode == nil)
+    }
+
     @Test func titlesPerKindFillGaps() {
         var tabs = TerminalTabs()
         let agent = tabs.add(.agent)

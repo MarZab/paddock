@@ -41,6 +41,8 @@ public struct SandboxTerminalView: NSViewRepresentable {
     private let session: SandboxShellSession
     private let cache: TerminalViewCache?
     private let onTitle: @MainActor (String) -> Void
+    private let onDirectory: @MainActor (String) -> Void
+    private let onBell: @MainActor () -> Void
     private let onReady: @MainActor () -> Void
     private let focus: Int
     private let theme: TerminalTheme?
@@ -55,17 +57,21 @@ public struct SandboxTerminalView: NSViewRepresentable {
     ///   - theme: the terminal's colors; nil keeps SwiftTerm's own.
     public init(session: SandboxShellSession, cache: TerminalViewCache? = nil, focus: Int = 0, theme: TerminalTheme? = nil,
                 onTitle: @escaping @MainActor (String) -> Void = { _ in },
+                onDirectory: @escaping @MainActor (String) -> Void = { _ in },
+                onBell: @escaping @MainActor () -> Void = {},
                 onReady: @escaping @MainActor () -> Void = {}) {
         self.session = session
         self.cache = cache
         self.focus = focus
         self.theme = theme
         self.onTitle = onTitle
+        self.onDirectory = onDirectory
+        self.onBell = onBell
         self.onReady = onReady
     }
 
     public func makeCoordinator() -> Coordinator {
-        let make = { Coordinator(session: session, onTitle: onTitle, onReady: onReady, kept: cache != nil) }
+        let make = { Coordinator(session: session, onTitle: onTitle, onDirectory: onDirectory, onBell: onBell, onReady: onReady, kept: cache != nil) }
         return cache?.coordinator(for: session, make: make) ?? make()
     }
 
@@ -280,6 +286,8 @@ public struct SandboxTerminalView: NSViewRepresentable {
 
         private let session: SandboxShellSession
         let onTitle: @MainActor (String) -> Void
+        let onDirectory: @MainActor (String) -> Void
+        let onBell: @MainActor () -> Void
         let onReady: @MainActor () -> Void
         /// Kept by a `TerminalViewCache`, which then owns the view.
         let kept: Bool
@@ -299,9 +307,13 @@ public struct SandboxTerminalView: NSViewRepresentable {
         private let queue: AsyncStream<Input>.Continuation
 
         init(session: SandboxShellSession, onTitle: @escaping @MainActor (String) -> Void,
+             onDirectory: @escaping @MainActor (String) -> Void,
+             onBell: @escaping @MainActor () -> Void,
              onReady: @escaping @MainActor () -> Void, kept: Bool = false) {
             self.session = session
             self.onTitle = onTitle
+            self.onDirectory = onDirectory
+            self.onBell = onBell
             self.onReady = onReady
             self.kept = kept
             let (stream, continuation) = AsyncStream<Input>.makeStream()
@@ -438,7 +450,17 @@ extension SandboxTerminalView.Coordinator: @preconcurrency TerminalViewDelegate 
     public func setTerminalTitle(source: TerminalView, title: String) {
         onTitle(title)
     }
-    public func hostCurrentDirectoryUpdate(source: TerminalView, directory: String?) {}
+    /// OSC 7: the shell says where it is. Not from a replay; only while it still names the tab (`TerminalTabs`).
+    public func hostCurrentDirectoryUpdate(source: TerminalView, directory: String?) {
+        guard !replaying, let directory else { return }
+        onDirectory(directory)
+    }
+    /// The bell: SwiftTerm's beep stays, and the tab gets a mark too (`onBell`). Not from a replay.
+    public func bell(source: TerminalView) {
+        guard !replaying else { return }
+        NSSound.beep()
+        onBell()
+    }
     public func scrolled(source: TerminalView, position: Double) {}
     public func rangeChanged(source: TerminalView, startY: Int, endY: Int) {}
 }
@@ -569,7 +591,17 @@ public struct TerminalTabBar<Leading: View>: View {
 
     private func sessionTab(_ tab: TerminalTabs.Tab) -> some View {
         HStack(spacing: 4) {
-            activityMark(tab.activity)
+            if let code = tab.exitCode {
+                Image(systemName: code == 0 ? "stop.circle" : "xmark.circle.fill").font(.system(size: 10))
+                    .foregroundStyle(code == 0 ? AnyShapeStyle(.secondary) : AnyShapeStyle(.red))
+                    .accessibilityLabel(code == 0 ? "ended" : "ended with status \(code)")
+                    .help(code == 0 ? "The session ended" : "The session ended with status \(code)")
+            } else if tab.activity == .none, tab.rang {
+                BellMark(count: tab.bells)
+                    .accessibilityLabel("rang the bell").help("Rang the bell while you were elsewhere")
+            } else {
+                activityMark(tab.activity)
+            }
             Button { tabs.selection = tab.id } label: {
                 // The program's own symbol (a spinner frame, say) replaces the kind's icon.
                 let label = tab.label
@@ -737,6 +769,31 @@ private struct TabBackground: ViewModifier {
     private var background: AnyShapeStyle {
         guard selected else { return AnyShapeStyle(.clear) }
         return tint.map { AnyShapeStyle($0.opacity(0.18)) } ?? AnyShapeStyle(.quaternary)
+    }
+}
+
+/// A tab's bell: yellow, and it pulses for 2 seconds each time the program rings it (PAD-160).
+public struct BellMark: View {
+    let count: Int
+    @State private var ringing = false
+    @State private var stop: Task<Void, Never>?
+
+    public init(count: Int) { self.count = count }
+
+    public var body: some View {
+        Image(systemName: "bell.fill").font(.system(size: 10)).foregroundStyle(.yellow)
+            .symbolEffect(.pulse, isActive: ringing)
+            .onAppear(perform: ring)
+            .onChange(of: count) { ring() }
+    }
+
+    private func ring() {
+        ringing = true
+        stop?.cancel()
+        stop = Task {
+            try? await Task.sleep(for: .seconds(2))
+            if !Task.isCancelled { ringing = false }
+        }
     }
 }
 #endif

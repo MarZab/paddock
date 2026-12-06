@@ -110,7 +110,7 @@ public struct FolderPolicy: Sendable {
         }
     }
 
-    static func canonical(_ path: String) -> String {
+    public static func canonical(_ path: String) -> String {
         let resolved = URL(fileURLWithPath: path).resolvingSymlinksInPath().standardizedFileURL.path
         return resolved.count > 1 && resolved.hasSuffix("/") ? String(resolved.dropLast()) : resolved
     }

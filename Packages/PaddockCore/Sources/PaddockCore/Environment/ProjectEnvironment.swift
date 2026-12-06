@@ -74,6 +74,16 @@ public struct ProjectEnvironment: Sendable, Equatable {
         public var origin: Origin
         /// Read for a local kit only; sbx reads a catalog kit's at create.
         public var descriptor: SbxKitDescriptor?
+
+        /// What the Kits card shows and a create records: a local kit's own `version`, a catalog
+        /// kit's tag (`latest` without one; `KitVersion.version(of:)`).
+        public var version: String? {
+            switch origin {
+            case .local: descriptor?.version
+            case .catalog: KitVersion.version(of: source)
+            case .refused: nil
+            }
+        }
     }
 
     /// A host a local kit asks for, in the phase it asks.

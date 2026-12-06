@@ -1,6 +1,7 @@
 import AppKit
 import PaddockCore
 import PaddockShellCore
+import PaddockShellUI
 import SwiftUI
 
 struct ProjectRow: View {
@@ -25,10 +26,32 @@ struct AgentRow: View {
     let row: SidebarAgentRow
     let now: Date
 
+    /// A plain shell's icon (laptop on the Mac, terminal in the sandbox); a bell or an end replaces it.
+    @ViewBuilder private var tabIcon: some View {
+        switch row.note {
+        case .bell(let count):
+            BellMark(count: count)
+        case .exited(let code):
+            Image(systemName: code == 0 ? "stop.circle" : "xmark.circle.fill").font(.system(size: 10))
+                .foregroundStyle(code == 0 ? AnyShapeStyle(.secondary) : AnyShapeStyle(.red))
+        case nil:
+            Image(systemName: row.place == .macTab ? "laptopcomputer" : "terminal")
+                .font(.system(size: 9))
+                .foregroundStyle(row.place == .macTab ? AnyShapeStyle(.orange) : AnyShapeStyle(.secondary))
+        }
+    }
+
     var body: some View {
         // The mark and the time stay on the title's first line while it wraps.
         HStack(alignment: .firstTextBaseline, spacing: 6) {
-            AgentMarkView(mark: row.mark)
+            if row.place == .macTab || (row.place == .shellTab && row.since == nil) {
+                // The tab's own icon: a shell on this Mac, or one in the sandbox with no agent in it.
+                tabIcon
+                    .frame(width: 13, height: 13)
+                    .accessibilityHidden(true)
+            } else {
+                AgentMarkView(mark: row.mark)
+            }
             Text(row.title).lineLimit(3).truncationMode(.tail).fixedSize(horizontal: false, vertical: true)
             Spacer(minLength: 4)
             TimelineView(.periodic(from: now, by: 15)) { context in
@@ -37,7 +60,7 @@ struct AgentRow: View {
             }
         }
         .padding(.leading, 19)
-        .opacity(row.place == .elsewhere || row.mark == .none ? 0.6 : 1)
+        .opacity(row.place == .elsewhere || (row.mark == .none && row.place != .macTab && !(row.place == .shellTab && row.since == nil)) ? 0.6 : 1)
         .help(SidebarAgents.help(row, now: now))
         .accessibilityElement(children: .combine)
     }
@@ -1068,21 +1091,44 @@ struct ProjectKitsCard: View {
     var body: some View {
         let environment = model.environment(of: project)
         InfoCard("Kits", systemImage: "puzzlepiece.extension") {
+            // Paddock's own kits on one line; then each other kit on a row of its own, titled by
+            // its folder or image: the version its sandbox was built with, what its file asks for,
+            // and Docker Hub's latest, the last two only when they differ (backlog doc Kits, Newer
+            // builds). The project's own kits come first, folders before images.
+            let builtin = project.kitVersions(model.appConfig).filter(\.isBuiltin).map(\.kit)
+            let rows = kitRows(environment)
             CardFacts {
-                CardFact(environment == nil ? "Paddock" : "Paddock's") {
-                    let kits = project.chosenKits(model.appConfig)
-                    Text(kits.isEmpty ? "none" : kits.joined(separator: ", "))
+                GridRow(alignment: .firstTextBaseline) {
+                    Text("Paddock").foregroundStyle(.secondary)
+                    Text(builtin.isEmpty ? "none" : builtin.joined(separator: ", "))
                         .truncationMode(.tail)
-                        .help(kits.joined(separator: ", "))
+                        .help("Paddock's own kits: " + (builtin.isEmpty ? "none" : builtin.joined(separator: ", ")))
+                        .gridCellColumns(3)
                 }
-                if let environment {
-                    CardFact("Project's") {
-                        let kits = environment.kits.map(\.source)
-                        Text(kits.isEmpty ? "none" : kits.joined(separator: ", "))
-                            .truncationMode(.tail)
-                            .help("From sbxenv.yaml: " + (kits.isEmpty ? "none" : kits.joined(separator: ", ")))
+                ForEach(Array(rows.enumerated()), id: \.offset) { _, row in
+                    let kit = row.kit
+                    let update = row.update
+                    let origin = row.origin
+                    let columns = kit.columns(latest: update)
+                    GridRow(alignment: .firstTextBaseline) {
+                        Text(kit.title)
+                            .foregroundStyle(.secondary)
+                            .truncationMode(.middle)
+                            .frame(maxWidth: 240, alignment: .leading)
+                            .help("\(kit.source), from \(origin)")
+                        Text(columns.version ?? "")
+                        Text(columns.asks ?? "").foregroundStyle(.secondary)
+                        HStack(spacing: 4) {
+                            Text(columns.latest ?? "")
+                            if update != nil { Image(systemName: "arrow.up.circle") }
+                        }
+                        .foregroundStyle(.secondary)
+                        .help(update.map { "A newer build; Edit Kits to use it: \($0.reference)" } ?? "")
                     }
                 }
+            }
+            .task(id: environment?.kits.map(\.source) ?? []) {
+                if let environment { await model.checkEnvironmentKitUpdates(environment) }
             }
         } actions: {
             if environment != nil {
@@ -1093,6 +1139,36 @@ struct ProjectKitsCard: View {
                 .help("Choose the sbx kits the sandbox is created with")
         }
         .sheet(isPresented: $editsKits) { KitsSheet(project: project) }
+        .task(id: model.appConfig.kits.map { "\($0.key)=\($0.value.sourceDescription)" }.sorted()) { await model.checkKitUpdates() }
+    }
+
+    /// One kit row of the card: the kit, Docker Hub's newer build of it, and the file it is in.
+    struct KitRow {
+        let kit: KitVersion
+        let update: KitUpdate?
+        let origin: String
+    }
+
+    /// The rows after Paddock's own kits: the project's folders, then images (paddock.yaml's, then
+    /// sbxenv.yaml's). A kit of Paddock's from an image the project lists too is not used: the
+    /// project's wins. Split out so the compiler type-checks it in steps.
+    private func kitRows(_ environment: ProjectEnvironment?) -> [KitRow] {
+        let own: [KitVersion] = environment.map { project.environmentKitVersions($0.kits) } ?? []
+        let ownImages: Set<String> = Set(own.map { KitVersion.repository(of: $0.source) })
+        let paddock: [KitVersion] = project.kitVersions(model.appConfig).filter { kit in
+            !kit.isBuiltin && !ownImages.contains(KitVersion.repository(of: kit.source))
+        }
+        var rows: [KitRow] = []
+        for kit in own where kit.source.hasPrefix(".") {
+            rows.append(KitRow(kit: kit, update: model.environmentKitUpdates[kit.kit], origin: "sbxenv.yaml"))
+        }
+        for kit in paddock {
+            rows.append(KitRow(kit: kit, update: model.kitUpdates[kit.kit], origin: "Paddock's kits (paddock.yaml)"))
+        }
+        for kit in own where !kit.source.hasPrefix(".") {
+            rows.append(KitRow(kit: kit, update: model.environmentKitUpdates[kit.kit], origin: "sbxenv.yaml"))
+        }
+        return rows
     }
 }
 

@@ -1,0 +1,53 @@
+# CodeQL for the Swift sources (PAD-161). Advanced setup instead of GitHub's default one: the default
+# autobuild finds nothing to build (Paddock.xcodeproj is generated and gitignored, there is no root
+# Package.swift) and then compiles every dependency under the tracer, 10 minutes and more. Swift has no
+# build-mode none (CodeQL 2.27: "autobuild, manual"), so this builds PaddockCore, where the logic and the
+# security rules are, by hand, with the dependencies built before the tracing starts. The app's views need Xcode and the
+# operator's trust of SwiftTerm's plugin, and are not built here.
+# Turn the default setup off (Settings > Code security > CodeQL analysis) or both run.
+name: CodeQL
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: "17 4 * * 1"
+
+permissions:
+  contents: read
+
+jobs:
+  analyze:
+    runs-on: macos-26
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_26.5.app/Contents/Developer
+    permissions:
+      contents: read
+      security-events: write
+      packages: read
+    steps:
+      # TODO: pin these actions by commit SHA, like in ci.yml.
+      - uses: actions/checkout@v7
+      # Its own cache (the key ci.yml uses, so a run of either fills it for the other).
+      - uses: actions/cache@v6
+        with:
+          path: Packages/*/.build
+          key: spm-macos-${{ hashFiles('Packages/*/Package.swift', 'Packages/*/Package.resolved') }}
+          restore-keys: spm-macos-
+      # Before CodeQL starts tracing: the dependencies (NIO, BoringSSL, ...) are built untraced, so the
+      # extractor does not read their sources too, which is what made this job take 15 minutes.
+      - name: Build the dependencies
+        run: swift build --package-path Packages/PaddockCore
+      - uses: github/codeql-action/init@v4
+        with:
+          languages: swift
+          build-mode: manual
+      # Only PaddockCore is compiled again (and so traced): its sources are touched, the dependencies stay built.
+      - name: Build PaddockCore
+        run: |
+          find Packages/PaddockCore/Sources -name '*.swift' -exec touch {} +
+          swift build --package-path Packages/PaddockCore
+      - uses: github/codeql-action/analyze@v4
+        with:
+          category: "/language:swift"

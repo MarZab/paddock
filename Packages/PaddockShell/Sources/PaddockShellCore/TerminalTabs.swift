@@ -20,9 +20,19 @@ public struct TerminalTabs: Sendable, Equatable {
         public let kind: Kind
         /// What the program in the tab set as its title (OSC 0 or 2), sanitized.
         public private(set) var terminalTitle: String?
+        /// "paddock", "paddock 2": the last part of the directory its shell reported (OSC 7) or started in,
+        /// numbered like the tab, for the tab when its program sets no title (PAD-160; the tab's icon says
+        /// what kind it is). Untrusted like the title.
+        public private(set) var directoryTitle: String?
         /// What the program in the tab is doing, as the host reports it (`TerminalTabs.setActivity`):
         /// `busy` marks the tab as working, `attention` as waiting for the operator (backlog doc UI, Status marks).
         public internal(set) var activity: HostTab.Activity = .none
+        /// The program rang the terminal bell while the tab was not in view; cleared when the operator looks (PAD-160).
+        public internal(set) var bells = 0
+        /// Whether it rang since the operator looked.
+        public var rang: Bool { bells > 0 }
+        /// How the tab's process ended, until it runs again (PAD-160).
+        public internal(set) var exitCode: Int32?
 
         public init(id: UUID = UUID(), title: String, kind: Kind) {
             self.id = id
@@ -33,7 +43,16 @@ public struct TerminalTabs: Sendable, Equatable {
         /// The tab's label: the program's title, with a leading symbol split off as its icon, or
         /// the tab's own title.
         public var label: (symbol: String?, text: String) {
-            terminalTitle.map(TerminalTitle.split) ?? (nil, title)
+            terminalTitle.map(TerminalTitle.split) ?? (nil, directoryTitle ?? title)
+        }
+
+        /// The title of the tab's directory, a path or the `file://host/path` URL of OSC 7.
+        mutating func setDirectory(_ raw: String) {
+            let path = URL(string: raw).flatMap { $0.scheme == "file" ? $0.path : nil } ?? raw
+            let name = TerminalTitle.sanitized(URL(fileURLWithPath: path).lastPathComponent)
+            // The tab's own number ("mac 2"), so tabs in one directory differ.
+            let number = title.split(separator: " ").last.flatMap { Int($0) }
+            directoryTitle = name.map { name in number.map { "\(name) \($0)" } ?? name }
         }
 
         mutating func setTerminalTitle(_ raw: String) {
@@ -230,6 +249,25 @@ public struct TerminalTabs: Sendable, Equatable {
     public mutating func setTerminalTitle(_ raw: String, for id: UUID) {
         guard let index = tabs.firstIndex(where: { $0.id == id }) else { return }
         tabs[index].setTerminalTitle(raw)
+    }
+
+    /// The directory a tab's shell is in (OSC 7's URL, or a path); it names the tab until its program sets a title.
+    public mutating func setDirectory(_ raw: String, for id: UUID) {
+        guard let index = tabs.firstIndex(where: { $0.id == id }) else { return }
+        tabs[index].setDirectory(raw)
+    }
+
+    /// The tab's program rang the bell while the tab was out of view (counted, so each ring can animate), or
+    /// the operator looked at it (false).
+    public mutating func setRang(_ rang: Bool, for id: UUID) {
+        guard let index = tabs.firstIndex(where: { $0.id == id }) else { return }
+        tabs[index].bells = rang ? tabs[index].bells + 1 : 0
+    }
+
+    /// How the tab's process ended; nil when it runs again.
+    public mutating func setExit(_ code: Int32?, for id: UUID) {
+        guard let index = tabs.firstIndex(where: { $0.id == id }) else { return }
+        tabs[index].exitCode = code
     }
 
     /// What a tab's program is doing, as the host reports it. Unknown tabs are ignored.

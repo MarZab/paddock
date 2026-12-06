@@ -54,6 +54,7 @@ let package = Package(
                 .copy("Fixtures/agent"),
                 .copy("Fixtures/markdown"),
                 .copy("Fixtures/a2ui-web"),
+                .copy("Fixtures/dockerhub"),
             ]
         ),
     ]

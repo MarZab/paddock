@@ -19,14 +19,20 @@ jobs:
       DEVELOPER_DIR: /Applications/Xcode_26.5.app/Contents/Developer
     steps:
       # TODO: pin these actions by commit SHA (look the SHAs up on each action's releases page).
-      - uses: actions/checkout@v4
-      - uses: jdx/mise-action@v2
+      - uses: actions/checkout@v7
+      - uses: jdx/mise-action@v5
+      # The dependencies (NIO, BoringSSL, Yams, markdown) took 4 of the 6 minutes to compile on every run.
+      - uses: actions/cache@v6
+        with:
+          path: Packages/*/.build
+          key: spm-macos-${{ hashFiles('Packages/*/Package.swift', 'Packages/*/Package.resolved') }}
+          restore-keys: spm-macos-
       - name: Lint
         run: mise run lint
       - name: Test
         run: mise run test
       # The whole test log and, after a timeout, the hang report's stack samples.
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: failure()
         with:
           name: macos-test-runs
@@ -37,8 +43,13 @@ jobs:
     # PaddockCore without Apple frameworks, the way a Paddock sandbox runs it.
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
-      - uses: jdx/mise-action@v2
+      - uses: actions/checkout@v7
+      - uses: jdx/mise-action@v5
+      - uses: actions/cache@v6
+        with:
+          path: ~/.cache/paddock-build
+          key: spm-linux-${{ hashFiles('Packages/*/Package.swift', 'Packages/*/Package.resolved') }}
+          restore-keys: spm-linux-
       - name: Swift
         run: mise run swift-linux
       - name: Test

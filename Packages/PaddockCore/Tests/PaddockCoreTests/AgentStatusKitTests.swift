@@ -146,7 +146,7 @@ struct AgentStatusKitTests {
     /// `limit` stops a program that never ends (a watcher) after that many seconds; macOS has no `timeout`.
     /// The node found first on PATH may be a version manager's shim, so the real binary's folder comes first (PAD-112).
     private func run(_ tool: String, _ arguments: [String], environment: [String: String], stdin: String = "",
-                     limit: TimeInterval? = nil) throws -> String {
+                     limit: TimeInterval? = nil, until: ((String) -> Bool)? = nil, grace: TimeInterval = 0.5) throws -> String {
         let process = Process()
         process.executableURL = URL(fileURLWithPath: tool)
         process.arguments = arguments
@@ -167,7 +167,17 @@ struct AgentStatusKitTests {
         }
         input.fileHandleForWriting.write(Data(stdin.utf8))
         try input.fileHandleForWriting.close()
-        let data = output.fileHandleForReading.readDataToEndOfFile()
+        // Read as it arrives: a watcher that has printed what the test waits for is stopped after
+        // `grace` (one poll or two, so a repeat would still show), not at the limit.
+        var data = Data()
+        var done = false
+        while case let chunk = output.fileHandleForReading.availableData, !chunk.isEmpty {
+            data.append(chunk)
+            if let until, !done, until(String(decoding: data, as: UTF8.self)) {
+                done = true
+                process.stop(after: grace)
+            }
+        }
         process.waitUntilExit()
         return String(decoding: data, as: UTF8.self)
     }
@@ -220,12 +230,12 @@ struct AgentStatusKitTests {
         try run("/bin/sh", [state.path, "working", "claude", "a"], environment: env)
         try run("/bin/sh", [state.path, "idle", "claude", "b"], environment: env)
         try run("/bin/sh", [state.path, "ended", "claude", "b"], environment: env)
-        let output = try run("/bin/sh", [watch.path], environment: env, limit: 2)
+        let output = try run("/bin/sh", [watch.path], environment: env, limit: 2, until: { $0.split(separator: "\n").count >= 2 })
         let states = output.split(separator: "\n").compactMap { AgentState(line: String($0)) }
         #expect(states.map(\.session).sorted() == ["a", "b"])
         #expect(states.first { $0.session == "b" }?.kind == .ended)
         // the ended session's file is gone, so a second watcher starts with the live one only
-        let again = try run("/bin/sh", [watch.path], environment: env, limit: 2)
+        let again = try run("/bin/sh", [watch.path], environment: env, limit: 2, until: { $0.split(separator: "\n").count >= 1 })
         #expect(again.split(separator: "\n").compactMap { AgentState(line: String($0)) }.map(\.session) == ["a"])
     }
 
@@ -253,7 +263,7 @@ struct AgentStatusKitTests {
         let parsed = AgentState(line: written.trimmingCharacters(in: .whitespacesAndNewlines))
         #expect(parsed?.kind == .working && (parsed?.pid ?? 0) > 1)
 
-        let output = try run("/bin/sh", [watch.path], environment: env, limit: 2)
+        let output = try run("/bin/sh", [watch.path], environment: env, limit: 2, until: { $0.split(separator: "\n").count >= 2 })
         let states = output.split(separator: "\n").compactMap { AgentState(line: String($0)) }
         #expect(states.first { $0.session == "gone" }?.kind == .ended)
         #expect(states.first { $0.session == "alive" }?.kind == .waiting)
