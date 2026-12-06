@@ -2,6 +2,14 @@
 
 A native macOS (SwiftUI) dashboard for [Docker Sandboxes](https://docs.docker.com/ai/sandboxes/) (`sbx`): one microVM per project folder, an agent (Claude Code or OpenCode) in a terminal, a sandbox shell, and local models through sbx's bundled llmman, in one window.
 
+Website: [gik.si/paddock](https://gik.si/paddock/)
+
+<p>
+  <a href="docs/screenshot.webp"><img src="docs/screenshot.webp" height="170" alt="Paddock's window: projects and their agents in the sidebar, Claude Code working in a terminal tab, and the voice panel open with spoken requests"></a>
+  <a href="docs/screenshot-info.webp"><img src="docs/screenshot-info.webp" height="170" alt="The Info tab of a project: agent settings, resource bars, network and ports on the left; a notice, four folders, kits and recent activity on the right"></a>
+  <a href="docs/screenshot-ui-review.webp"><img src="docs/screenshot-ui-review.webp" height="170" alt="A Paddock UI tab with a release review: four metric cards with sparklines, a latency chart, a code diff, a release timeline, and a rollout form with a Ship it button"></a>
+</p>
+
 ## Prerequisites
 
 Paddock never installs or updates these. It detects them and shows the command for you to run.
