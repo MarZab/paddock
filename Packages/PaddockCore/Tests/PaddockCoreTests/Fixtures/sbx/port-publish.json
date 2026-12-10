@@ -1,0 +1,16 @@
+[
+  {
+    "action": "published",
+    "host_ip": "127.0.0.1",
+    "host_port": 18473,
+    "sandbox_port": 8003,
+    "protocol": "tcp"
+  },
+  {
+    "action": "published",
+    "host_ip": "::1",
+    "host_port": 18473,
+    "sandbox_port": 8003,
+    "protocol": "tcp"
+  }
+]

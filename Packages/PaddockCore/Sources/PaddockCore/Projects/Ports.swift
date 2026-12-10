@@ -121,6 +121,13 @@ public enum Ports {
         "\(hostIP):\(mapping.hostPort):\(mapping.sandboxPort)"
     }
 
+    /// The spec to unpublish one row: `IP:HOST:SANDBOX`, `HOST:SANDBOX`, or `SANDBOX` (sbx 0.55
+    /// takes all three, an IPv6 address bare or in brackets).
+    public static func unpublishSpec(hostIP: String, hostPort: Int?, sandboxPort: Int) -> String {
+        guard let hostPort else { return String(sandboxPort) }
+        return (hostIP.isEmpty ? "" : hostIP + ":") + "\(hostPort):\(sandboxPort)"
+    }
+
     /// The URL to open a published port in a browser.
     public static func url(_ mapping: Project.PortMapping) -> String {
         "http://localhost:\(mapping.hostPort)"

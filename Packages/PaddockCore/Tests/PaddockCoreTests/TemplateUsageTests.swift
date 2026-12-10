@@ -105,4 +105,84 @@ struct TemplateUsageTests {
         await #expect(throws: (any Error).self) { try await runner.removeTemplates(["paddock/m0:test"]) }
         #expect(!fake.calls.contains { $0.starts(with: ["template", "rm"]) })
     }
+
+    // MARK: - Disk use and unused images (sbx 0.55, PAD-165)
+
+    @Test func diskUsageDecodes() throws {
+        let usage = try Fixture.decode(SbxDiskUsage.self, "sbx", "df.json")
+        #expect(usage.summaries.map(\.type) == ["Images", "Containers", "Local Volumes", "Kit Registry Cache"])
+        let images = try #require(usage.summaries.first)
+        #expect(images.totalCount == usage.images.count && images.reclaimable > 0 && images.reclaimable < images.size)
+        #expect(usage.images.contains { $0.names.count > 1 } && usage.images.allSatisfy { $0.id.hasPrefix("sha256:") })
+        #expect(Set(usage.containers.map(\.state)) == ["running", "stopped"])
+        #expect(!usage.volumes.isEmpty)
+    }
+
+    @Test func unusedImagesGetTheirSizeFromDiskUsageLargestFirst() throws {
+        let preview = try Fixture.decode(SbxTemplatePrune.self, "sbx", "template-prune-dry-run.json")
+        let usage = try Fixture.decode(SbxDiskUsage.self, "sbx", "df.json")
+        let unused = UnusedImages(all: false, preview: preview, usage: usage)
+        #expect(unused.images.count == preview.candidates.count && unused.images.count == 20)
+        #expect(unused.images.allSatisfy { $0.size != nil })
+        #expect(unused.images.map { $0.size ?? 0 } == unused.images.map { $0.size ?? 0 }.sorted(by: >))
+        #expect(unused.size == unused.images.reduce(0) { $0 + ($1.size ?? 0) } && unused.size > 0)
+        // digest-only images, named without the registry and with a short digest
+        #expect(unused.images.allSatisfy { !$0.name.hasPrefix("docker.io/") && $0.name.contains("@sha256:") })
+        #expect(unused.images.allSatisfy { ($0.name.components(separatedBy: "@sha256:").last ?? "").count == 12 })
+        let (named, more) = unused.confirmationList()
+        #expect(named.count == 8 && more.count == 12)
+    }
+
+    @Test func anImageSbxDfDoesNotListHasNoSize() throws {
+        let preview = try JSONCoding.decode(SbxTemplatePrune.self, from: Data(#"""
+        {"candidates":[{"id":"sha256:gone","name":"docker.io/library/sbx-kit-src:kit-1-abc","created_at":"2026-11-04T12:44:07Z","updated_at":"2026-11-04T12:44:07Z"}],"removed":[],"skipped":[]}
+        """#.utf8))
+        let unused = UnusedImages(all: true, preview: preview, usage: try Fixture.decode(SbxDiskUsage.self, "sbx", "df.json"))
+        #expect(unused.images.map(\.name) == ["sbx-kit-src:kit-1-abc"])
+        #expect(unused.images[0].size == nil && unused.size == 0)
+    }
+
+    static func pruneRunner(version: String = "v0.55.0", preview: Data? = nil) throws -> (ProjectRunner, FakeRunner) {
+        let (runner, fake) = try Self.runner(sandboxes: [])
+        fake.respond(to: ["version", "--json"], with: Data(
+            #"{"client":{"version":"\#(version)","revision":"x"},"server":{"state":"running","version":"\#(version)","revision":"x","api_version":"0.58.0"}}"#.utf8))
+        fake.respond(to: ["df", "--json"], with: try Fixture.data("sbx", "df.json"))
+        let dryRun = try preview ?? Fixture.data("sbx", "template-prune-dry-run.json")
+        fake.respond(to: ["template", "prune", "--dry-run", "--json"], with: dryRun)
+        fake.respond(to: ["template", "prune", "--all", "--dry-run", "--json"], with: dryRun)
+        fake.respond(to: ["template", "prune", "--force"], with: Data())
+        fake.respond(to: ["template", "prune", "--all", "--force"], with: Data())
+        return (runner, fake)
+    }
+
+    @Test func diskUsageIsNotAskedOfAnOlderSbx() async throws {
+        let (old, fake) = try Self.pruneRunner(version: "v0.51.0")
+        #expect(try await old.diskUsage() == nil)
+        #expect(!fake.calls.contains(["df", "--json"]))
+        let (new, _) = try Self.pruneRunner()
+        #expect(try await new.diskUsage()?.summaries.count == 4)
+    }
+
+    @Test func listingUnusedImagesRemovesNothing() async throws {
+        let (runner, fake) = try Self.pruneRunner()
+        #expect(try await runner.unusedImages(all: true).images.count == 20)
+        #expect(fake.calls.contains(["template", "prune", "--all", "--dry-run", "--json"]))
+        #expect(!fake.calls.contains { $0.contains("--force") })
+    }
+
+    @Test func removingUnusedImagesRunsADryRunFirstAndKeepsTheChoice() async throws {
+        let (runner, fake) = try Self.pruneRunner()
+        let removed = try await runner.removeUnusedImages(all: false)
+        #expect(removed.images.count == 20 && !removed.all)
+        let prunes = fake.calls.filter { $0.starts(with: ["template", "prune"]) }
+        #expect(prunes == [["template", "prune", "--dry-run", "--json"], ["template", "prune", "--force"]])
+        try await runner.removeUnusedImages(all: true)
+        #expect(fake.calls.last == ["template", "prune", "--all", "--force"])
+    }
+
+    @Test func nothingUnusedRunsNoPrune() async throws {
+        let (runner, fake) = try Self.pruneRunner(preview: Data(#"{"candidates":[],"removed":[],"skipped":[]}"#.utf8))
+        #expect(try await runner.removeUnusedImages(all: true).images.isEmpty)
+        #expect(!fake.calls.contains { $0.contains("--force") })
+    }
 }

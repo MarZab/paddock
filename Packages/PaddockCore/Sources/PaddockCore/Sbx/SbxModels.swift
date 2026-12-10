@@ -37,9 +37,13 @@ public struct SbxSandbox: Sendable, Equatable, Codable, Identifiable {
     public let status: String
     public let lastUsedAt: Date?
     public let workspaces: [String]
-    /// Every mount as `HOST:TARGET[:ro]`, a kit's host mounts too (`sbx ls --json`, sbx 0.51); nil
-    /// when not known: older sbx, and sandboxd's socket, which does not report a kit's host mounts.
+    /// Every mount as `HOST:TARGET[:ro]`, a kit's host mounts too (`sbx ls --json`, sbx 0.51, and
+    /// sandboxd's `host_mounts`); nil when sbx lists none, as for its own `sbx-kit-builder`.
     public var mounts: [String]?
+    /// The published ports (`sbx ls --json` and sandboxd's `/sandbox`, both only on a sandbox that
+    /// has some); nil when it has none, or when an entry has a shape not captured yet (an inactive
+    /// port of a stopped sandbox, PAD-163), so one such entry does not fail the whole list.
+    public var ports: [SbxPort]?
     /// Missing while sbx is still creating the sandbox.
     public let createdAt: Date?
 
@@ -58,11 +62,12 @@ extension SbxSandbox {
         lastUsedAt = try c.decodeIfPresent(Date.self, forKey: .lastUsedAt)
         workspaces = try c.decodeIfPresent([String].self, forKey: .workspaces) ?? []
         mounts = try c.decodeIfPresent([String].self, forKey: .mounts)
+        ports = try? c.decodeIfPresent([SbxPort].self, forKey: .ports)
         createdAt = try c.decodeIfPresent(Date.self, forKey: .createdAt)
     }
 }
 
-/// One entry of `sbx ports N --json`.
+/// One entry of `sbx ports N --json`, `sbx port ls N --json`, and a sandbox's `ports` in `sbx ls --json`.
 public struct SbxPort: Sendable, Equatable, Codable {
     public let hostIP: String
     public let hostPort: Int
@@ -80,6 +85,77 @@ public struct SbxPort: Sendable, Equatable, Codable {
         case hostIP = "hostIp"
         case hostPort, sandboxPort
         case `protocol`
+    }
+}
+
+/// A port a sandbox keeps while it is not bound (`inactive` in `sbx port ls`, sbx 0.55): every port
+/// of a stopped sandbox, bound again when it starts. sbx leaves out what it chooses at that time:
+/// the host port of one published without it, and the host address of one published on both loopbacks.
+public struct SbxKeptPort: Sendable, Equatable {
+    public let hostIP: String?
+    public let hostPort: Int?
+    public let sandboxPort: Int
+    public let `protocol`: String
+
+    public init(hostIP: String?, hostPort: Int?, sandboxPort: Int, protocol: String) {
+        self.hostIP = hostIP
+        self.hostPort = hostPort
+        self.sandboxPort = sandboxPort
+        self.protocol = `protocol`
+    }
+}
+
+/// `sbx port ls N --json` (sbx 0.54; the deprecated `sbx ports N --json` prints the same): the
+/// ports that forward now, and the ones the sandbox keeps for its next start.
+public struct SbxPortList: Sendable, Equatable, Decodable {
+    public let active: [SbxPort]
+    public let kept: [SbxKeptPort]
+
+    public init(active: [SbxPort] = [], kept: [SbxKeptPort] = []) {
+        self.active = active
+        self.kept = kept
+    }
+
+    private struct Entry: Decodable {
+        let hostIp: String?
+        let hostPort: Int?
+        let sandboxPort: Int
+        let `protocol`: String
+        let inactive: Bool?
+    }
+
+    public init(from decoder: Decoder) throws {
+        var active: [SbxPort] = []
+        var kept: [SbxKeptPort] = []
+        for entry in try decoder.singleValueContainer().decode([Entry].self) {
+            if entry.inactive != true, let hostIP = entry.hostIp, let hostPort = entry.hostPort {
+                active.append(SbxPort(hostIP: hostIP, hostPort: hostPort, sandboxPort: entry.sandboxPort, protocol: entry.protocol))
+            } else {
+                kept.append(SbxKeptPort(hostIP: entry.hostIp, hostPort: entry.hostPort, sandboxPort: entry.sandboxPort, protocol: entry.protocol))
+            }
+        }
+        self.init(active: active, kept: kept)
+    }
+}
+
+/// `sbx policy check network [--sandbox N] TARGET --json` (the rule since sbx 0.54; captured on
+/// 0.55.0): what sbx's own authorizer decides for a host. Read-only.
+public struct SbxPolicyCheck: Sendable, Equatable, Codable {
+    public let allowed: Bool
+    /// The host and port sbx checked: a URL's host, `:443` when no port was given.
+    public let target: String
+    /// `global`, or `sandbox:<name>`.
+    public let context: String
+    /// The rule that allowed it (its name, as in `sbx policy ls`); none on a denied check.
+    public let rule: String?
+    /// Why it is denied ("No matching allow rule (default deny)"); none on an allowed check.
+    public let reason: String?
+    /// `implicit` when no rule matched. A host an explicit deny blocks was not captured.
+    public let denyKind: String?
+
+    /// The sandbox of a `sandbox:<name>` context.
+    public var sandbox: String? {
+        context.hasPrefix("sandbox:") ? String(context.dropFirst("sandbox:".count)) : nil
     }
 }
 
@@ -225,6 +301,135 @@ public struct SbxApproval: Sendable, Equatable, Codable, Identifiable {
     public var host: String {
         let target = title.split(separator: " ").last.map(String.init) ?? title
         return target.split(separator: "/", maxSplits: 1).first.map(String.init) ?? target
+    }
+}
+
+/// `sbx df --json` (sbx 0.53 and later; captured on 0.55.0): what sbx's images, containers, and
+/// volumes take on disk. JSON always has the details that `--verbose` adds to the table.
+public struct SbxDiskUsage: Sendable, Equatable, Codable {
+    /// One line of the summary: `Images`, `Containers`, `Local Volumes`, `Kit Registry Cache`.
+    public struct Summary: Sendable, Equatable, Codable, Identifiable {
+        public let type: String
+        public let totalCount: Int
+        public let active: Int
+        public let size: Int64
+        public let reclaimable: Int64
+
+        public var id: String { type }
+    }
+
+    /// Every image, the untagged and digest-only ones too, which `sbx template ls` leaves out.
+    public struct Image: Sendable, Equatable, Codable, Identifiable {
+        /// `sha256:...`, the `id` of a prune candidate.
+        public let id: String
+        public let names: [String]
+        public let size: Int64
+        public let sharedSize: Int64
+        /// What only this image holds: about what removing it alone frees.
+        public let uniqueSize: Int64
+        /// The sandboxes made from it.
+        public let containers: Int
+        public let createdAt: Date
+    }
+
+    /// A sandbox's container.
+    public struct Container: Sendable, Equatable, Codable, Identifiable {
+        public let id: String
+        public let name: String
+        public let image: String
+        public let state: String
+        public let size: Int64
+        public let localVolumes: Int
+        public let createdAt: Date
+    }
+
+    public struct Volume: Sendable, Equatable, Codable {
+        public let name: String
+        public let size: Int64
+        public let links: Int
+    }
+
+    public let summaries: [Summary]
+    public let images: [Image]
+    public let containers: [Container]
+    public let volumes: [Volume]
+}
+
+/// `sbx template prune --dry-run --json` (sbx 0.55): the images a prune would remove. A prune that
+/// removes something was not captured, so its `removed` and `skipped` are not read (PAD-165).
+public struct SbxTemplatePrune: Sendable, Equatable, Codable {
+    public struct Candidate: Sendable, Equatable, Codable, Identifiable {
+        /// `sha256:...`, an image id of `sbx df`.
+        public let id: String
+        /// `repository:tag` or `repository@sha256:...`
+        public let name: String
+        public let createdAt: Date
+    }
+
+    public let candidates: [Candidate]
+}
+
+/// `sbx diagnose --json` (check ids since sbx 0.54; captured on 0.55.0): sbx's own checks of its
+/// installation (backlog doc UI, Diagnose).
+public struct SbxDiagnosis: Sendable, Equatable, Codable {
+    public struct Check: Sendable, Equatable, Codable, Identifiable {
+        public enum Status: Sendable, Equatable {
+            case pass, warn, fail, skip
+            /// A status sbx did not have when this was captured.
+            case other(String)
+
+            /// Failed first, then warnings, what sbx could not tell, passed, skipped.
+            public var order: Int {
+                switch self {
+                case .fail: 0
+                case .warn: 1
+                case .other: 2
+                case .pass: 3
+                case .skip: 4
+                }
+            }
+        }
+
+        /// Stable, for scripts (`disk-space`); `name` is for display and may change.
+        public let id: String
+        public let name: String
+        /// `pass`, `warn`, `fail`, or `skip`.
+        public let statusText: String
+        public let message: String
+        /// More about the result, may be several lines; empty when there is none.
+        public let detail: String
+        /// What to do about it; empty when there is nothing to do.
+        public let hint: String
+
+        public var status: Status {
+            switch statusText {
+            case "pass": .pass
+            case "warn": .warn
+            case "fail": .fail
+            case "skip": .skip
+            default: .other(statusText)
+            }
+        }
+
+        enum CodingKeys: String, CodingKey {
+            case id, name, message, detail, hint
+            case statusText = "status"
+        }
+    }
+
+    public struct Summary: Sendable, Equatable, Codable {
+        public let pass: Int
+        public let warn: Int
+        public let fail: Int
+        public let skip: Int
+    }
+
+    public let checks: [Check]
+    public let summary: Summary
+
+    /// The checks that need a look first; within a status, in sbx's order.
+    public var sorted: [Check] {
+        checks.enumerated().sorted { ($0.element.status.order, $0.offset) < ($1.element.status.order, $1.offset) }.map(\.element)
     }
 }
 

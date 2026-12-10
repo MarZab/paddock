@@ -89,6 +89,8 @@ struct RulesPanel: View {
     var sandboxes: [String] = []
     var sandbox: Binding<String?>?
     @State private var filter = RuleFilter()
+    /// The Network page's Check Host popover (PAD-167).
+    @State private var checkingHost = false
 
     init(model: AppModel, rows: [RuleRow], fitsRows: Bool = false, showsActivity: Bool = true,
          sandboxes: [String] = [], sandbox: Binding<String?>? = nil) {
@@ -135,6 +137,13 @@ struct RulesPanel: View {
                     .fixedSize()
                 }
                 Spacer()
+                if let sandbox {
+                    Button("Check Host...", systemImage: "questionmark.circle") { checkingHost = true }
+                        .help("Ask sbx whether a host is allowed, and by which rule (sbx policy check)")
+                        .popover(isPresented: $checkingHost, arrowEdge: .bottom) {
+                            CheckHostPopover(model: model, sandboxes: sandboxes, scope: sandbox.wrappedValue)
+                        }
+                }
             }
             // A chosen sandbox's own rules on top, then the ones for every sandbox.
             let sections = RulesTable.sections(shown, selected: sandbox?.wrappedValue)

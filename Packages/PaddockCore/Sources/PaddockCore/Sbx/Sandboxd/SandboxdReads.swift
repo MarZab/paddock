@@ -1,12 +1,12 @@
 import Foundation
 
 /// `SbxReads` straight from sandboxd's socket: the requests `sbx` itself sends, mapped to the shapes
-/// of its `--json` output. A private API, captured on sbx 0.49.2 (API 0.42.0) and sbx 0.51.0 (API 0.49.0) with
-/// `tools/tasks/capture/socket.py`; `FallbackSbxReads` uses it only after `checkHealth()` passed.
-/// Fixtures: Tests/PaddockCoreTests/Fixtures/sandboxd (0.42) and sandboxd/0.49.
+/// of its `--json` output. A private API, captured on sbx 0.49.2 (API 0.42.0), sbx 0.51.0 (API 0.49.0), and
+/// sbx 0.55.0 (API 0.58.0) with `tools/tasks/capture/socket.py`; `FallbackSbxReads` uses it only after
+/// `checkHealth()` passed. Fixtures: Tests/PaddockCoreTests/Fixtures/sandboxd (0.42), sandboxd/0.49, and sandboxd/0.58.
 public struct SandboxdReads: SbxReads {
     /// sandboxd API versions (major.minor) whose answers were captured.
-    public static let supportedAPIVersions: Set<String> = ["0.42", "0.49"]
+    public static let supportedAPIVersions: Set<String> = ["0.42", "0.49", "0.58"]
     /// How long `/user-prompts` may take to replay the pending requests.
     static let defaultReplayTimeout: Duration = .seconds(10)
     /// How often `approvalUpdates` reads the list again without a line saying it changed.
@@ -202,6 +202,36 @@ private struct Sandbox: Decodable {
     let additionalWorkspaces: [AdditionalWorkspace]?
     /// Always empty in the captures; how sbx lists them in `workspaces` is not known.
     let runtimeMounts: [JSONValue]?
+    /// API 0.49: every mount, a kit's host mounts too; sbx lists each as `HOST:TARGET[:ro]` in `mounts`.
+    let hostMounts: [HostMount]?
+    /// Only on a sandbox with published ports, in sbx's own shape.
+    let ports: [SbxPort]?
+
+    struct HostMount: Decodable {
+        let hostPath: String
+        let containerTarget: String
+        let readOnly: Bool?
+    }
+
+    enum CodingKeys: String, CodingKey {
+        case name, id, agent, status, lastUsedAt, createdAt, workspace, additionalWorkspaces, runtimeMounts, hostMounts, ports
+    }
+
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        name = try c.decode(String.self, forKey: .name)
+        id = try c.decode(String.self, forKey: .id)
+        agent = try c.decode(String.self, forKey: .agent)
+        status = try c.decode(String.self, forKey: .status)
+        lastUsedAt = try c.decodeIfPresent(Date.self, forKey: .lastUsedAt)
+        createdAt = try c.decodeIfPresent(Date.self, forKey: .createdAt)
+        workspace = try c.decode(String.self, forKey: .workspace)
+        additionalWorkspaces = try c.decodeIfPresent([AdditionalWorkspace].self, forKey: .additionalWorkspaces)
+        runtimeMounts = try c.decodeIfPresent([JSONValue].self, forKey: .runtimeMounts)
+        hostMounts = try c.decodeIfPresent([HostMount].self, forKey: .hostMounts)
+        // as `SbxSandbox.ports`: a shape not captured yet is not known, not a failed list
+        ports = try? c.decodeIfPresent([SbxPort].self, forKey: .ports)
+    }
 
     struct AdditionalWorkspace: Decodable {
         let dir: String
@@ -213,8 +243,10 @@ private struct Sandbox: Decodable {
             throw SandboxdError.unmapped(path: "/sandbox", message: "\(name) has runtime mounts")
         }
         let extra = (additionalWorkspaces ?? []).map { $0.readOnly == true ? $0.dir + ":ro" : $0.dir }
+        let mounts = (hostMounts ?? []).map { $0.hostPath + ":" + $0.containerTarget + ($0.readOnly == true ? ":ro" : "") }
         return SbxSandbox(name: name, id: id, agent: agent, status: status, lastUsedAt: lastUsedAt,
-                          workspaces: (workspace.isEmpty ? [] : [workspace]) + extra, createdAt: createdAt)
+                          workspaces: (workspace.isEmpty ? [] : [workspace]) + extra,
+                          mounts: mounts.isEmpty ? nil : mounts, ports: ports, createdAt: createdAt)
     }
 }
 

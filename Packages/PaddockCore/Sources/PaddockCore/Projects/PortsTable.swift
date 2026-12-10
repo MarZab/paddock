@@ -15,12 +15,15 @@ public struct PortRow: Sendable, Equatable, Identifiable {
         /// A Paddock service's port (llmman, another project's gateway) that the
         /// sandbox can still reach: an allow covers it and its denies are missing.
         case notDenied
+        /// Kept by a sandbox that is not running: sbx binds it again when the sandbox starts.
+        case inactive
     }
 
     public let sandbox: String
     /// Whether `sandbox` has a project file.
     public let isProject: Bool
     public let kind: Kind
+    /// Empty for an inactive port whose address sbx chooses when it binds it.
     public let hostIP: String
     public let hostPort: Int?
     public let sandboxPort: Int?
@@ -34,9 +37,9 @@ public struct PortRow: Sendable, Equatable, Identifiable {
         "\(sandbox)|\(kind.rawValue)|\(hostIP)|\(hostPort.map(String.init) ?? "-")|\(sandboxPort.map(String.init) ?? "-")|\(state.rawValue)"
     }
 
-    /// Where to open a published port.
+    /// Where to open a published port; none while it is inactive.
     public var url: String? {
-        guard kind == .published, let hostPort, hostIP == Ports.hostIP || hostIP == "::1" else { return nil }
+        guard kind == .published, state == .live, let hostPort, hostIP == Ports.hostIP || hostIP == "::1" else { return nil }
         return "http://localhost:\(hostPort)"
     }
 
@@ -74,6 +77,10 @@ public enum PortsTable {
             for port in snapshot.ports {
                 rows.append(PortRow(sandbox: name, isProject: isProject, kind: .published, hostIP: port.hostIP,
                                     hostPort: port.hostPort, sandboxPort: port.sandboxPort, state: .live, label: nil))
+            }
+            for port in snapshot.keptPorts {
+                rows.append(PortRow(sandbox: name, isProject: isProject, kind: .published, hostIP: port.hostIP ?? "",
+                                    hostPort: port.hostPort, sandboxPort: port.sandboxPort, state: .inactive, label: nil))
             }
             for port in Ports.hostServices(snapshot, app: app) {
                 rows.append(PortRow(sandbox: name, isProject: isProject, kind: .hostService, hostIP: Ports.hostIP,

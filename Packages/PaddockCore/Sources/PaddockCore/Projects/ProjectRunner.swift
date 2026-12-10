@@ -303,15 +303,15 @@ public struct ProjectRunner: Sendable {
     /// Ports and rules are read separately, so one failing call never hides the other; both
     /// failing is an error.
     public func snapshot(of sandbox: SbxSandbox) async throws -> SandboxSnapshot {
-        let ports: [SbxPort]
+        let ports: SbxPortList
         let rules: [SbxPolicyRule]
         var failure: (any Error)?
-        do { ports = try await sbx.ports(sandbox: sandbox.name) } catch { ports = []; failure = error }
+        do { ports = try await sbx.portList(sandbox: sandbox.name) } catch { ports = SbxPortList(); failure = error }
         do { rules = try await sbx.policies(sandbox: sandbox.name).rules } catch {
             if let failure { throw failure }
             rules = []
         }
-        return SandboxSnapshot(sandbox: sandbox, ports: ports, rules: rules)
+        return SandboxSnapshot(sandbox: sandbox, ports: ports.active, keptPorts: ports.kept, rules: rules)
     }
 
     public func globalRules() async throws -> [SbxPolicyRule] {
@@ -400,6 +400,38 @@ public struct ProjectRunner: Sendable {
         return result
     }
 
+    /// sbx's checks of its own installation (`sbx diagnose`). Read-only.
+    public func diagnosis() async throws -> SbxDiagnosis {
+        try await sbx.diagnose()
+    }
+
+    /// What sbx's images, containers, and volumes take on disk; nil with an sbx that has no
+    /// `sbx df` and `sbx template prune` yet (`TemplateUsage.diskUsageVersion`).
+    public func diskUsage() async throws -> SbxDiskUsage? {
+        guard let version = SemanticVersion(parsing: try await sbx.clientVersion()), version >= TemplateUsage.diskUsageVersion else {
+            return nil
+        }
+        return try await sbx.diskUsage()
+    }
+
+    /// The images `sbx template prune` would remove now, with their sizes. Removes nothing.
+    public func unusedImages(all: Bool) async throws -> UnusedImages {
+        async let preview = sbx.templatePrunePreview(all: all)
+        async let usage = sbx.diskUsage()
+        return UnusedImages(all: all, preview: try await preview, usage: try await usage)
+    }
+
+    /// Removes sbx's unused images, an operator action confirmed first with `unusedImages`' list.
+    /// sbx decides again what is unused when it runs, and keeps what a sandbox uses. Answers the
+    /// images a fresh dry run named just before; none means nothing was run.
+    @discardableResult
+    public func removeUnusedImages(all: Bool) async throws -> UnusedImages {
+        let unused = try await unusedImages(all: all)
+        guard !unused.images.isEmpty else { return unused }
+        try await sbx.perform(TemplateUsage.pruneArguments(all: all, dryRun: false))
+        return unused
+    }
+
     /// Blocks a host for every sandbox with a global sbx deny: an operator action from Paddock's
     /// interface, confirmed first (CLAUDE.md: Paddock never changes global rules on its own).
     public func addGlobalDeny(_ host: String) async throws {
@@ -433,7 +465,7 @@ public struct ProjectRunner: Sendable {
         try owned(project)
         if try await isPublished(mapping, on: project.name) { return }
         do {
-            try await sbx.perform(["ports", project.name, "--publish", Ports.spec(mapping)])
+            try await sbx.publishPort(sandbox: project.name, spec: Ports.spec(mapping))
         } catch {
             // Read sbx again: the port may have been published meanwhile, here or elsewhere.
             if (try? await isPublished(mapping, on: project.name)) == true { return }
@@ -453,16 +485,26 @@ public struct ProjectRunner: Sendable {
     /// The other sandbox that publishes `hostPort` on loopback, if any.
     private func sandbox(holding hostPort: Int, except name: String) async throws -> String? {
         for other in try await sbx.sandboxes() where other.name != name {
-            if try await sbx.ports(sandbox: other.name).contains(where: { $0.hostIP == Ports.hostIP && $0.hostPort == hostPort }) {
+            let ports = try await sbx.portList(sandbox: other.name)
+            // a stopped sandbox's kept port takes the host port again when it starts
+            if ports.active.contains(where: { $0.hostIP == Ports.hostIP && $0.hostPort == hostPort })
+                || ports.kept.contains(where: { $0.hostPort == hostPort && ($0.hostIP ?? Ports.hostIP) == Ports.hostIP }) {
                 return other.name
             }
         }
         return nil
     }
 
-    public func unpublish(hostIP: String, hostPort: Int, sandboxPort: Int, for project: Project) async throws {
+    /// Unpublishes one binding. An inactive port may lack what sbx chooses when it binds it: without
+    /// a host address, the host port on every address; without a host port, the sandbox port everywhere.
+    public func unpublish(hostIP: String, hostPort: Int?, sandboxPort: Int, for project: Project) async throws {
         try owned(project)
-        try await sbx.perform(["ports", project.name, "--unpublish", "\(hostIP):\(hostPort):\(sandboxPort)"])
+        try await sbx.unpublishPort(sandbox: project.name, spec: Ports.unpublishSpec(hostIP: hostIP, hostPort: hostPort, sandboxPort: sandboxPort))
+    }
+
+    /// What sbx decides for a host the operator typed, for every sandbox or one. Read-only.
+    public func checkNetwork(_ target: String, sandbox: String?) async throws -> SbxPolicyCheck {
+        try await sbx.policyCheck(target: target, sandbox: sandbox)
     }
 
     /// Lets an existing sandbox reach `localhost:port` on the Mac: removes the per-sandbox denies

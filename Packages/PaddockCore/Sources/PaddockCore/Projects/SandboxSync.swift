@@ -3,14 +3,24 @@ import Foundation
 /// The actual state of one sandbox, as sbx reports it.
 public struct SandboxSnapshot: Sendable, Equatable {
     public let sandbox: SbxSandbox
-    /// `sbx ports N --json`
+    /// `sbx port ls N --json`: the ports that forward now.
     public let ports: [SbxPort]
+    /// The ports a stopped sandbox keeps for its next start (`SbxKeptPort`).
+    public let keptPorts: [SbxKeptPort]
     /// `sbx policy ls N --json`, only the rules scoped to this sandbox.
     public let rules: [SbxPolicyRule]
 
-    public init(sandbox: SbxSandbox, ports: [SbxPort], rules: [SbxPolicyRule]) {
+    /// Every host port the sandbox holds, now or at its next start, so none is given out twice.
+    public var heldPorts: [SbxPort] {
+        ports + keptPorts.compactMap { kept in
+            kept.hostPort.map { SbxPort(hostIP: kept.hostIP ?? Ports.hostIP, hostPort: $0, sandboxPort: kept.sandboxPort, protocol: kept.protocol) }
+        }
+    }
+
+    public init(sandbox: SbxSandbox, ports: [SbxPort], keptPorts: [SbxKeptPort] = [], rules: [SbxPolicyRule]) {
         self.sandbox = sandbox
         self.ports = ports
+        self.keptPorts = keptPorts
         self.rules = rules.filter { $0.sandboxScope == sandbox.name }
     }
 

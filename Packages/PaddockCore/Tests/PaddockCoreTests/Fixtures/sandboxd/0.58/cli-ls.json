@@ -1,0 +1,268 @@
+[
+  {
+    "name": "project-a",
+    "id": "de1d509d-01d9-4ec2-9bd6-e24f8d6ad3d8",
+    "agent": "claude",
+    "status": "stopped",
+    "last_used_at": "2026-11-22T08:04:45.367988Z",
+    "mounts": [
+      "/Users/operator/Projects/project-a:/Users/operator/Projects/project-a",
+      "/Users/operator/Projects/project-a/sbxenv.yaml:/Users/operator/Projects/project-a/sbxenv.yaml:ro",
+      "/Users/operator/.local/share/project-h/sessions/project-a/claude:/home/agent/.claude/projects",
+      "/Users/operator/Library/Application Support/com.docker.sandboxes/sandboxes/agent-skills:/home/agent/.claude/skills:ro"
+    ],
+    "workspaces": [
+      "/Users/operator/Projects/project-a",
+      "/Users/operator/Projects/project-a/sbxenv.yaml:ro"
+    ],
+    "created_at": "2026-11-12T07:43:20Z"
+  },
+  {
+    "name": "project-b",
+    "id": "58419c72-63a3-4db9-8b2a-3ba95248c458",
+    "agent": "claude",
+    "status": "stopped",
+    "last_used_at": "2026-11-25T20:35:22.213127Z",
+    "mounts": [
+      "/Users/operator/Projects/project-b:/Users/operator/Projects/project-b",
+      "/Users/operator/Projects/project-b/sbxenv.yaml:/Users/operator/Projects/project-b/sbxenv.yaml:ro",
+      "/Users/operator/.local/share/project-h/sessions/project-b/claude:/home/agent/.claude/projects",
+      "/Users/operator/Library/Application Support/com.docker.sandboxes/sandboxes/agent-skills:/home/agent/.claude/skills:ro"
+    ],
+    "workspaces": [
+      "/Users/operator/Projects/project-b",
+      "/Users/operator/Projects/project-b/sbxenv.yaml:ro"
+    ],
+    "created_at": "2026-11-15T06:08:06Z"
+  },
+  {
+    "name": "project-c",
+    "id": "0c819460-1851-4898-ab4e-00f585904ebd",
+    "agent": "claude",
+    "status": "running",
+    "last_used_at": "2026-12-06T15:36:08.144992Z",
+    "ports": [
+      {
+        "host_ip": "127.0.0.1",
+        "host_port": 49155,
+        "sandbox_port": 38323,
+        "protocol": "tcp4"
+      }
+    ],
+    "mounts": [
+      "/Users/operator/Projects/project-c:/Users/operator/Projects/project-c",
+      "/Users/operator/Projects/project-c/sbxenv.yaml:/Users/operator/Projects/project-c/sbxenv.yaml:ro",
+      "/Users/operator/.local/share/project-h/sessions/project-c/claude:/home/agent/.claude/projects",
+      "/Users/operator/Library/Application Support/com.docker.sandboxes/sandboxes/agent-skills:/home/agent/.claude/skills:ro"
+    ],
+    "workspaces": [
+      "/Users/operator/Projects/project-c",
+      "/Users/operator/Projects/project-c/sbxenv.yaml:ro"
+    ],
+    "created_at": "2026-12-06T12:59:14Z"
+  },
+  {
+    "name": "project-d",
+    "id": "7e2b7602-b388-4727-b5e6-02dd091a295d",
+    "agent": "claude",
+    "status": "running",
+    "last_used_at": "2026-12-06T15:36:08.002064Z",
+    "ports": [
+      {
+        "host_ip": "127.0.0.1",
+        "host_port": 8123,
+        "sandbox_port": 8123,
+        "protocol": "tcp4"
+      }
+    ],
+    "mounts": [
+      "/Users/operator/Projects/project-d:/Users/operator/Projects/project-d",
+      "/Users/operator/Projects/project-d/sbxenv.yaml:/Users/operator/Projects/project-d/sbxenv.yaml:ro",
+      "/Users/operator/.local/share/project-h/sessions/project-d/claude:/home/agent/.claude/projects",
+      "/Users/operator/Library/Application Support/com.docker.sandboxes/sandboxes/agent-skills:/home/agent/.claude/skills:ro"
+    ],
+    "workspaces": [
+      "/Users/operator/Projects/project-d",
+      "/Users/operator/Projects/project-d/sbxenv.yaml:ro"
+    ],
+    "created_at": "2026-12-04T14:05:55Z"
+  },
+  {
+    "name": "project-e",
+    "id": "37158442-c46e-4f2d-9c0e-4270b7985c8e",
+    "agent": "claude",
+    "status": "stopped",
+    "last_used_at": "2026-12-06T16:46:47.422301Z",
+    "mounts": [
+      "/Users/operator/Projects/project-e:/Users/operator/Projects/project-e",
+      "/Users/operator/Projects/project-e/sbxenv.yaml:/Users/operator/Projects/project-e/sbxenv.yaml:ro",
+      "/Users/operator/.local/share/project-h/sessions/project-e/claude:/home/agent/.claude/projects",
+      "/Users/operator/Library/Application Support/com.docker.sandboxes/sandboxes/agent-skills:/home/agent/.claude/skills:ro"
+    ],
+    "workspaces": [
+      "/Users/operator/Projects/project-e",
+      "/Users/operator/Projects/project-e/sbxenv.yaml:ro"
+    ],
+    "created_at": "2026-11-25T08:14:17Z",
+    "detached": true
+  },
+  {
+    "name": "project-f",
+    "id": "f1245dab-b45c-41f5-a9ea-023ae5329534",
+    "agent": "claude",
+    "status": "stopped",
+    "last_used_at": "2026-12-06T16:46:23.582272Z",
+    "mounts": [
+      "/Users/operator/Projects/project-f:/Users/operator/Projects/project-f",
+      "/Users/operator/Projects/project-f/sbxenv.yaml:/Users/operator/Projects/project-f/sbxenv.yaml:ro",
+      "/Users/operator/.local/share/project-h/sessions/project-f/claude:/home/agent/.claude/projects",
+      "/Users/operator/Library/Application Support/com.docker.sandboxes/sandboxes/agent-skills:/home/agent/.claude/skills:ro"
+    ],
+    "workspaces": [
+      "/Users/operator/Projects/project-f",
+      "/Users/operator/Projects/project-f/sbxenv.yaml:ro"
+    ],
+    "created_at": "2026-12-06T14:29:17Z"
+  },
+  {
+    "name": "project-g",
+    "id": "b7a08a71-fca0-4f92-982f-aaf49a7db6cc",
+    "agent": "claude",
+    "status": "stopped",
+    "last_used_at": "2026-11-21T03:11:43.148253Z",
+    "mounts": [
+      "/Users/operator/Projects/project-g:/Users/operator/Projects/project-g",
+      "/Users/operator/Projects/project-g/sbxenv.yaml:/Users/operator/Projects/project-g/sbxenv.yaml:ro",
+      "/Users/operator/.local/share/project-h/sessions/project-g/claude:/home/agent/.claude/projects",
+      "/Users/operator/Library/Application Support/com.docker.sandboxes/sandboxes/agent-skills:/home/agent/.claude/skills:ro"
+    ],
+    "workspaces": [
+      "/Users/operator/Projects/project-g",
+      "/Users/operator/Projects/project-g/sbxenv.yaml:ro"
+    ],
+    "created_at": "2026-11-20T09:31:02Z"
+  },
+  {
+    "name": "project-h",
+    "id": "2f51e3ab-85c9-4123-87ff-8e6d6a6bfbf6",
+    "agent": "claude",
+    "status": "running",
+    "last_used_at": "2026-12-06T16:44:59.801548Z",
+    "mounts": [
+      "/Users/operator/Projects/project-h:/Users/operator/Projects/project-h",
+      "/Users/operator/Library/Logs/Paddock:/Users/operator/Library/Logs/Paddock:ro",
+      "/Users/operator/Projects/project-h/sbxenv.yaml:/Users/operator/Projects/project-h/sbxenv.yaml:ro",
+      "/Users/operator/.local/share/project-h/sessions/project-h/claude:/home/agent/.claude/projects",
+      "/Users/operator/Library/Application Support/com.docker.sandboxes/sandboxes/agent-skills:/home/agent/.claude/skills:ro"
+    ],
+    "workspaces": [
+      "/Users/operator/Projects/project-h",
+      "/Users/operator/Library/Logs/Paddock:ro",
+      "/Users/operator/Projects/project-h/sbxenv.yaml:ro"
+    ],
+    "created_at": "2026-12-06T13:16:37Z"
+  },
+  {
+    "name": "project-i",
+    "id": "e6fe8e6b-80b8-4636-8ff4-35ed172e630b",
+    "agent": "claude",
+    "status": "stopped",
+    "last_used_at": "2026-12-04T13:48:10.540307Z",
+    "mounts": [
+      "/Users/operator/Projects/project-i:/Users/operator/Projects/project-i",
+      "/Users/operator/Projects/project-i/sbxenv.yaml:/Users/operator/Projects/project-i/sbxenv.yaml:ro",
+      "/Users/operator/.local/share/project-h/sessions/project-i/claude:/home/agent/.claude/projects",
+      "/Users/operator/Library/Application Support/com.docker.sandboxes/sandboxes/agent-skills:/home/agent/.claude/skills:ro"
+    ],
+    "workspaces": [
+      "/Users/operator/Projects/project-i",
+      "/Users/operator/Projects/project-i/sbxenv.yaml:ro"
+    ],
+    "created_at": "2026-11-12T10:12:55Z"
+  },
+  {
+    "name": "project-j",
+    "id": "560a208c-869c-4b74-9d7e-4f327ebc1a6a",
+    "agent": "claude",
+    "status": "stopped",
+    "last_used_at": "2026-12-03T20:57:40.363293Z",
+    "mounts": [
+      "/Users/operator/Projects/project-j:/Users/operator/Projects/project-j",
+      "/Users/operator/Projects/project-i/repos:/Users/operator/Projects/project-i/repos:ro",
+      "/Users/operator/.local/share/project-h/sessions/project-iwebsite/claude:/home/agent/.claude/projects",
+      "/Users/operator/Library/Application Support/com.docker.sandboxes/sandboxes/agent-skills:/home/agent/.claude/skills:ro"
+    ],
+    "workspaces": [
+      "/Users/operator/Projects/project-j",
+      "/Users/operator/Projects/project-i/repos:ro"
+    ],
+    "created_at": "2026-12-02T07:20:32Z"
+  },
+  {
+    "name": "project-k",
+    "id": "36b46a2b-1dd5-4102-b21a-5ef3c263659b",
+    "agent": "claude",
+    "status": "running",
+    "last_used_at": "2026-12-06T16:48:23.691284Z",
+    "mounts": [
+      "/Users/operator/Projects/project-k:/Users/operator/Projects/project-k",
+      "/Users/operator/Projects/project-i/repos:/Users/operator/Projects/project-i/repos:ro",
+      "/Users/operator/Projects/project-k/sbxenv.yaml:/Users/operator/Projects/project-k/sbxenv.yaml:ro",
+      "/Users/operator/.local/share/project-h/sessions/project-k/claude:/home/agent/.claude/projects",
+      "/Users/operator/Library/Application Support/com.docker.sandboxes/sandboxes/agent-skills:/home/agent/.claude/skills:ro"
+    ],
+    "workspaces": [
+      "/Users/operator/Projects/project-k",
+      "/Users/operator/Projects/project-i/repos:ro",
+      "/Users/operator/Projects/project-k/sbxenv.yaml:ro"
+    ],
+    "created_at": "2026-11-09T08:14:59Z",
+    "detached": true
+  },
+  {
+    "name": "project-l",
+    "id": "a7a5138b-4f26-467c-bb07-816471e84b70",
+    "agent": "claude",
+    "status": "stopped",
+    "last_used_at": "2026-11-21T17:50:18.227171Z",
+    "cpus": 4,
+    "memory": "8192m",
+    "memory_mib": 8192,
+    "created_at": "2026-11-12T09:52:01Z",
+    "detached": true
+  },
+  {
+    "name": "project-m",
+    "id": "38f66afe-b98d-4273-a5bf-3581471f30e8",
+    "agent": "claude",
+    "status": "running",
+    "last_used_at": "2026-12-06T15:36:08.589809Z",
+    "ports": [
+      {
+        "host_ip": "127.0.0.1",
+        "host_port": 49152,
+        "sandbox_port": 38323,
+        "protocol": "tcp"
+      },
+      {
+        "host_ip": "::1",
+        "host_port": 49152,
+        "sandbox_port": 38323,
+        "protocol": "tcp"
+      }
+    ],
+    "mounts": [
+      "/Users/operator/Projects/project-m:/Users/operator/Projects/project-m",
+      "/Users/operator/Projects/project-i/repos:/Users/operator/Projects/project-i/repos:ro",
+      "/Users/operator/Projects/project-m/sbxenv.yaml:/Users/operator/Projects/project-m/sbxenv.yaml:ro",
+      "/Users/operator/.local/share/project-h/sessions/project-m/claude:/home/agent/.claude/projects",
+      "/Users/operator/Library/Application Support/com.docker.sandboxes/sandboxes/agent-skills:/home/agent/.claude/skills:ro"
+    ],
+    "workspaces": [
+      "/Users/operator/Projects/project-m",
+      "/Users/operator/Projects/project-i/repos:ro",
+      "/Users/operator/Projects/project-m/sbxenv.yaml:ro"
+    ],
+    "created_at": "2026-11-26T07:28:02Z"
+  }
+]

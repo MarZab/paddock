@@ -2,14 +2,17 @@ import PaddockCore
 import SwiftUI
 
 /// The sidebar's System > Templates page (backlog doc UI, Templates): sbx's template images in a
-/// table with what uses them, as far as Paddock knows (sbx does not report a sandbox's image), and
-/// removing the chosen ones after a confirmation that lists them.
+/// table with what uses them, as far as Paddock knows (sbx does not report a sandbox's image),
+/// removing the chosen ones after a confirmation that lists them, and, with sbx 0.55, what sbx
+/// takes on disk and removing its unused images (`sbx template prune`, PAD-165).
 struct TemplatesView: View {
     @Environment(AppModel.self) private var model
     @State private var selection: Set<String> = []
     @State private var sortOrder = [KeyPathComparator(\Row.group), KeyPathComparator(\Row.name)]
     /// The images the operator asked to remove, waiting for the confirmation.
     @State private var toRemove: [TemplateRow] = []
+    /// What sbx would prune, read after the operator chose Remove Unused, waiting for the confirmation.
+    @State private var toPrune: UnusedImages?
 
     struct Row: Identifiable {
         let entry: TemplateRow
@@ -61,9 +64,36 @@ struct TemplatesView: View {
                 Button("Remove...") { toRemove = removable(selection, in: all) }
                     .disabled(removable(selection, in: all).isEmpty)
                     .help("Remove the selected images from sbx")
+                if model.diskUsage != nil {
+                    Menu("Remove Unused") {
+                        Button("Untagged and Digest-Only Images...") { Task { toPrune = await model.unusedImages(all: false) } }
+                        Button("All Unused Images and Saved Templates...") { Task { toPrune = await model.unusedImages(all: true) } }
+                    }
+                    .fixedSize()
+                    .help("Remove the images no sandbox uses (sbx template prune), after a list of them")
+                    .confirmationDialog(TemplatesText.pruneTitle(toPrune),
+                                        isPresented: Binding(get: { toPrune != nil }, set: { if !$0 { toPrune = nil } })) {
+                        if let chosen = toPrune, !chosen.images.isEmpty {
+                            Button("Remove", role: .destructive) {
+                                toPrune = nil
+                                Task { await model.removeUnusedImages(all: chosen.all) }
+                            }
+                        }
+                    } message: {
+                        Text(TemplatesText.pruneMessage(toPrune))
+                    }
+                }
                 Button("Refresh", systemImage: "arrow.clockwise") { Task { await model.readTemplates() } }
             }
             .padding(12)
+            if let usage = model.diskUsage {
+                Text(TemplatesText.usage(usage))
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .textSelection(.enabled)
+                    .help("sbx df: everything sbx keeps, the untagged images this table leaves out too")
+                    .padding([.horizontal, .bottom], 12)
+            }
             Divider()
             Table(rows, selection: $selection, sortOrder: $sortOrder) {
                 TableColumn("Kind", value: \.group) { row in
@@ -137,6 +167,35 @@ enum TemplatesText {
 
     static func title(_ rows: [TemplateRow]) -> String {
         "Remove \(rows.count) image\(rows.count == 1 ? "" : "s") (\(bytes(TemplateUsage.size(of: rows))))?"
+    }
+
+    /// `sbx df`'s summary in one line: "Images 59.3 GB (42.4 GB reclaimable) - Containers ...".
+    static func usage(_ usage: SbxDiskUsage) -> String {
+        usage.summaries.map { summary in
+            summary.type + " " + bytes(summary.size) + (summary.reclaimable > 0 ? " (\(bytes(summary.reclaimable)) reclaimable)" : "")
+        }
+        .joined(separator: " - ")
+    }
+
+    static func pruneTitle(_ unused: UnusedImages?) -> String {
+        guard let unused, !unused.images.isEmpty else { return "sbx has no unused images to remove" }
+        return "Remove \(unused.images.count) unused image\(unused.images.count == 1 ? "" : "s") (about \(bytes(unused.size)))?"
+    }
+
+    /// The largest images by name, the rest summed up, and what sbx does about the ones in use.
+    static func pruneMessage(_ unused: UnusedImages?) -> String {
+        guard let unused, !unused.images.isEmpty else {
+            return unused?.all == true ? "Every image is used by a sandbox." : "No untagged or digest-only image is unused. Tagged images and saved templates are in the other choice."
+        }
+        let (named, more) = unused.confirmationList()
+        var lines = named.map { $0.name + ($0.size.map { ", " + bytes($0) } ?? "") }
+        if !more.isEmpty {
+            lines.append("And \(more.count) more (\(bytes(UnusedImages.size(of: more)))).")
+        }
+        lines.append(unused.all
+            ? "Saved templates and tagged images are among them. sbx decides again when it removes, keeps every image a sandbox uses, and downloads or builds an agent's image again when needed."
+            : "sbx decides again when it removes, and keeps every image a sandbox uses.")
+        return lines.joined(separator: "\n")
     }
 
     /// At most `TemplateUsage.confirmationLimit` images, then the rest summed up, so the dialog

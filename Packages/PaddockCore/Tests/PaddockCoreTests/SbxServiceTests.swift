@@ -13,6 +13,36 @@ struct SbxServiceTests {
         #expect(version.client.version == "v0.51.0")
     }
 
+    // MARK: - sbx diagnose (PAD-166)
+
+    @Test func diagnosisDecodesAndPutsWhatNeedsALookFirst() async throws {
+        let runner = FakeRunner()
+        runner.respond(to: ["diagnose", "--json"], with: try Fixture.data("sbx", "diagnose.json"))
+        let report = try await SbxService(runner: runner, sbx: sbx).diagnose()
+        #expect(report.checks.count == 20 && Set(report.checks.map(\.id)).count == 20)
+        #expect(report.summary == .init(pass: 16, warn: 1, fail: 0, skip: 3))
+        #expect(report.sorted.first?.id == "host-processes" && report.sorted.first?.status == .warn)
+        #expect(report.sorted.last?.status == .skip)
+        #expect(report.checks.first { $0.id == "disk-space" }?.detail.contains("free of") == true)
+        // within a status, sbx's order
+        #expect(report.sorted.filter { $0.status == .pass }.map(\.id) == report.checks.filter { $0.status == .pass }.map(\.id))
+    }
+
+    @Test func aDiagnosisWithAFailedCheckIsReadWhateverTheExitCode() async throws {
+        let json = #"{"version":"1.1","checks":[{"id":"daemon","name":"Daemon","status":"fail","message":"not running","detail":"","hint":"run sbx daemon start"},{"id":"new","name":"New","status":"unsure","message":"","detail":"","hint":""}],"summary":{"pass":0,"warn":0,"fail":1,"skip":0}}"#
+        let runner = FakeRunner()
+        runner.respond(to: ["diagnose", "--json"], with: Data(json.utf8), exitCode: 1, stderr: "1 check failed")
+        let report = try await SbxService(runner: runner, sbx: sbx).diagnose()
+        #expect(report.sorted.map(\.status) == [.fail, .other("unsure")])
+        #expect(report.sorted[0].hint == "run sbx daemon start")
+    }
+
+    @Test func aDiagnoseErrorWithoutAReportIsTheError() async throws {
+        let runner = FakeRunner()
+        runner.respond(to: ["diagnose", "--json"], with: Data(), exitCode: 1, stderr: "unknown command")
+        await #expect(throws: SbxError.self) { try await SbxService(runner: runner, sbx: self.sbx).diagnose() }
+    }
+
     /// 0.49 is too old since PAD-73.2: Paddock's kits are v3 and need sbx's v3 agents (0.51).
     @Test func versionGateRejectsOldSbx() async throws {
         let runner = FakeRunner()

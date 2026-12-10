@@ -123,7 +123,12 @@ def main():
     for sb in sandboxes:
         sb["name"] = s.name(sb["name"])
         sb["agent"] = sb["agent"] if sb["agent"] in ("claude", "codex", "shell", "opencode") else "claude"
-        sb["workspaces"] = ["/Users/operator/Projects/" + sb["name"] for _ in sb["workspaces"]]
+        # sbx's own sbx-kit-builder has no workspaces (PAD-134); the fixture keeps that shape
+        if "workspaces" in sb:
+            sb["workspaces"] = ["/Users/operator/Projects/" + sb["name"] for _ in sb["workspaces"]]
+        # sbx 0.51 and later list every mount, with the real folders in it
+        if "mounts" in sb:
+            sb["mounts"] = [s.text(m) for m in sb["mounts"]]
     write("sbx/ls.json", sandboxes)
 
     write("sbx/version.json", load_json("sbx-version.json"))
@@ -245,6 +250,63 @@ def main():
             t["repository"] = custom[t["repository"]]
     write("sbx/template-ls.json", templates)
 
+    # sbx df and the template prune preview (sbx 0.55, PAD-165): sandbox names, and a local kit's
+    # name in `sbx-kit-src:<kit>-<hash>` (Paddock's own kits keep theirs)
+    kits = {}
+
+    def clean_image(name):
+        m = re.fullmatch(r"(.*sbx-kit-src:)(.+)-([0-9a-f]+)", name)
+        if m and not m.group(2).startswith("paddock-"):
+            return m.group(1) + kits.setdefault(m.group(2), "kit-%d" % (len(kits) + 1)) + "-" + m.group(3)
+        return name
+
+    if (RAW / "sbx-df.json").exists():
+        usage = load_json("sbx-df.json")
+        for c in usage["containers"]:
+            c["name"] = s.name(c["name"])
+        for v in usage["volumes"]:
+            # `<sandbox>-docker`, or `<network>-docker` with the sandbox's name in dashes
+            v["name"] = s.text(v["name"])
+            for real, fake in s.names.items():
+                v["name"] = v["name"].replace(real.replace(".", "-"), fake)
+        for i in usage["images"]:
+            i["names"] = [clean_image(n) for n in i["names"]]
+        write("sbx/df.json", usage)
+    if (RAW / "sbx-template-prune-dry-json.json").exists():
+        prune = load_json("sbx-template-prune-dry-json.json")
+        for c in prune["candidates"]:
+            c["name"] = clean_image(c["name"])
+        write("sbx/template-prune-dry-run.json", prune)
+
+    # sbx diagnose (PAD-166): a check's detail may name sandboxes and paths; the process list is cut to two lines
+    if (RAW / "sbx-diagnose.json").exists():
+        report = load_json("sbx-diagnose.json")
+        for check in report["checks"]:
+            for key in ("message", "detail", "hint"):
+                check[key] = s.text(check[key])
+            if check["id"] == "host-processes":
+                check["detail"] = "\n".join(check["detail"].split("\n")[:2])
+        write("sbx/diagnose.json", report)
+
+    # sbx port ls (PAD-163): a running sandbox's ports, and a stopped one's, kept but inactive
+    for raw, rel in [("ports-published-port-ls.json", "sbx/port-ls.json"),
+                     ("ports-stopped-port-ls.json", "sbx/port-ls-inactive.json"),
+                     ("ports-publish-tcp.json", "sbx/port-publish.json"),
+                     ("ports-unpublish-ip.json", "sbx/port-unpublish.json")]:
+        if (RAW / raw).exists():
+            write(rel, load_json(raw))
+
+    # sbx policy check network (PAD-167): the context names the sandbox
+    for raw, rel in [("sbx-policy-check-network-allowed.json", "sbx/policy-check-allowed.json"),
+                     ("sbx-policy-check-network.json", "sbx/policy-check-denied.json"),
+                     ("sbx-policy-check-network-running-allowed.json", "sbx/policy-check-sandbox-allowed.json"),
+                     ("sbx-policy-check-network-running-denied.json", "sbx/policy-check-sandbox-denied.json")]:
+        if (RAW / raw).exists():
+            check = load_json(raw)
+            if check["context"].startswith("sandbox:"):
+                check["context"] = "sandbox:" + s.name(check["context"][len("sandbox:"):])
+            write(rel, check)
+
     sandboxd_fixtures(s, clean_rule, clean_log, clean_approval)
 
     # llmman
@@ -285,7 +347,8 @@ def sandboxd_fixtures(s, clean_rule, clean_log, clean_approval):
             return plain(value)
         return "m0-%s-%d" % (m.group(2), m0_runs.setdefault(m.group(1), len(m0_runs) + 1))
     s.name = distinct_name
-    entries = [json.loads(line) for line in runs[-1].read_text().splitlines() if line.strip()]
+    # split on "\n" only: a terminal's bytes in an exec stream hold separators splitlines() also breaks at
+    entries = [json.loads(line) for line in runs[-1].read_text().split("\n") if line.strip()]
     requests, answers, streams = {}, {}, {}
     for e in entries:
         if e["dir"] == "request":
@@ -318,7 +381,9 @@ def sandboxd_fixtures(s, clean_rule, clean_log, clean_approval):
 
     # Every path a sandbox names (its workspace, extra folders, sbxenv.yaml, mounts), the same way in
     # sandboxd's answer and sbx's output: a sandbox's workspace becomes /Users/operator/Projects/<its name>.
-    sandboxes = answers[("GET", "/sandbox", "")]["body"]
+    # sbx 0.55 (API 0.58) lists with ?include_unusable=true
+    listing = answers.get(("GET", "/sandbox", "")) or answers[("GET", "/sandbox", "include_unusable=true")]
+    sandboxes = listing["body"]
     roots = sorted(((sb["workspace"], s.name(sb["name"])) for sb in sandboxes if sb.get("workspace")),
                    key=lambda r: -len(r[0]))
 
@@ -338,7 +403,9 @@ def sandboxd_fixtures(s, clean_rule, clean_log, clean_approval):
         sb = dict(sb)
         sb["name"] = s.name(sb["name"])
         sb["agent"] = sb["agent"] if sb["agent"] in ("claude", "codex", "shell", "opencode") else "claude"
-        sb["workspace"] = "/Users/operator/Projects/" + sb["name"]
+        # sbx's own sbx-kit-builder has none (PAD-134)
+        if sb.get("workspace"):
+            sb["workspace"] = "/Users/operator/Projects/" + sb["name"]
         for key in ("working_dir", "effective_working_dir"):
             if sb.get(key):
                 sb[key] = clean_path(sb[key])
@@ -347,6 +414,9 @@ def sandboxd_fixtures(s, clean_rule, clean_log, clean_approval):
         if "host_mounts" in sb:
             sb["host_mounts"] = [dict(m, host_path=clean_path(m["host_path"]), container_target=clean_path(m["container_target"]))
                                  for m in sb["host_mounts"]]
+        # API 0.58: a kit's host mounts, sandbox path to host folder
+        if "mounts" in sb:
+            sb["mounts"] = {target: clean_path(host) for target, host in sb["mounts"].items()}
         labels = {k: s.text(v) for k, v in sb.get("labels", {}).items()}
         for k in ("com.docker.sandbox.name", "com.docker.sandbox.agent"):
             if k in labels:
@@ -366,7 +436,8 @@ def sandboxd_fixtures(s, clean_rule, clean_log, clean_approval):
         sb = dict(sb)
         sb["name"] = s.name(sb["name"])
         sb["agent"] = sb["agent"] if sb["agent"] in ("claude", "codex", "shell", "opencode") else "claude"
-        sb["workspaces"] = [clean_spec(w) for w in sb["workspaces"]]
+        if "workspaces" in sb:
+            sb["workspaces"] = [clean_spec(w) for w in sb["workspaces"]]
         if "mounts" in sb:
             sb["mounts"] = [clean_spec(m) for m in sb["mounts"]]
         return sb
@@ -380,7 +451,7 @@ def sandboxd_fixtures(s, clean_rule, clean_log, clean_approval):
         return out
 
     write_api("sandboxd/daemon-health.json", health)
-    write_api("sandboxd/sandbox.json", [clean_sandbox(sb) for sb in answers[("GET", "/sandbox", "")]["body"]])
+    write_api("sandboxd/sandbox.json", [clean_sandbox(sb) for sb in sandboxes])
     write_api("sandboxd/cli-ls.json", [clean_cli_sandbox(sb) for sb in cli("ls.out")])
     rules = answers[("GET", "/policy/network/rules", "type=all")]["body"]
     write_api("sandboxd/policy-network-rules.json", {**rules, "rules": [clean_rule(r) for r in rules["rules"]]})

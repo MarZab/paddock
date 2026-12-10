@@ -122,9 +122,117 @@ struct ProjectRunnerPortsTests {
         fake.respond(to: ["ports", "paddock-app", "--json"], with: Data("[]".utf8))
         try await runner.publish(.init(sandboxPort: 3000, hostPort: 18001), for: project)
         try await runner.unpublish(hostIP: "127.0.0.1", hostPort: 18001, sandboxPort: 3000, for: project)
-        #expect(fake.calls == [["ports", "paddock-app", "--json"],
-                               ["ports", "paddock-app", "--publish", "127.0.0.1:18001:3000"],
-                               ["ports", "paddock-app", "--unpublish", "127.0.0.1:18001:3000"]])
+        // an sbx whose version is not known (before 0.54 too) is asked the old way
+        #expect(fake.calls.filter { $0 != ["version", "--json"] } == [["ports", "paddock-app", "--json"],
+                                                                     ["ports", "paddock-app", "--publish", "127.0.0.1:18001:3000"],
+                                                                     ["ports", "paddock-app", "--unpublish", "127.0.0.1:18001:3000"]])
+    }
+
+    // MARK: - sbx port (sbx 0.54 and later, PAD-163)
+
+    static func version(_ text: String) -> Data {
+        Data(#"{"client":{"version":"\#(text)","revision":"x"},"server":{"state":"running","version":"\#(text)","revision":"x","api_version":"0.58.0"}}"#.utf8)
+    }
+
+    @Test func sbxWithThePortCommandIsAskedThatWayAndItsVersionOnce() async throws {
+        let (fake, runner) = runner("")
+        fake.respond(to: ["version", "--json"], with: Self.version("v0.55.0"))
+        fake.respond(to: ["port", "ls", "paddock-app", "--json"], with: Data("[]".utf8))
+        try await runner.publish(.init(sandboxPort: 3000, hostPort: 18001), for: project)
+        try await runner.unpublish(hostIP: "127.0.0.1", hostPort: 18001, sandboxPort: 3000, for: project)
+        try await runner.unpublish(hostIP: "", hostPort: 18473, sandboxPort: 8003, for: project)
+        try await runner.unpublish(hostIP: "127.0.0.1", hostPort: nil, sandboxPort: 8004, for: project)
+        #expect(fake.calls == [["version", "--json"],
+                               ["port", "ls", "paddock-app", "--json"],
+                               ["port", "publish", "paddock-app", "127.0.0.1:18001:3000"],
+                               ["port", "unpublish", "paddock-app", "127.0.0.1:18001:3000"],
+                               ["port", "unpublish", "paddock-app", "18473:8003"],
+                               ["port", "unpublish", "paddock-app", "8004"]])
+    }
+
+    @Test func anOlderSbxKeepsTheOldCommand() async throws {
+        let (fake, runner) = runner("")
+        fake.respond(to: ["version", "--json"], with: Self.version("v0.53.0"))
+        fake.respond(to: ["ports", "paddock-app", "--json"], with: Data("[]".utf8))
+        try await runner.publish(.init(sandboxPort: 3000, hostPort: 18001), for: project)
+        #expect(fake.calls.suffix(2) == [["ports", "paddock-app", "--json"], ["ports", "paddock-app", "--publish", "127.0.0.1:18001:3000"]])
+    }
+
+    @Test func aStoppedSandboxKeepsItsPortsInactive() async throws {
+        let running = try Fixture.decode(SbxPortList.self, "sbx", "port-ls.json")
+        #expect(running.kept.isEmpty && running.active.count == 5)
+        #expect(running.active.contains(SbxPort(hostIP: "::1", hostPort: 18473, sandboxPort: 8003, protocol: "tcp")))
+        // sbx leaves out what it chooses at the next start: an ephemeral host port, the address of a both-loopbacks port
+        let stopped = try Fixture.decode(SbxPortList.self, "sbx", "port-ls-inactive.json")
+        #expect(stopped.active.isEmpty)
+        #expect(stopped.kept == [SbxKeptPort(hostIP: "127.0.0.1", hostPort: nil, sandboxPort: 8004, protocol: "tcp4"),
+                                 SbxKeptPort(hostIP: "127.0.0.1", hostPort: 18471, sandboxPort: 8001, protocol: "tcp4"),
+                                 SbxKeptPort(hostIP: "127.0.0.1", hostPort: 18472, sandboxPort: 8002, protocol: "tcp4"),
+                                 SbxKeptPort(hostIP: nil, hostPort: 18473, sandboxPort: 8003, protocol: "tcp")])
+    }
+
+    @Test func aSnapshotOfAStoppedSandboxHasItsKeptPortsAndTheTableShowsThemInactive() async throws {
+        let (fake, runner) = runner("")
+        fake.respond(to: ["version", "--json"], with: Self.version("v0.55.0"))
+        fake.respond(to: ["port", "ls", "paddock-app", "--json"], with: try Fixture.data("sbx", "port-ls-inactive.json"))
+        let sandbox = SbxSandbox(name: "paddock-app", id: "1", agent: "claude", status: "stopped", lastUsedAt: nil, workspaces: ["/a"], createdAt: nil)
+        let snapshot = try await runner.snapshot(of: sandbox)
+        #expect(snapshot.ports.isEmpty && snapshot.keptPorts.count == 4)
+        // the ones with a host port hold it for the next start
+        #expect(snapshot.heldPorts.map(\.hostPort) == [18471, 18472, 18473])
+        let rows = PortsTable.rows(projects: [project], snapshots: ["paddock-app": snapshot], sandboxes: ["paddock-app"], globalRules: [], app: AppConfig())
+            .filter { $0.kind == .published }
+        #expect(rows.count == 4 && rows.allSatisfy { $0.state == .inactive && $0.url == nil })
+        #expect(rows.map(\.hostIP) == ["127.0.0.1", "127.0.0.1", "127.0.0.1", ""])
+        #expect(Set(rows.map(\.id)).count == 4)
+        #expect(rows.map { Ports.unpublishSpec(hostIP: $0.hostIP, hostPort: $0.hostPort, sandboxPort: $0.sandboxPort ?? 0) }
+                == ["8004", "127.0.0.1:18471:8001", "127.0.0.1:18472:8002", "18473:8003"])
+    }
+
+    @Test func aHostPortAStoppedSandboxKeepsNamesIt() async throws {
+        let (fake, runner) = runner("")
+        fake.respond(to: ["version", "--json"], with: Self.version("v0.55.0"))
+        fake.respond(to: ["port", "ls", "paddock-app", "--json"], with: Data("[]".utf8))
+        fake.respond(to: ["port", "publish", "paddock-app", "127.0.0.1:18473:3000"], with: Data(), exitCode: 1,
+                     stderr: "error: request[0]: port 127.0.0.1:18473/tcp4 is already published to sandbox port 8003")
+        fake.respond(to: ["ls", "--json"], with: try Fixture.data("sbx", "ls.json"))
+        for name in ["project-a", "project-c", "project-d", "project-e"] {
+            fake.respond(to: ["port", "ls", name, "--json"], with: Data("[]".utf8))
+        }
+        fake.respond(to: ["port", "ls", "project-b", "--json"], with: try Fixture.data("sbx", "port-ls-inactive.json"))
+        await #expect(throws: PortsError.hostPortTaken(18473, by: "project-b")) {
+            try await runner.publish(.init(sandboxPort: 3000, hostPort: 18473), for: project)
+        }
+    }
+
+    // MARK: - sbx policy check (PAD-167)
+
+    @Test func aPolicyCheckSaysWhichRuleAllowsAHostOrWhyItIsDenied() async throws {
+        let (fake, runner) = runner("")
+        fake.respond(to: ["policy", "check", "network", "--json", "api.anthropic.com"], with: try Fixture.data("sbx", "policy-check-allowed.json"))
+        let allowed = try await runner.checkNetwork(" api.anthropic.com ", sandbox: nil)
+        #expect(allowed.allowed && allowed.rule == "default-ai-services" && allowed.target == "api.anthropic.com:443")
+        #expect(allowed.context == "global" && allowed.sandbox == nil && allowed.reason == nil)
+        // a denied check exits 1 with its report on stdout
+        fake.respond(to: ["policy", "check", "network", "--sandbox", "project-c", "--json", "example.com:443"],
+                     with: try Fixture.data("sbx", "policy-check-sandbox-denied.json"), exitCode: 1)
+        let denied = try await runner.checkNetwork("example.com:443", sandbox: "project-c")
+        #expect(!denied.allowed && denied.rule == nil && denied.denyKind == "implicit")
+        #expect(denied.reason == "No matching allow rule (default deny)" && denied.sandbox == "project-c")
+    }
+
+    @Test func aPolicyCheckThatFailsWithoutAReportIsAnError() async throws {
+        let (fake, runner) = runner("")
+        fake.respond(to: ["policy", "check", "network", "--json", "example.com"], with: Data(), exitCode: 1, stderr: "error: daemon not running")
+        await #expect(throws: SbxError.self) { try await runner.checkNetwork("example.com", sandbox: nil) }
+    }
+
+    @Test(arguments: [("", PolicyCheckTarget.Problem.empty), ("  ", .empty), ("a b.example", .notOneWord), ("--sandbox", .looksLikeAFlag),
+                      ("-h", .looksLikeAFlag), ("a\u{0}b", .notOneWord), (String(repeating: "a", count: 2049), .tooLong)])
+    func aTargetThatIsNotOneHostNeverReachesSbx(text: String, problem: PolicyCheckTarget.Problem) async throws {
+        let (fake, runner) = runner("")
+        await #expect(throws: problem) { try await runner.checkNetwork(text, sandbox: nil) }
+        #expect(fake.calls.isEmpty)
     }
 
     @Test func removingASandboxSbxNoLongerHasIsDone() async throws {
@@ -141,7 +249,7 @@ struct ProjectRunnerPortsTests {
         let (fake, runner) = runner("")
         fake.respond(to: ["ports", "paddock-app", "--json"], with: try Fixture.data("sbx", "ports.json"))  // 127.0.0.1:18000 -> 8000
         try await runner.publish(.init(sandboxPort: 8000, hostPort: 18000), for: project)
-        #expect(fake.calls == [["ports", "paddock-app", "--json"]])
+        #expect(fake.calls.filter { $0 != ["version", "--json"] } == [["ports", "paddock-app", "--json"]])
     }
 
     @Test func aHostPortAnotherSandboxPublishesNamesIt() async throws {

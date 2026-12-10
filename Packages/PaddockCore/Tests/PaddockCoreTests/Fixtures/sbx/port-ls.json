@@ -1,0 +1,32 @@
+[
+  {
+    "host_ip": "127.0.0.1",
+    "host_port": 18471,
+    "sandbox_port": 8001,
+    "protocol": "tcp4"
+  },
+  {
+    "host_ip": "127.0.0.1",
+    "host_port": 18472,
+    "sandbox_port": 8002,
+    "protocol": "tcp4"
+  },
+  {
+    "host_ip": "127.0.0.1",
+    "host_port": 18473,
+    "sandbox_port": 8003,
+    "protocol": "tcp"
+  },
+  {
+    "host_ip": "::1",
+    "host_port": 18473,
+    "sandbox_port": 8003,
+    "protocol": "tcp"
+  },
+  {
+    "host_ip": "127.0.0.1",
+    "host_port": 49156,
+    "sandbox_port": 8004,
+    "protocol": "tcp4"
+  }
+]
