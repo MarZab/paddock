@@ -305,15 +305,23 @@ struct ProjectDetailView: View {
                 }
             }
         } message: {
-            Text("The sandbox is removed and created again with what the project names now: its folders, kits, and settings. "
-                 + "Its terminals close, and everything inside it that is not in the project folder or an extra folder is lost"
-                 + (project.keepsClaudeSessions ? ", except Claude's kept sessions." : ", Claude's sessions too.")
-                 + (undeclaredVolumes.isEmpty ? "" : " sbx keeps the volumes its kits no longer declare ("
-                    + undeclaredVolumes.map(\.path).joined(separator: ", ") + ") unless removed with it; their data is then gone."))
+            Text(recreateMessage)
         }
         .task(id: confirmsRecreate) {
             undeclaredVolumes = confirmsRecreate ? await model.undeclaredVolumes(project) : []
         }
+    }
+
+    /// What Recreate does, and the volumes its kits no longer declare (PAD-173).
+    private var recreateMessage: String {
+        var text = "The sandbox is removed and created again with what the project names now: its folders, kits, and settings. "
+        text += "Its terminals close, and everything inside it that is not in the project folder or an extra folder is lost"
+        text += project.keepsClaudeSessions ? ", except Claude's kept sessions." : ", Claude's sessions too."
+        if !undeclaredVolumes.isEmpty {
+            let paths = undeclaredVolumes.map(\.path).joined(separator: ", ")
+            text += " sbx keeps the volumes its kits no longer declare (\(paths)) unless removed with it; their data is then gone."
+        }
+        return text
     }
 
     /// What a remove step does, including the steps it takes first.
