@@ -4,7 +4,7 @@ title: 'Add a volume to a project: volume@1 in its own kit, then recreate'
 status: In Progress
 assignee: []
 created_date: '2026-12-16 21:35'
-updated_date: '2026-12-16 21:43'
+updated_date: '2026-12-16 21:53'
 labels:
   - app
   - sbx
@@ -24,8 +24,8 @@ Let the operator add (and remove) a persistent volume for a project from Paddock
 - [x] #1 capture:cli volumes covers create vs first run and recreating with a changed and a dropped volume; fixtures and notes say what sbx does
 - [ ] #2 Info's Volumes card has Add Volume...: path in the sandbox (absolute, under the agent's home or another allowed place, refused when it overlaps the workspace or another volume), size (MiB, written in bytes), optional mode; it writes volume@1 into the project's own kit, keeping the rest of the file, after a confirmation that names the file
 - [ ] #3 A kit volume added in Paddock can be removed from the kit the same way; what happens to its data (left over, then sbx volume rm) follows the capture
-- [ ] #4 The change goes through the usual confirmation sheet (kit fingerprint) and a recreate; tests cover the kit edit, the validation, and that nothing outside the kit's capabilities changes
-- [ ] #5 doc UI and doc Kits describe it; CHANGELOG line
+- [x] #4 The change goes through the usual confirmation sheet (kit fingerprint) and a recreate; tests cover the kit edit, the validation, and that nothing outside the kit's capabilities changes
+- [x] #5 doc UI and doc Kits describe it; CHANGELOG line
 <!-- AC:END -->
 
 ## Implementation Notes
@@ -45,4 +45,6 @@ Open: whether sbx volume rm removes an in_use, unmounted volume while the sandbo
 volume-changes gains 4b (sbx volume rm on vol-b, not in the kit, while the sandbox exists and runs; without --force, then with) and 5b (sbx volume rm without --force on vol-a, mounted in the running sandbox). Not yet run.
 
 Second volume-changes run (2026-12-16): sbx volume rm refuses a volume while its sandbox exists, even with --force and even when not mounted: 'volume ... is in use: remove sandbox "..." before removing its retained storage'. Without --force it wants a TTY confirmation ('stdin is not a terminal ... use --force'). 5b reached only that prompt; by 4b, a mounted one is refused too. Size change refused at create again. Design consequences: dropping or resizing a volume happens inside a recreate, between sbx rm and sbx create (the only moment the volume is not in use): remove the sandbox, sbx volume rm --force the dropped or resized volume (its data is lost; say so), create. And Recreate must check the kit's volumes (path and size, mode) against sbx volume ls --sandbox before sbx rm, and stop when a retained volume differs, unless the operator chose to remove it.
+
+Add Volume UI (2026-12-16), not yet built on the Mac: KitFileEdit (Core: validated path/size/mode, adding/removing one volume@1 as text with a re-parse that refuses any other change, kitFile picks the project's own kit), KitVolumes.undeclared, ProjectRunner.undeclaredVolumes and apply(.recreate, removingUndeclaredVolumes:) (sbx volume rm between sbx rm and create; a failed removal is logged, the sandbox is still created). App: ProjectVolumesCard shows with an own kit or a volume, pending volumes ('at the next create'), Add Volume... (AddVolumeSheet), Remove from Kit; writing the kit opens the confirmation sheet; Recreate's confirmation offers 'Recreate and Remove N Volumes Not in the Kit'. Tests: KitFileEditTests (12) and KitVolumesTests; 738 + 39 pass, lint clean. AppModel.projectFolders is no longer private (AppModel+Volumes uses it). ACs 2-3 wait for the Mac build and a try.
 <!-- SECTION:NOTES:END -->

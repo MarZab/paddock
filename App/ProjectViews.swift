@@ -261,6 +261,8 @@ struct ProjectDetailView: View {
     @State private var confirming: AppModel.Teardown?
     /// Recreate waiting for the operator's confirmation.
     @State private var confirmsRecreate = false
+    /// The volumes sbx keeps that the project's kits no longer declare, read when Recreate asks (PAD-173).
+    @State private var undeclaredVolumes: [SbxVolume] = []
 
     init(project: Project) {
         self.project = project
@@ -295,10 +297,22 @@ struct ProjectDetailView: View {
         }
         .confirmationDialog("Recreate \(project.name)'s sandbox?", isPresented: $confirmsRecreate) {
             Button("Recreate", role: .destructive) { model.recreateSandbox(project) }
+            // Only now may they go: between its sbx rm and its create (PAD-173).
+            if !undeclaredVolumes.isEmpty {
+                Button("Recreate and Remove \(undeclaredVolumes.count) Volume\(undeclaredVolumes.count == 1 ? "" : "s") Not in the Kit",
+                       role: .destructive) {
+                    model.recreateSandbox(project, removingUndeclaredVolumes: true)
+                }
+            }
         } message: {
             Text("The sandbox is removed and created again with what the project names now: its folders, kits, and settings. "
                  + "Its terminals close, and everything inside it that is not in the project folder or an extra folder is lost"
-                 + (project.keepsClaudeSessions ? ", except Claude's kept sessions." : ", Claude's sessions too."))
+                 + (project.keepsClaudeSessions ? ", except Claude's kept sessions." : ", Claude's sessions too.")
+                 + (undeclaredVolumes.isEmpty ? "" : " sbx keeps the volumes its kits no longer declare ("
+                    + undeclaredVolumes.map(\.path).joined(separator: ", ") + ") unless removed with it; their data is then gone."))
+        }
+        .task(id: confirmsRecreate) {
+            undeclaredVolumes = confirmsRecreate ? await model.undeclaredVolumes(project) : []
         }
     }
 

@@ -3,7 +3,7 @@ id: doc-8
 title: Kits
 type: specification
 created_date: '2026-10-25 15:55'
-updated_date: '2026-12-06 13:07'
+updated_date: '2026-12-16 21:53'
 ---
 sbx kits add tools and settings to a sandbox at create (`sbx create --kit REF`, repeatable). **Paddock's own kits are v3 kits (PAD-73.2):** a folder in `<config>/kits/` named `paddock-<kit>` with `<folder>.yaml`. sbx names a local kit after its folder, and names in one sandbox must differ: sbx 0.51 ships an `opencode` kit of its own. (`KitFile`; the `spec.yaml` of the earlier v1/v2 kits is removed when Paddock writes the kit). Each one is a `kind: mixin` with `version` and `provides` (sbx refuses a `provides` without a version) and capabilities, not top-level sections:
   - Environment is set through `args` with `env` (v3 has no environment section).
@@ -58,6 +58,10 @@ The `setup` kit taught agents Paddock's earlier project file and project Dockerf
 ## Adding a kit
 
 A kit lives either in Paddock's config or in the project. The Paddock section's kit field (New Project, Edit Kits) takes a contrib kit's name (`mise`) or anything `--kit` takes, adds it to paddock.yaml under `kits:` (`AppConfigFile.addKit`), and selects it. Edit Kits has a second field in its Project section, for a project with an `sbxenv.yaml`: sbx's catalog kits (a name, or `docker.io/sbx/...`) and folders inside the project (`./...`; `ProjectKitFile.projectReference`), added to the file on Save (see Project kits). Anything else goes under Paddock.
+
+## Volumes in the project's kit (PAD-173)
+
+sbx makes a local volume only from a kit's `volume@1`, when it creates the sandbox (`sbx volume create` is cloud-only). Info's Volumes card has **Add Volume...**: a path in the sandbox (inside `/home/agent`, `/data`, `/srv`, `/opt`, `/var/cache`, or `/var/lib`, and not the same as, inside, or around another of the kits' volumes or a mounted folder), a size in MiB, written in bytes (sbx 0.57 refuses `64Mi`), and an optional octal mode (`KitFileEdit.validated`). Paddock adds the `volume@1` item to the project's own kit file (the one `SandboxFiles` wrote, else the first local kit of the confirmed `sbxenv.yaml`; `KitFileEdit.kitFile`) as text: the list's header or its last item gets the new item in the list's indent, every other line stays, and the file is parsed again, refusing the edit unless only that one capability differs (a one-line `capabilities: [...]` list is left for the operator). The kit's fingerprint changes, so the confirmation sheet opens; the card shows the volume as "at the next create" until a create or Recreate makes it. **Remove from Kit** takes the item out the same way (`capabilities: []` when it was the last). sbx keeps the volume and its data: it shows as "not in the kit", and sbx refuses to remove it while the sandbox exists, so the Recreate confirmation offers **Recreate and Remove N Volumes Not in the Kit**, which removes them between its `sbx rm` and its create (`ProjectRunner.apply(.recreate, removingUndeclaredVolumes:)`; a failed removal is logged and the sandbox created anyway). A volume's size and mode cannot change while sbx keeps it (Recreate stops first, PAD-174): remove it from the kit, Recreate removing it, then add it again. **Not yet built on the Mac (PAD-173).**
 
 ## Newer builds (PAD-155)
 

@@ -76,6 +76,12 @@ public enum KitVolumes {
         }
     }
 
+    /// Kept volumes no kit declares now: a recreate leaves them "not in the kit" (PAD-173), and only
+    /// between its `sbx rm` and its create may they be removed (sbx refuses while the sandbox exists).
+    public static func undeclared(_ declared: [Declared], retained: [SbxVolume]) -> [SbxVolume] {
+        retained.filter { kept in !declared.contains { $0.path == kept.path } }
+    }
+
     private static func text(_ value: JSONValue?) -> String {
         switch value {
         case nil, .null?: ""

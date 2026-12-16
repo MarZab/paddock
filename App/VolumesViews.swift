@@ -113,19 +113,29 @@ struct VolumesView: View {
     }
 }
 
-/// Info's Volumes card (backlog doc UI, Project Info; PAD-172): the volumes of the project's sandbox
-/// name, its Docker volume and kit volumes, the left-over kit ones removable after a confirmation.
-/// Shown only when there is one.
+/// Info's Volumes card (backlog doc UI, Project Info; PAD-172, PAD-173): the volumes of the
+/// project's sandbox name, its Docker volume and kit volumes, the volumes its own kit declares that
+/// the next recreate makes, Add Volume... (into the project's own kit), Remove from Kit, and Remove
+/// for kit volumes of a removed sandbox. Shown when there is a volume or an own kit to add one to.
 struct ProjectVolumesCard: View {
     @Environment(AppModel.self) private var model
     let project: Project
     @State private var toRemove: [VolumeRow] = []
+    @State private var addsVolume = false
+    /// A path to take out of the project's own kit, waiting for the confirmation.
+    @State private var toUnlist: String?
 
     var body: some View {
         let rows = model.volumes(ofSandbox: project.name)
+        let kitFile = model.ownKitFile(project)
+        let declared = model.ownKitVolumes(project)
+        let pending = declared.filter { want in !rows.contains { $0.kit?.path == want.path } }
         Group {
-            if !rows.isEmpty {
+            if !rows.isEmpty || kitFile != nil {
                 InfoCard("Volumes", systemImage: "externaldrive") {
+                    if rows.isEmpty && pending.isEmpty {
+                        Text("None. A volume keeps a folder of the sandbox across recreates.").foregroundStyle(.secondary)
+                    }
                     CardFacts {
                         ForEach(rows) { row in
                             GridRow(alignment: .firstTextBaseline) {
@@ -137,14 +147,19 @@ struct ProjectVolumesCard: View {
                                     .help(row.kit.map(VolumesText.capacity) ?? "On disk, from sbx df")
                                 Text(VolumesText.state(row))
                                     .foregroundStyle(row.isLeftOver || row.isDetached ? AnyShapeStyle(.orange) : AnyShapeStyle(.secondary))
-                                if row.isLeftOver {
-                                    Button("Remove", systemImage: "trash") { toRemove = [row] }
-                                        .labelStyle(.iconOnly)
-                                        .buttonStyle(.borderless)
-                                        .help("Remove this volume and its data")
-                                } else {
-                                    Color.clear.frame(width: 0, height: 0)
-                                }
+                                rowActions(row, declared: declared, kitFile: kitFile)
+                            }
+                        }
+                        ForEach(pending, id: \.path) { want in
+                            GridRow(alignment: .firstTextBaseline) {
+                                Text(want.path).foregroundStyle(.secondary).lineLimit(1).truncationMode(.middle)
+                                Text(Int64(want.size).map(TemplatesText.bytes) ?? "512 MiB").monospacedDigit().foregroundStyle(.secondary)
+                                    .help("What the kit asks for")
+                                Text("at the next create").foregroundStyle(.orange)
+                                    .help("The project's kit declares it; sbx makes it when the sandbox is created or recreated")
+                                Button("Remove from Kit", systemImage: "minus.circle") { toUnlist = want.path }
+                                    .labelStyle(.iconOnly).buttonStyle(.borderless)
+                                    .help("Take it out of the project's kit again")
                             }
                         }
                     }
@@ -154,6 +169,10 @@ struct ProjectVolumesCard: View {
                         Button("Remove All", systemImage: "trash") { toRemove = leftOver }
                             .help("Remove the kit volumes no sandbox has")
                     }
+                    Button("Add Volume...", systemImage: "plus") { addsVolume = true }
+                        .disabled(kitFile == nil)
+                        .help(kitFile == nil ? "The project needs a kit of its own: Create... sbxenv.yaml on the Folders card"
+                                             : "Add a volume to the project's kit; the next recreate makes it")
                     Button("Open in Volumes", systemImage: "arrow.right.circle") { model.showVolumes() }
                         .help("Every volume sbx keeps, on the Volumes page")
                 }
@@ -161,6 +180,22 @@ struct ProjectVolumesCard: View {
         }
         // read with the card, and again when the sandbox comes or goes
         .task(id: model.state(of: project) == nil) { await model.readVolumes() }
+        .sheet(isPresented: $addsVolume) {
+            AddVolumeSheet(project: project, kitFile: kitFile.map { relative($0) } ?? "", taken: model.takenVolumePaths(project)) { volume in
+                addsVolume = false
+                model.addVolume(volume, to: project)
+            }
+        }
+        .confirmationDialog("Remove \(toUnlist ?? "the volume") from the kit?",
+                            isPresented: Binding(get: { toUnlist != nil }, set: { if !$0 { toUnlist = nil } })) {
+            Button("Remove from Kit", role: .destructive) {
+                if let path = toUnlist { model.removeVolumeFromKit(path, of: project) }
+                toUnlist = nil
+            }
+        } message: {
+            Text("Paddock edits \(kitFile.map { relative($0) } ?? "the project's kit"); confirm the change next. "
+                 + "sbx keeps the volume and its data: Recreate can remove it, or it goes once the sandbox is removed and you remove it.")
+        }
         .confirmationDialog(VolumesText.title(toRemove),
                             isPresented: Binding(get: { !toRemove.isEmpty }, set: { if !$0 { toRemove = [] } })) {
             Button("Remove", role: .destructive) {
@@ -170,6 +205,81 @@ struct ProjectVolumesCard: View {
             }
         } message: {
             Text(VolumesText.message(toRemove))
+        }
+    }
+
+    @ViewBuilder
+    private func rowActions(_ row: VolumeRow, declared: [KitVolumes.Declared], kitFile: String?) -> some View {
+        if row.isLeftOver {
+            Button("Remove", systemImage: "trash") { toRemove = [row] }
+                .labelStyle(.iconOnly).buttonStyle(.borderless)
+                .help("Remove this volume and its data")
+        } else if let kit = row.kit, kitFile != nil, !row.isDetached, declared.contains(where: { $0.path == kit.path }) {
+            Button("Remove from Kit", systemImage: "minus.circle") { toUnlist = kit.path }
+                .labelStyle(.iconOnly).buttonStyle(.borderless)
+                .help("Take it out of the project's kit; its data stays until removed")
+        } else {
+            Color.clear.frame(width: 0, height: 0)
+        }
+    }
+
+    private func relative(_ file: String) -> String {
+        let folder = FolderPolicy.canonical(project.folder) + "/"
+        return file.hasPrefix(folder) ? String(file.dropFirst(folder.count)) : file
+    }
+}
+
+/// Add Volume... (PAD-173): a path in the sandbox, a size, and a mode, checked as typed
+/// (`KitFileEdit.validated`), written into the project's own kit.
+struct AddVolumeSheet: View {
+    let project: Project
+    /// The kit file, relative to the project folder.
+    let kitFile: String
+    let taken: [String]
+    let add: (KitFileEdit.Volume) -> Void
+    @Environment(\.dismiss) private var dismiss
+    @State private var path = "/home/agent/"
+    @State private var size = "512"
+    @State private var mode = ""
+
+    var body: some View {
+        let checked = check
+        VStack(alignment: .leading, spacing: 12) {
+            Text("Add a Volume to \(project.name)").font(.headline)
+            Form {
+                TextField("Path in the sandbox", text: $path, prompt: Text("/home/agent/.cache"))
+                TextField("Size (MiB)", text: $size)
+                TextField("Mode (optional)", text: $mode, prompt: Text("0700"))
+            }
+            if let problem = checked.problem {
+                Text(problem).foregroundStyle(.orange).font(.callout)
+            }
+            Text("Paddock adds volume@1 to \(kitFile); you confirm the kit next, and the next recreate makes the volume. "
+                 + "It keeps that folder's data across recreates. Its size and mode cannot change later without emptying it.")
+                .font(.callout)
+                .foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+            HStack {
+                Spacer()
+                Button("Cancel") { dismiss() }
+                    .keyboardShortcut(.cancelAction)
+                Button("Add to Kit") {
+                    if let volume = checked.volume { add(volume) }
+                }
+                .keyboardShortcut(.defaultAction)
+                .disabled(checked.volume == nil)
+            }
+        }
+        .padding(20)
+        .frame(width: 460)
+    }
+
+    /// The volume as typed, or why not.
+    private var check: (volume: KitFileEdit.Volume?, problem: String?) {
+        do {
+            return (try KitFileEdit.validated(path: path, sizeMiB: size, mode: mode, taken: taken), nil)
+        } catch {
+            return (nil, error.description)
         }
     }
 }

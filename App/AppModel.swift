@@ -562,7 +562,7 @@ final class AppModel {
     }
 
     /// Every project's folder: a local kit inside one is refused (`KitSelection.ordered`).
-    private var projectFolders: [String] { projects.projects.map(\.folder) }
+    var projectFolders: [String] { projects.projects.map(\.folder) }
 
     /// After a create: keeps the kits and the `sbxenv.yaml` the sandbox was created from in its
     /// project file.
@@ -736,8 +736,9 @@ final class AppModel {
     }
 
     /// Changes sbx to match the project for one difference.
-    func apply(_ item: SyncItem, for project: Project) {
-        guard withSaved(project, { self.apply(item, for: $0) }) else { return }
+    /// `removingUndeclaredVolumes`: a recreate also removes the volumes its kits no longer declare (PAD-173).
+    func apply(_ item: SyncItem, for project: Project, removingUndeclaredVolumes: Bool = false) {
+        guard withSaved(project, { self.apply(item, for: $0, removingUndeclaredVolumes: removingUndeclaredVolumes) }) else { return }
         guard let change = item.apply else { return }
         if change == .create {
             createSandbox(project)
@@ -747,7 +748,8 @@ final class AppModel {
             if change == .recreate { self.closeTerminals(of: project.name) }
             self.reloadConfig()
             let created = try await runner.apply(change, for: project, app: self.appConfig, models: await self.probe.installedModels(),
-                                                 projectFolders: self.projectFolders, progress: self.activityReporter(for: project.name))
+                                                 projectFolders: self.projectFolders, removingUndeclaredVolumes: removingUndeclaredVolumes,
+                                                 progress: self.activityReporter(for: project.name))
             if let created { self.recordCreated(created) }
         }
     }

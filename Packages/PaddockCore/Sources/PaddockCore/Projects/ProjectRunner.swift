@@ -350,19 +350,42 @@ public struct ProjectRunner: Sendable {
     /// the project's own kits (read with the confirmed sbxenv.yaml) and paddock.yaml's local kits.
     /// Paddock's built-in kits declare none; a catalog kit's are not visible. No sbx call without one.
     func checkVolumes(_ project: Project, kits: [ResolvedKit], environment: ProjectEnvironment?) async throws {
-        let own = (environment?.kits ?? []).compactMap(\.descriptor)
-        let local = kits.filter { $0.builtin == nil }.compactMap { KitVolumes.descriptor(atFolder: $0.argument) }
-        let declared = (own + local).flatMap(KitVolumes.declared(in:))
+        let declared = Self.declaredVolumes(kits: kits, environment: environment)
         guard !declared.isEmpty else { return }
         let conflicts = KitVolumes.conflicts(declared, retained: try await sbx.volumes(sandbox: project.name))
         if !conflicts.isEmpty { throw ProjectRunError.volumeDiffers(sandbox: project.name, conflicts) }
     }
 
+    static func declaredVolumes(kits: [ResolvedKit], environment: ProjectEnvironment?) -> [KitVolumes.Declared] {
+        let own = (environment?.kits ?? []).compactMap(\.descriptor)
+        let local = kits.filter { $0.builtin == nil }.compactMap { KitVolumes.descriptor(atFolder: $0.argument) }
+        return (own + local).flatMap(KitVolumes.declared(in:))
+    }
+
+    /// The volumes sbx keeps for the sandbox name that its kits, as they are now, no longer declare
+    /// (PAD-173): a recreate leaves them "not in the kit" unless it removes them. Read-only.
+    public func undeclaredVolumes(_ project: Project, app: AppConfig, projectFolders: [String] = []) async throws -> [SbxVolume] {
+        try owned(project)
+        let environment = try confirmedEnvironment(project, app: app)
+        let kits: [ResolvedKit]
+        do {
+            kits = try project.resolvedKits(app, paths: paths, projectFolders: projectFolders + [project.folder],
+                                            projectKits: environment?.kits.map(\.source) ?? [])
+        } catch {
+            throw ProjectRunError.kit(error)
+        }
+        return KitVolumes.undeclared(Self.declaredVolumes(kits: kits, environment: environment),
+                                     retained: try await sbx.volumes(sandbox: project.name))
+    }
+
     /// Makes sbx match the project for one difference. Returns the project as created when it
     /// created the sandbox (see `create`).
     @discardableResult
+    /// `removingUndeclaredVolumes`: a recreate also removes the kept volumes its kits no longer
+    /// declare, between its `sbx rm` and its create, the one moment sbx allows it (PAD-173).
     public func apply(_ change: SyncItem.Apply, for project: Project, app: AppConfig, models: [String]?,
-                      projectFolders: [String] = [], progress: (@Sendable (String) async -> Void)? = nil) async throws -> Project? {
+                      projectFolders: [String] = [], removingUndeclaredVolumes: Bool = false,
+                      progress: (@Sendable (String) async -> Void)? = nil) async throws -> Project? {
         try owned(project)
         switch change {
         case .create:
@@ -383,7 +406,22 @@ public struct ProjectRunner: Sendable {
             }
             // And a kit volume sbx keeps with another size or mode: sbx would refuse the create (PAD-174).
             try await checkVolumes(project, kits: kits, environment: environment)
+            let undeclared = removingUndeclaredVolumes
+                ? KitVolumes.undeclared(Self.declaredVolumes(kits: kits, environment: environment),
+                                        retained: try await sbx.volumes(sandbox: project.name)).map(\.name)
+                : []
             try await remove(project)
+            // A failed removal is logged and the sandbox created anyway: never left without one. The
+            // volumes then show as not in the kit, removable once the sandbox is removed.
+            if !undeclared.isEmpty {
+                await progress?("Removing the volumes not in the kit")
+                do {
+                    let removed = try await sbx.removeVolumes(undeclared)
+                    log?("Removed \(removed.count) volume(s) of \(project.name) not in its kits: " + removed.map(\.name).joined(separator: ", "))
+                } catch {
+                    log?("Could not remove \(project.name)'s volumes not in its kits (\(undeclared.joined(separator: ", "))): \(error)")
+                }
+            }
             return try await create(project, app: app, models: models, projectFolders: projectFolders, progress: progress)
         case .deny(let resources):
             // Comma-separated, in batches, so one call never gets an enormous argument.
