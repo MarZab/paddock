@@ -34,6 +34,8 @@ public enum ProjectRunError: Error, Equatable, CustomStringConvertible {
     case claudeSessions(ClaudeSessionsProblem)
     /// A process Paddock does not stop: no known process, or pid 1 (PAD-153).
     case cannotStop(String)
+    /// A kit asks for a kept volume with another size or mode, which sbx refuses at create (PAD-174).
+    case volumeDiffers(sandbox: String, [KitVolumes.Conflict])
 
     public var description: String {
         switch self {
@@ -57,6 +59,10 @@ public enum ProjectRunError: Error, Equatable, CustomStringConvertible {
         case .invalidShowPath(let path): "Paddock does not read \(path) for a shown file"
         case .claudeSessions(let problem): "Claude's sessions cannot be kept on this Mac: \(problem.description)"
         case .cannotStop(let what): "Paddock does not stop \(what)"
+        case .volumeDiffers(let sandbox, let conflicts):
+            "sbx would refuse to create \(sandbox): " + conflicts.map(\.description).joined(separator: "; ")
+                + ". Nothing was removed. Change the kit back; or, to start that volume empty, remove the sandbox,"
+                + " then the volume on the Volumes page, and create it again"
         }
     }
 }
@@ -132,6 +138,8 @@ public struct ProjectRunner: Sendable {
         } catch let error as PolicyPlanError {
             throw ProjectRunError.policy(error)
         }
+
+        try await checkVolumes(project, kits: kits, environment: environment)
 
         // Paddock's own kits are written before sbx reads them.
         for kit in kits {
@@ -338,6 +346,18 @@ public struct ProjectRunner: Sendable {
         try await sbx.policyLog()
     }
 
+    /// The volumes the sandbox's local kits declare against the ones sbx keeps for its name (PAD-174):
+    /// the project's own kits (read with the confirmed sbxenv.yaml) and paddock.yaml's local kits.
+    /// Paddock's built-in kits declare none; a catalog kit's are not visible. No sbx call without one.
+    func checkVolumes(_ project: Project, kits: [ResolvedKit], environment: ProjectEnvironment?) async throws {
+        let own = (environment?.kits ?? []).compactMap(\.descriptor)
+        let local = kits.filter { $0.builtin == nil }.compactMap { KitVolumes.descriptor(atFolder: $0.argument) }
+        let declared = (own + local).flatMap(KitVolumes.declared(in:))
+        guard !declared.isEmpty else { return }
+        let conflicts = KitVolumes.conflicts(declared, retained: try await sbx.volumes(sandbox: project.name))
+        if !conflicts.isEmpty { throw ProjectRunError.volumeDiffers(sandbox: project.name, conflicts) }
+    }
+
     /// Makes sbx match the project for one difference. Returns the project as created when it
     /// created the sandbox (see `create`).
     @discardableResult
@@ -353,12 +373,16 @@ public struct ProjectRunner: Sendable {
             try Self.checkModel(app.provider(named: project.provider), installed: models)
             // Also before the remove: an sbxenv.yaml not confirmed, or kits that no longer
             // resolve, would leave no sandbox.
-            _ = try confirmedEnvironment(project, app: app)
+            let environment = try confirmedEnvironment(project, app: app)
+            let kits: [ResolvedKit]
             do {
-                _ = try project.resolvedKits(app, paths: paths, projectFolders: projectFolders + [project.folder])
+                kits = try project.resolvedKits(app, paths: paths, projectFolders: projectFolders + [project.folder],
+                                                projectKits: environment?.kits.map(\.source) ?? [])
             } catch {
                 throw ProjectRunError.kit(error)
             }
+            // And a kit volume sbx keeps with another size or mode: sbx would refuse the create (PAD-174).
+            try await checkVolumes(project, kits: kits, environment: environment)
             try await remove(project)
             return try await create(project, app: app, models: models, projectFolders: projectFolders, progress: progress)
         case .deny(let resources):

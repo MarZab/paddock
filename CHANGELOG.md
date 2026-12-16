@@ -4,6 +4,7 @@ One line per change, newest first, grouped by the day of the version (yymmdd, as
 
 ## Unreleased
 
+- PAD-174 Recreate stops before removing the sandbox when a kit asks for a kept volume in another size, which sbx would refuse.
 - PAD-172 System > Volumes and a Volumes card on Info list sbx's volumes and remove kit volumes left by removed sandboxes.
 - PAD-169 Reads go through sandboxd's socket again with sbx 0.57 (API 0.68).
 - PAD-168 Paddock needs sbx 0.56 or newer.
