@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-16 20:43'
-updated_date: '2026-12-16 20:56'
+updated_date: '2026-12-16 21:03'
 labels: []
 dependencies: []
 references:
@@ -44,4 +44,6 @@ Second run of capture:cli volumes (2026-12-16, sbx 0.57), raw output in .tmp/cap
 - sbx inspect and sbx ls do not name the volume.
 - sbx df also lists volumes that sbx volume ls does not: <sandbox>-docker (one per sandbox) and a sandbox-volume-<hash> with links 0 from before; the page may show those as other volumes, read-only.
 AC 1: captured; fixtures and decode tests come with the parser (next step).
+
+Third run (2026-12-16): the probe kit with size "67108864" (bytes) and mode "0700" was created without the fallback. sbx volume ls --json then gives size "67108864" and mode "0700" as the kit wrote them (strings), the table the same; the folder is drwx------; the data came back after a recreate; sbx volume rm --force --json removed it and the list was empty. A size Paddock writes into a kit is in bytes, never Mi.
 <!-- SECTION:NOTES:END -->
