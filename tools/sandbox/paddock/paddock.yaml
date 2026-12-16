@@ -10,7 +10,7 @@ schemaVersion: "3"
 kind: mixin
 displayName: Paddock dev
 description: mise, Node, Swift for Linux and its system packages, and the hosts Paddock's Linux tests and tools need.
-version: "0.2.0"  # sbx requires one for provides; bump it with each change
+version: "0.2.1"  # sbx requires one for provides; bump it with each change
 provides: ["paddock"]
 
 capabilities:
@@ -91,9 +91,9 @@ capabilities:
               swift --version
       startup:
         # mise's global config, so every process (the agent, its Bash tool, a shell tab) trusts
-        # the workspace at its real mount path, written from $WORKSPACE_DIR at start (sbx 0.51
-        # refuses ${{ kit.env.WORKSPACE_DIR }}). Then the tools in mise.toml, on every start, so they
-        # follow the repo without a recreate.
+        # the workspace at its real mount path, which sbx fills in (${{ kit.env.WORKSPACE_DIR }},
+        # sbx 0.56 and later; PAD-170). Then the tools in mise.toml, on every start, so they follow
+        # the repo without a recreate.
         - description: Trust the workspace's mise config and install its tools
           command:
             - sh
@@ -101,8 +101,8 @@ capabilities:
             - >-
               mkdir -p "$HOME/.config/mise" &&
               printf '[settings]\ntrusted_config_paths = ["%s"]\nyes = true\nquiet = true\n'
-              "$WORKSPACE_DIR" > "$HOME/.config/mise/config.toml" &&
-              cd "$WORKSPACE_DIR" && mise install || true
+              "${{ kit.env.WORKSPACE_DIR }}" > "$HOME/.config/mise/config.toml" &&
+              cd "${{ kit.env.WORKSPACE_DIR }}" && mise install || true
 
   # @1, as sbx's own kits use: the two versions do not compose.
   - type: com.docker.sandbox/agent-context@1
