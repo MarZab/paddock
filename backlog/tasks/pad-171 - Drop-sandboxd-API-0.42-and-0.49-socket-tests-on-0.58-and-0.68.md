@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-16 20:41'
-updated_date: '2026-12-16 20:43'
+updated_date: '2026-12-16 20:47'
 labels: []
 dependencies: []
 references:
@@ -33,4 +33,6 @@ Paddock requires sbx 0.56 (PAD-168), whose sandboxd API is past 0.58, so API 0.4
 
 <!-- SECTION:NOTES:BEGIN -->
 2026-12-16: supportedAPIVersions 0.58 and 0.68. SandboxdFixture defaults to 0.68 (latest); every socket test runs on 0.58 and 0.68 or the latest; 0.42 and 0.49 health answers are refused in a test. sandboxd/0.49 and the 0.42 answers are gone; left in sandboxd/: events.ndjson, events-more.ndjson, policy-network-log-later.json, cli-policy-log.json, used only by LiveActivityTests (SandboxdFixture.eventsFolder). fixtures.py writes the events stream for every API and cuts it after sync when sbx events started after the last log read (the 0.68 capture: replay only, no live events). Open: AC 4, needs a capture with live events.
+
+capture:socket proxy --scenario (socket.py) drives the events capture: during sbx events it creates and starts paddock-capture-events (shell, a folder in .tmp/capture-projects), curls api.github.com twice and example.org once, reads sbx policy log, then stops the stream and removes the sandbox. Not run yet: run mise run capture:socket proxy --swap --scenario --no-tui, then mise run capture:fixtures --only sandboxd/0.68.
 <!-- SECTION:NOTES:END -->
