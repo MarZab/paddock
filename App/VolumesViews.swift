@@ -331,8 +331,16 @@ enum VolumesText {
 
     /// What the kit asked for.
     static func capacity(_ volume: SbxVolume) -> String {
-        let size = volume.capacity.map { "up to " + TemplatesText.bytes($0) } ?? (volume.size.isEmpty ? "sbx's default size (512 MiB)" : "size " + volume.size)
-        return size + (volume.mode.isEmpty ? "" : ", mode \(volume.mode)")
+        var text: String
+        if let capacity = volume.capacity {
+            text = "up to \(TemplatesText.bytes(capacity))"
+        } else if volume.size.isEmpty {
+            text = "sbx's default size (512 MiB)"
+        } else {
+            text = "size \(volume.size)"
+        }
+        if !volume.mode.isEmpty { text += ", mode \(volume.mode)" }
+        return text
     }
 
     /// The chosen volumes that may be removed: only kit volumes no sandbox has.
