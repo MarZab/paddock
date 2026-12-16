@@ -4,9 +4,7 @@ import PaddockCore
 extension AppModel {
     func readVolumes() async {
         do {
-            let read = try await runner().volumeRows(projects: Set(allProjects.map(\.name)))
-            volumes = read.rows
-            otherVolumes = read.others
+            volumes = try await runner().volumeRows(projects: Set(allProjects.map(\.name)))
         } catch {
             lastError = "Could not list sbx's volumes: \(String(describing: error))"
             if volumes == nil { volumes = [] }
@@ -36,8 +34,8 @@ extension AppModel {
     /// volumes again and refuses one that a sandbox has or sbx no longer lists, asking sbx nothing.
     func removeVolumes(_ rows: [VolumeRow]) async {
         do {
-            let removed = try await runner().removeVolumes(rows.map(\.volume.name))
-            appendLog("Removed \(removed.count) sbx volume(s): " + rows.map { "\($0.volume.sandboxName) \($0.volume.path)" }.joined(separator: ", "))
+            let removed = try await runner().removeVolumes(rows.filter(\.isLeftOver).map(\.name))
+            appendLog("Removed \(removed.count) sbx volume(s): " + rows.compactMap(\.kit).map { "\($0.sandboxName) \($0.path)" }.joined(separator: ", "))
         } catch {
             lastError = "Could not remove the volumes: \(String(describing: error))"
         }

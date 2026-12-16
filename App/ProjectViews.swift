@@ -284,7 +284,7 @@ struct ProjectDetailView: View {
                             presenting: confirming) { step in
             Button(step.title, role: .destructive) { model.tearDown(project, to: step) }
             // A kit's volumes outlive the sandbox; removing them is a choice of its own (PAD-172).
-            let volumes = model.volumes(ofSandbox: project.name)
+            let volumes = model.volumes(ofSandbox: project.name).filter { $0.kit != nil }
             if step != .stop, !volumes.isEmpty {
                 Button("\(step.title) and Its Volume\(volumes.count == 1 ? "" : "s")", role: .destructive) {
                     model.tearDown(project, to: step, removingVolumes: true)
@@ -320,7 +320,7 @@ struct ProjectDetailView: View {
 
     /// The kit volumes sbx keeps for this sandbox name unless removed with it (PAD-172).
     private var keptVolumes: String {
-        let volumes = model.volumes(ofSandbox: project.name)
+        let volumes = model.volumes(ofSandbox: project.name).filter { $0.kit != nil }
         guard !volumes.isEmpty else { return "" }
         return " sbx keeps its \(volumes.count) volume\(volumes.count == 1 ? "" : "s") (\(TemplatesText.bytes(VolumeUsage.size(of: volumes))))"
             + " for a sandbox created again by this name, unless removed with it."

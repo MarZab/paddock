@@ -1219,10 +1219,8 @@ final class AppModel {
     /// `sbx df`; nil until read, and with an sbx before 0.55 (PAD-165).
     var diskUsage: SbxDiskUsage?
 
-    /// sbx's kit volumes with size and project (backlog doc UI, Volumes; PAD-172); nil until read.
+    /// Every volume sbx keeps, with size and project (backlog doc UI, Volumes; PAD-172); nil until read.
     var volumes: [VolumeRow]?
-    /// `sbx df`'s other volumes, shown on System > Volumes only.
-    var otherVolumes: [OtherVolume] = []
 
     // MARK: - Watchers left by an earlier Paddock
 

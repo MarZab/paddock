@@ -84,30 +84,36 @@ struct VolumesTests {
         #expect(!runner.calls.contains { $0.starts(with: ["volume", "rm"]) })
     }
 
-    /// Each kit volume with its df size and the project of its sandbox name, when Paddock has one.
-    @Test func rowsJoinDfAndProjects() throws {
+    /// Kit volumes first, with their df size and the project of their sandbox name.
+    @Test func kitVolumesJoinDfAndProjects() throws {
         let volumes = try Fixture.decode([SbxVolume].self, "sbx", "volume-ls-removed.json")
         let usage = try Fixture.decode(SbxDiskUsage.self, "sbx", "volume-df.json")
-        let known = VolumeUsage.rows(volumes, usage: usage, projects: ["m0-vol"])
-        #expect(known.map(\.project) == ["m0-vol"])
-        #expect(known[0].diskSize == usage.size(ofVolume: Self.probe) && known[0].isLeftOver)
-        #expect(VolumeUsage.size(of: known) == known[0].diskSize)
-        #expect(VolumeUsage.rows(known, ofSandbox: "m0-vol").count == 1)
-        #expect(VolumeUsage.rows(known, ofSandbox: "project-a").isEmpty)
+        let rows = VolumeUsage.rows(volumes, usage: usage, sandboxes: [], projects: ["m0-vol"])
+        let kit = try #require(rows.first)
+        #expect(kit.kit == volumes[0] && kit.sandbox == "m0-vol" && kit.project == "m0-vol")
+        #expect(kit.diskSize == usage.size(ofVolume: Self.probe) && kit.isLeftOver)
 
-        let unknown = VolumeUsage.rows(volumes, usage: nil, projects: ["project-a"])
-        #expect(unknown[0].project == nil && unknown[0].diskSize == nil)
+        let unsized = VolumeUsage.rows(volumes, usage: nil, sandboxes: [], projects: [])
+        #expect(unsized.count == 1 && unsized[0].project == nil && unsized[0].diskSize == nil)
     }
 
-    /// df's other volumes (a sandbox's Docker volume, older ones), never the kit volumes again.
-    @Test func othersAreDfsRestLargestFirst() throws {
+    /// df's other volumes follow, largest first: a sandbox's `-docker` one is that sandbox's (a dot
+    /// in its name as a dash), the rest are other. Only left-over kit volumes are removable.
+    @Test func dfsOthersFollowWithTheirSandbox() throws {
         let volumes = try Fixture.decode([SbxVolume].self, "sbx", "volume-ls-removed.json")
         let usage = try Fixture.decode(SbxDiskUsage.self, "sbx", "volume-df.json")
-        let others = VolumeUsage.others(volumes, usage: usage)
-        #expect(others.count == usage.volumes.count - 1)
-        #expect(!others.contains { $0.name == Self.probe })
-        #expect(others.map(\.size) == others.map(\.size).sorted(by: >))
-        #expect(VolumeUsage.others(volumes, usage: nil).isEmpty)
+        let rows = VolumeUsage.rows(volumes, usage: usage, sandboxes: ["project-a", "project.b"], projects: ["project-a"])
+        #expect(rows.count == usage.volumes.count)
+        #expect(rows.filter { $0.name == Self.probe }.count == 1)
+        let others = rows.dropFirst()
+        #expect(others.compactMap(\.diskSize) == others.compactMap(\.diskSize).sorted(by: >))
+        let docker = try #require(rows.first { $0.name == "project-a-docker" })
+        #expect(docker.kind == .sandboxDocker && docker.sandbox == "project-a" && docker.project == "project-a")
+        #expect(rows.first { $0.name == "project-b-docker" }?.sandbox == "project.b")
+        #expect(rows.first { $0.name == "project-c-docker" }?.kind == .other)
+        #expect(rows.filter(\.isLeftOver).map(\.name) == [Self.probe])
+        #expect(VolumeUsage.rows(rows, ofSandbox: "project-a").map(\.name) == ["project-a-docker"])
+        #expect(VolumeUsage.size(of: [docker]) == docker.diskSize)
     }
 
     @Test func removingNothingAsksNothing() async throws {

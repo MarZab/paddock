@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-16 20:43'
-updated_date: '2026-12-16 21:10'
+updated_date: '2026-12-16 21:25'
 labels: []
 dependencies: []
 references:
@@ -50,4 +50,6 @@ Third run (2026-12-16): the probe kit with size "67108864" (bytes) and mode "070
 Fixtures and model (2026-12-16): fixtures.py writes sbx/volume-ls.json (running, size and mode), volume-ls-removed.json, volume-ls-empty.json, volume-rm.json, volume-df.json (sbx df after sbx rm, cleaned as df.json; a -docker volume of a sandbox gone since becomes folder-N-docker); run with --only sbx/volume. SbxVolume (Codable, capacity in bytes from size), SbxDiskUsage.size(ofVolume:), SbxService.volumes(sandbox:) and removeVolumes(_:) (names checked against a fresh sbx volume ls: not listed or in use is refused before sbx is asked; SbxVolumeError). Tests in VolumesTests. doc SbxService has a Volumes row. Next: the System > Volumes page and the Info card (App, built on the Mac).
 
 Page and card (2026-12-16), not yet built on the Mac: VolumeUsage (Core: VolumeRow with df size and project, OtherVolume for df's other volumes; tests in VolumesTests), ProjectRunner.volumeRows/removeVolumes, AppModel+Volumes (readVolumes, removeVolumes, removeLeftOverVolumes, showVolumes), App/VolumesViews.swift (VolumesView on System > Volumes after Templates; ProjectVolumesCard on Info after Folders, only with a volume), and the remove confirmation offers '<step> and Its Volumes' (tearDown(removingVolumes:)). AppModel.swift went past swiftlint's 2000 lines: the Templates functions moved to AppModel+Templates.swift, and templates, diskUsage, lastError lost private(set) so the AppModel+ files can set them. ACs 2-3 wait for the Mac build and a try; AC 4 waits for the Claude sessions decision (PAD-127).
+
+One table (2026-12-16, the operator's choice: keep the page, no section at the bottom): VolumeRow has a kind (kit, sandbox Docker, other); VolumeUsage.rows joins sbx volume ls, sbx df, and sbx ls (a -docker volume names a sandbox sbx lists, dots as dashes). The capture shows sbx rm removes the -docker volume with the sandbox and a recreate makes a new one. Info's card shows the Docker volume too; the remove confirmations count kit volumes only. Two sandbox-volume-<hash> entries in sbx df that sbx volume ls does not list are unidentified (shown as Other).
 <!-- SECTION:NOTES:END -->

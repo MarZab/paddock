@@ -1,19 +1,20 @@
 import PaddockCore
 import SwiftUI
 
-/// The sidebar's System > Volumes page (backlog doc UI, Volumes; PAD-172): every kit volume sbx
-/// keeps, with its sandbox, project, path, size, and whether a sandbox has it. A volume outlives
-/// `sbx rm` and comes back with a sandbox created again by that name, so only the left-over ones
-/// may be removed, after a confirmation that lists them. Below, what else `sbx df` counts as volumes.
+/// The sidebar's System > Volumes page (backlog doc UI, Volumes; PAD-172): every volume sbx keeps,
+/// in one table by kind: kit volumes (`volume@1`, which outlive their sandbox), each sandbox's Docker
+/// volume, and the other volumes `sbx df` counts. Only kit volumes of removed sandboxes may be
+/// removed, after a confirmation that lists them.
 struct VolumesView: View {
     @Environment(AppModel.self) private var model
     @State private var selection: Set<String> = []
-    @State private var sortOrder = [KeyPathComparator(\Row.sandbox), KeyPathComparator(\Row.path)]
+    @State private var sortOrder = [KeyPathComparator(\Row.group), KeyPathComparator(\Row.size, order: .reverse)]
     /// The volumes the operator asked to remove, waiting for the confirmation.
     @State private var toRemove: [VolumeRow] = []
 
     struct Row: Identifiable {
         let entry: VolumeRow
+        let group: Int
         let sandbox: String
         let project: String
         let path: String
@@ -24,9 +25,10 @@ struct VolumesView: View {
 
         init(_ entry: VolumeRow) {
             self.entry = entry
-            sandbox = entry.volume.sandboxName
+            group = VolumesText.group(entry)
+            sandbox = entry.sandbox ?? ""
             project = entry.project ?? ""
-            path = entry.volume.path
+            path = entry.kit?.path ?? ""
             size = entry.diskSize ?? -1
             state = VolumesText.state(entry)
         }
@@ -41,31 +43,37 @@ struct VolumesView: View {
                 Spacer()
                 Button("Remove...") { toRemove = VolumesText.removable(selection, in: all) }
                     .disabled(VolumesText.removable(selection, in: all).isEmpty)
-                    .help("Remove the selected volumes and their data; only those of removed sandboxes")
+                    .help("Remove the selected kit volumes of removed sandboxes, and their data")
                 Button("Refresh", systemImage: "arrow.clockwise") { Task { await model.readVolumes() } }
             }
             .padding(12)
             Divider()
             Table(rows, selection: $selection, sortOrder: $sortOrder) {
+                TableColumn("Kind", value: \.group) { row in
+                    Text(VolumesText.kind(row.entry)).foregroundStyle(.secondary)
+                        .help(VolumesText.kindHelp(row.entry))
+                }
+                .width(min: 80, ideal: 100)
                 TableColumn("Sandbox", value: \.sandbox) { row in
-                    Text(row.sandbox).lineLimit(1).truncationMode(.middle)
-                        .help(row.entry.volume.name)
+                    Text(row.sandbox.isEmpty ? row.entry.name : row.sandbox)
+                        .foregroundStyle(row.sandbox.isEmpty ? .secondary : .primary)
+                        .lineLimit(1).truncationMode(.middle)
+                        .help(row.entry.name)
                 }
-                .width(min: 120, ideal: 180)
+                .width(min: 120, ideal: 200)
                 TableColumn("Project", value: \.project) { row in
-                    Text(row.project.isEmpty ? "none" : row.project)
-                        .foregroundStyle(row.project.isEmpty ? .secondary : .primary)
+                    Text(row.project).lineLimit(1)
                 }
-                .width(min: 90, ideal: 140)
+                .width(min: 80, ideal: 120)
                 TableColumn("Path", value: \.path) { row in
                     Text(row.path).lineLimit(1).truncationMode(.middle).help(row.path)
                 }
-                .width(min: 160, ideal: 260)
+                .width(min: 120, ideal: 220)
                 TableColumn("Size", value: \.size) { row in
                     Text(VolumesText.size(row.entry)).monospacedDigit()
-                        .help(VolumesText.capacity(row.entry.volume))
+                        .help(row.entry.kit.map(VolumesText.capacity) ?? "On disk, from sbx df")
                 }
-                .width(110)
+                .width(80)
                 TableColumn("State", value: \.state) { row in
                     Text(row.state).foregroundStyle(row.entry.isLeftOver ? AnyShapeStyle(.orange) : AnyShapeStyle(.secondary))
                 }
@@ -79,33 +87,12 @@ struct VolumesView: View {
                 if model.volumes == nil {
                     ProgressView("Reading sbx's volumes")
                 } else if rows.isEmpty {
-                    ContentUnavailableView("No volumes", systemImage: "externaldrive",
-                                           description: Text("A kit that asks for a volume (volume@1) gets one per sandbox."))
+                    ContentUnavailableView("No volumes", systemImage: "externaldrive")
                 }
-            }
-            if !model.otherVolumes.isEmpty {
-                Divider()
-                DisclosureGroup("Other volumes in sbx df (\(model.otherVolumes.count), \(TemplatesText.bytes(model.otherVolumes.map(\.size).reduce(0, +))))") {
-                    VStack(alignment: .leading, spacing: 2) {
-                        ForEach(model.otherVolumes) { other in
-                            HStack {
-                                Text(other.name).lineLimit(1).truncationMode(.middle)
-                                Spacer()
-                                Text(other.links == 0 ? "unused" : "in use").foregroundStyle(.secondary)
-                                Text(TemplatesText.bytes(other.size)).monospacedDigit().frame(width: 80, alignment: .trailing)
-                            }
-                            .textSelection(.enabled)
-                        }
-                    }
-                    .font(.caption)
-                    .padding(.top, 4)
-                }
-                .help("A sandbox's Docker volume and others sbx keeps; sbx volume rm does not take them, and Paddock does not remove them")
-                .padding(.horizontal, 12)
-                .padding(.vertical, 8)
             }
             Divider()
-            Text("A volume outlives its sandbox: a sandbox created again with the same name and kit gets it, and its data, back.")
+            Text("A kit volume outlives its sandbox: a sandbox created again with the same name and kit gets it, and its data, back. "
+                 + "A sandbox's Docker volume goes with the sandbox. Paddock removes only kit volumes of removed sandboxes.")
                 .font(.caption)
                 .foregroundStyle(.secondary)
                 .padding(8)
@@ -125,8 +112,9 @@ struct VolumesView: View {
     }
 }
 
-/// Info's Volumes card (backlog doc UI, Project Info; PAD-172): the kit volumes of the project's
-/// sandbox name, the left-over ones removable after a confirmation. Shown only when there is one.
+/// Info's Volumes card (backlog doc UI, Project Info; PAD-172): the volumes of the project's sandbox
+/// name, its Docker volume and kit volumes, the left-over kit ones removable after a confirmation.
+/// Shown only when there is one.
 struct ProjectVolumesCard: View {
     @Environment(AppModel.self) private var model
     let project: Project
@@ -137,21 +125,24 @@ struct ProjectVolumesCard: View {
         Group {
             if !rows.isEmpty {
                 InfoCard("Volumes", systemImage: "externaldrive") {
-                    VStack(alignment: .leading, spacing: CardMetrics.lineSpacing) {
+                    CardFacts {
                         ForEach(rows) { row in
-                            HStack(spacing: 8) {
-                                Text(row.volume.path).lineLimit(1).truncationMode(.middle)
-                                    .help(row.volume.name)
-                                Text(VolumesText.size(row)).monospacedDigit().foregroundStyle(.secondary)
-                                    .help(VolumesText.capacity(row.volume))
+                            GridRow(alignment: .firstTextBaseline) {
+                                Text(row.kit?.path ?? "Docker")
+                                    .foregroundStyle(.secondary)
+                                    .lineLimit(1).truncationMode(.middle)
+                                    .help(VolumesText.kindHelp(row))
+                                Text(VolumesText.size(row)).monospacedDigit()
+                                    .help(row.kit.map(VolumesText.capacity) ?? "On disk, from sbx df")
                                 Text(VolumesText.state(row))
                                     .foregroundStyle(row.isLeftOver ? AnyShapeStyle(.orange) : AnyShapeStyle(.secondary))
-                                Spacer(minLength: 4)
                                 if row.isLeftOver {
                                     Button("Remove", systemImage: "trash") { toRemove = [row] }
                                         .labelStyle(.iconOnly)
                                         .buttonStyle(.borderless)
                                         .help("Remove this volume and its data")
+                                } else {
+                                    Color.clear.frame(width: 0, height: 0)
                                 }
                             }
                         }
@@ -160,7 +151,7 @@ struct ProjectVolumesCard: View {
                     let leftOver = rows.filter(\.isLeftOver)
                     if leftOver.count > 1 {
                         Button("Remove All", systemImage: "trash") { toRemove = leftOver }
-                            .help("Remove the volumes no sandbox has")
+                            .help("Remove the kit volumes no sandbox has")
                     }
                     Button("Open in Volumes", systemImage: "arrow.right.circle") { model.showVolumes() }
                         .help("Every volume sbx keeps, on the Volumes page")
@@ -190,8 +181,36 @@ enum VolumesText {
             + (leftOver > 0 ? ", \(leftOver) of removed sandboxes" : "")
     }
 
+    /// The table's order: kit volumes, then Docker volumes, then the rest.
+    static func group(_ row: VolumeRow) -> Int {
+        switch row.kind {
+        case .kit: 0
+        case .sandboxDocker: 1
+        case .other: 2
+        }
+    }
+
+    static func kind(_ row: VolumeRow) -> String {
+        switch row.kind {
+        case .kit: "Kit"
+        case .sandboxDocker: "Docker"
+        case .other: "Other"
+        }
+    }
+
+    static func kindHelp(_ row: VolumeRow) -> String {
+        switch row.kind {
+        case .kit: "A kit's volume (volume@1): kept after the sandbox is removed, until removed itself"
+        case .sandboxDocker: "The sandbox's Docker data: removed with the sandbox"
+        case .other: "A volume sbx keeps that sbx volume ls does not list; Paddock does not remove it"
+        }
+    }
+
     static func state(_ row: VolumeRow) -> String {
-        row.isLeftOver ? "sandbox removed" : row.volume.mounted ? "in use" : "kept for its sandbox"
+        switch row.kind {
+        case .kit(let volume): row.isLeftOver ? "sandbox removed" : volume.mounted ? "in use" : "kept for its sandbox"
+        case .sandboxDocker, .other: row.inUse ? "in use" : "unused"
+        }
     }
 
     /// On disk, from sbx df.
@@ -205,7 +224,7 @@ enum VolumesText {
         return size + (volume.mode.isEmpty ? "" : ", mode \(volume.mode)")
     }
 
-    /// The chosen volumes that may be removed: only those no sandbox has.
+    /// The chosen volumes that may be removed: only kit volumes no sandbox has.
     static func removable(_ ids: Set<String>, in rows: [VolumeRow]) -> [VolumeRow] {
         rows.filter { ids.contains($0.id) && $0.isLeftOver }
     }
@@ -215,7 +234,7 @@ enum VolumesText {
     }
 
     static func message(_ rows: [VolumeRow]) -> String {
-        var lines = rows.prefix(8).map { "\($0.volume.sandboxName): \($0.volume.path), \(size($0))" }
+        var lines = rows.prefix(8).map { "\($0.sandbox ?? $0.name): \($0.kit?.path ?? ""), \(size($0))" }
         if rows.count > 8 { lines.append("And \(rows.count - 8) more.") }
         lines.append("Their data is gone for good; a sandbox created again with the same name starts with an empty volume.")
         return lines.joined(separator: "\n")

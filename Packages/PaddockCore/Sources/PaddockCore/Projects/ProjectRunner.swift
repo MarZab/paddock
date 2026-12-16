@@ -405,14 +405,17 @@ public struct ProjectRunner: Sendable {
         try await sbx.diagnose()
     }
 
-    /// Kit volumes with their size on disk and project (backlog doc UI, Volumes; PAD-172). Read-only.
-    public func volumeRows(projects: Set<String>) async throws -> (rows: [VolumeRow], others: [OtherVolume]) {
+    /// Every volume sbx keeps, with its size on disk, sandbox, and project (backlog doc UI, Volumes;
+    /// PAD-172). Read-only.
+    public func volumeRows(projects: Set<String>) async throws -> [VolumeRow] {
         async let volumes = sbx.volumes()
         async let usage = sbx.diskUsage()
+        async let sandboxes = sbx.sandboxes()
         let listed = try await volumes
-        // sizes are a nicety: without sbx df the volumes still list
+        // sizes and Docker volumes are a nicety: without sbx df or sbx ls the kit volumes still list
         let sized = try? await usage
-        return (VolumeUsage.rows(listed, usage: sized, projects: projects), VolumeUsage.others(listed, usage: sized))
+        let names = Set((try? await sandboxes)?.map(\.name) ?? [])
+        return VolumeUsage.rows(listed, usage: sized, sandboxes: names, projects: projects)
     }
 
     /// Removes kit volumes, an operator action confirmed first; sbx is asked only for names a fresh
