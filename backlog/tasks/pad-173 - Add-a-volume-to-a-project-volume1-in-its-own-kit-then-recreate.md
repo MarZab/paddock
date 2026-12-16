@@ -4,7 +4,7 @@ title: 'Add a volume to a project: volume@1 in its own kit, then recreate'
 status: In Progress
 assignee: []
 created_date: '2026-12-16 21:35'
-updated_date: '2026-12-16 21:42'
+updated_date: '2026-12-16 21:43'
 labels:
   - app
   - sbx
@@ -43,4 +43,6 @@ capture:cli volume-changes ran (2026-12-16, sbx 0.57), raw output volc-* in .tmp
 Open: whether sbx volume rm removes an in_use, unmounted volume while the sandbox exists (needed to drop a volume from the kit without removing the sandbox).
 
 volume-changes gains 4b (sbx volume rm on vol-b, not in the kit, while the sandbox exists and runs; without --force, then with) and 5b (sbx volume rm without --force on vol-a, mounted in the running sandbox). Not yet run.
+
+Second volume-changes run (2026-12-16): sbx volume rm refuses a volume while its sandbox exists, even with --force and even when not mounted: 'volume ... is in use: remove sandbox "..." before removing its retained storage'. Without --force it wants a TTY confirmation ('stdin is not a terminal ... use --force'). 5b reached only that prompt; by 4b, a mounted one is refused too. Size change refused at create again. Design consequences: dropping or resizing a volume happens inside a recreate, between sbx rm and sbx create (the only moment the volume is not in use): remove the sandbox, sbx volume rm --force the dropped or resized volume (its data is lost; say so), create. And Recreate must check the kit's volumes (path and size, mode) against sbx volume ls --sandbox before sbx rm, and stop when a retained volume differs, unless the operator chose to remove it.
 <!-- SECTION:NOTES:END -->

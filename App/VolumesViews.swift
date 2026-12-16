@@ -76,7 +76,7 @@ struct VolumesView: View {
                 .width(80)
                 TableColumn("State", value: \.state) { row in
                     Text(row.state).foregroundStyle(row.entry.isLeftOver || row.entry.isDetached ? AnyShapeStyle(.orange) : AnyShapeStyle(.secondary))
-                        .help(row.entry.isDetached ? "The sandbox's kits no longer declare this path; sbx keeps the volume and gives it back when a kit declares it again" : "")
+                        .help(row.entry.isDetached ? "The sandbox's kits no longer declare this path. sbx keeps the volume, gives it back when a kit declares it again, and removes it only once the sandbox is removed" : "")
                 }
             }
             .contextMenu(forSelectionType: String.self) { ids in
