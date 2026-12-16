@@ -508,7 +508,7 @@ phase_volumes() {
   local dir="$TESTDIR/volumes" name="$RUN_ID-vol" kit plain vols
   kit="$dir/kit/paddock-volume-probe"
   plain="$dir/kit/paddock-volume-plain"
-  log "will create sandbox $name (shell) with a probe kit that has a 64 MiB volume, remove and recreate it, then remove it and its volume"
+  log "will create sandbox $name (shell) with a probe kit that has a 64 MiB volume (mode 0700), remove and recreate it, then remove it and its volume"
   confirm "Proceed?" || return 0
   mkdir -p "$dir/project" "$kit" "$plain"
   echo "volumes" > "$dir/project/README.md"
@@ -525,7 +525,8 @@ capabilities:
   - type: com.docker.sandbox/volume@1
     config:
       path: /home/agent/paddock-probe-data
-      size: 64Mi
+      # 64 MiB in bytes: sbx 0.57 refuses the schema's "64Mi" ("invalid suffix: 'mi'", PAD-172)
+      size: "67108864"
       mode: "0700"
 YAML
   # the same with path only, as the 0.51 sessions probe that sbx created (tried when the first fails)
@@ -566,7 +567,7 @@ YAML
     # "failed to run sandbox container" says nothing more: the daemon's log does
     cap volumes-create-daemon-log txt sbx daemon logs --tail 300
     sbx rm --force "$name" >/dev/null 2>&1 < /dev/null
-    warn "create with size and mode failed; trying the kit with path only"
+    warn "create with size and mode failed (see volumes-create-daemon-log); trying the kit with path only"
     kit="$plain"
     if ! cap volumes-create-plain txt sbx create --name "$name" --kit "$kit" --no-progress shell "$dir/project"; then
       cap volumes-create-plain-daemon-log txt sbx daemon logs --tail 300
