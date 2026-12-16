@@ -1,9 +1,11 @@
 ---
 id: PAD-172
 title: 'Volumes: a System page for sbx''s volumes, and each project''s on its Info tab'
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@claude'
 created_date: '2026-12-16 20:43'
+updated_date: '2026-12-16 20:52'
 labels: []
 dependencies: []
 references:
@@ -26,3 +28,9 @@ sbx 0.56 keeps a kit's block volumes (volume@1) after sbx rm: they belong to the
 - [ ] #3 A project's Info tab shows the volumes of its sandbox name; removing the project or its sandbox offers to remove them too
 - [ ] #4 doc UI describes both; the Claude sessions question is decided and noted in PAD-127
 <!-- AC:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+mise run capture:cli volumes (cli.sh phase_volumes): a probe kit with volume@1 (/home/agent/paddock-probe-data, 64Mi, 0700) on a throwaway shell sandbox; sbx volume ls (JSON and table) and sbx df --verbose --json before, running, stopped, after sbx rm, after a recreate with the same name (is the marker back?), before and after sbx volume rm; sbx ls and sbx inspect while running. sbx volume rm takes the table's first column as a guess (help captured beside it), with --force as a second try; the phase warns when a volume is left. Not run yet. fixtures.py does not sanitize these files yet: that comes with the parser.
+<!-- SECTION:NOTES:END -->

@@ -1,7 +1,7 @@
 #!/bin/bash
 #MISE description="Capture sbx and llmman CLI output on the operator's Mac, for fixtures (the M0 capture)"
 #USAGE arg "<phase>" help="readonly first, then lifecycle, models; v3 for sbx >= 0.51 kits and sbx env (PAD-73.1), kits for Paddock's own kits (PAD-73.2)" {
-#USAGE   choices "readonly" "lifecycle" "models" "v3" "kits" "mounts" "sessions-hostmount" "sessions-env" "ports"
+#USAGE   choices "readonly" "lifecycle" "models" "v3" "kits" "mounts" "sessions-hostmount" "sessions-env" "ports" "volumes"
 #USAGE }
 #USAGE arg "[parts]" help="kits only: a comma-separated choice of status, voice, browser, gateway, claude, opencode (all when left out)"
 # M0 CLI contract spike. Run on the operator's Mac, from the repo root.
@@ -12,6 +12,7 @@
 #   mise run capture:cli sessions-hostmount  # does a kit's host-mount@1 with --mount keep them in a folder on this Mac?
 #   mise run capture:cli sessions-env    # the same through sbx env: an overlay's kits and mounts: (PAD-130)
 #   mise run capture:cli ports       # sbx port publish, ls, unpublish, and a stopped sandbox's inactive ports (throwaway sandbox; PAD-163)
+#   mise run capture:cli volumes     # a kit's volume@1 (sbx 0.56): listed, kept after sbx rm, reattached, removed (throwaway sandbox; PAD-172)
 #   mise run capture:cli models      # enables sbx --model (asks), runs a tiny local model, probes llmman from inside
 #
 # Output goes to .tmp/captures/ (gitignored, outside the Swift package); throwaway projects to .tmp/capture-projects/.
@@ -497,6 +498,97 @@ YAML
   trap - EXIT
 }
 
+# ---------------------------------------------------------------- volumes
+
+# A mixin kit declaring volume@1: what sbx volume ls (JSON and table) and sbx df list for it while
+# the sandbox runs, after it stopped, after sbx rm (sbx 0.56 keeps a kit's block volume, which
+# belongs to the sandbox name), whether a sandbox created again with the same name gets the data
+# back, and what sbx volume rm takes and prints (PAD-172).
+phase_volumes() {
+  local dir="$TESTDIR/volumes" name="$RUN_ID-vol" kit vols v n
+  kit="$dir/kit/paddock-volume-probe"
+  log "will create sandbox $name (shell) with a probe kit that has a 64 MiB volume, remove and recreate it, then remove it and its volume"
+  confirm "Proceed?" || return 0
+  mkdir -p "$dir/project" "$kit"
+  echo "volumes" > "$dir/project/README.md"
+  cat > "$kit/paddock-volume-probe.yaml" <<'YAML'
+# syntax=docker/sandbox-kit:3
+schemaVersion: "3"
+kind: mixin
+version: "0.0.1"
+displayName: Paddock volume probe
+description: One persistent volume, to see how sbx lists and keeps it.
+provides: [paddock-volume-probe]
+
+capabilities:
+  - type: com.docker.sandbox/volume@1
+    config:
+      path: /home/agent/paddock-probe-data
+      size: 64Mi
+      mode: "0700"
+YAML
+  trap 'sbx rm --force "$RUN_ID-vol" >/dev/null 2>&1' EXIT
+  cap volumes-sbx-version json sbx version --json
+  cap volumes-kit-validate txt sbx kit validate "$kit"
+  cap help-sbx-volume txt sbx volume --help
+  for v in ls rm inspect; do cap "help-sbx-volume-$v" txt sbx volume "$v" --help; done
+
+  look() {
+    cap "volumes-$1-volume-ls" json sbx volume ls --json
+    cap "volumes-$1-volume-ls-plain" txt sbx volume ls
+    cap "volumes-$1-df" json sbx df --verbose --json
+  }
+  inside() {
+    # shellcheck disable=SC2016  # expanded inside the sandbox
+    cap "volumes-$1-inside" txt sbx exec "$name" /bin/sh -c \
+      'id; ls -lad /home/agent/paddock-probe-data 2>&1; df -h /home/agent/paddock-probe-data 2>&1; grep paddock-probe-data /proc/mounts 2>&1; echo "## marker"; cat /home/agent/paddock-probe-data/marker.txt 2>&1'
+  }
+
+  look before
+  log "1. create and start with the kit, write into the volume"
+  if ! cap volumes-create txt sbx create --name "$name" --kit "$kit" --no-progress shell "$dir/project"; then
+    warn "create failed; see volumes-create"
+    return 1
+  fi
+  cap volumes-run txt sbx run --detach --name "$name"
+  cap volumes-write txt sbx exec "$name" /bin/sh -c 'echo kept > /home/agent/paddock-probe-data/marker.txt && dd if=/dev/zero of=/home/agent/paddock-probe-data/fill bs=1048576 count=8 2>&1 && echo written'
+  inside running
+  look running
+  cap volumes-running-ls json sbx ls --json
+  cap volumes-running-inspect json sbx inspect "$name" --json
+
+  log "2. stopped"
+  cap volumes-stop txt sbx stop "$name"
+  look stopped
+
+  log "3. removed: is the volume kept?"
+  cap volumes-rm-1 json sbx rm --force --json "$name"
+  look removed
+
+  log "4. created again with the same name: is the data back?"
+  cap volumes-recreate txt sbx create --name "$name" --kit "$kit" --no-progress shell "$dir/project"
+  inside recreated
+  look recreated
+
+  log "5. removed, then sbx volume rm"
+  cap volumes-rm-2 json sbx rm --force --json "$name"
+  look before-volume-rm
+  # The first column of the table is taken as what sbx volume rm wants; the help above says.
+  vols=$(sbx volume ls 2>/dev/null < /dev/null | awk -v n="$name" 'index($0, n) { print $1 }')
+  n=0
+  for v in $vols; do
+    n=$((n + 1))
+    cap "volumes-volume-rm-$n" txt sbx volume rm "$v" ||
+      cap "volumes-volume-rm-$n-force" txt sbx volume rm --force "$v"
+  done
+  [ "$n" -gt 0 ] || warn "no volume of $name found in sbx volume ls"
+  look after-volume-rm
+  if sbx volume ls 2>/dev/null < /dev/null | grep -q "$name"; then
+    warn "a volume of $name is left: see sbx volume ls and help-sbx-volume-rm, and remove it by hand"
+  fi
+  trap - EXIT
+}
+
 # ---------------------------------------------------------------- sessions-env
 
 # What PAD-127 does with sbx create --mount, through sbx env as Paddock creates a project with an
@@ -957,6 +1049,7 @@ case "${1:-}" in
   ports) phase_ports ;;
   sessions-hostmount) phase_sessions_hostmount ;;
   sessions-env) phase_sessions_env ;;
-  *) echo "usage: $0 readonly|lifecycle|models|v3|kits [status,voice,browser,gateway,claude,opencode]|mounts|sessions-hostmount|sessions-env|ports"; exit 2 ;;
+  volumes) phase_volumes ;;
+  *) echo "usage: $0 readonly|lifecycle|models|v3|kits [status,voice,browser,gateway,claude,opencode]|mounts|sessions-hostmount|sessions-env|ports|volumes"; exit 2 ;;
 esac
 log "done. Fixtures in $FIX"
