@@ -283,8 +283,7 @@ def main():
             return m.group(1) + kits.setdefault(m.group(2), "kit-%d" % (len(kits) + 1)) + "-" + m.group(3)
         return name
 
-    if (RAW / "sbx-df.json").exists():
-        usage = load_json("sbx-df.json")
+    def clean_usage(usage):
         for c in usage["containers"]:
             c["name"] = s.name(c["name"])
         for v in usage["volumes"]:
@@ -292,9 +291,15 @@ def main():
             v["name"] = s.text(v["name"])
             for real, fake in s.names.items():
                 v["name"] = v["name"].replace(real.replace(".", "-"), fake)
+            # a name that is still not a sandbox's (a sandbox removed since) keeps only its shape
+            if v["name"].endswith("-docker") and not re.fullmatch(r"(project-[a-z]+|m0-\w+|sbx-kit-builder)-docker", v["name"]):
+                v["name"] = s.folders("/Users/operator/Projects/" + v["name"][:-len("-docker")]).rsplit("/", 1)[1] + "-docker"
         for i in usage["images"]:
             i["names"] = [clean_image(n) for n in i["names"]]
-        write("sbx/df.json", usage)
+        return usage
+
+    if (RAW / "sbx-df.json").exists():
+        write("sbx/df.json", clean_usage(load_json("sbx-df.json")))
     if (RAW / "sbx-template-prune-dry-json.json").exists():
         prune = load_json("sbx-template-prune-dry-json.json")
         for c in prune["candidates"]:
@@ -310,6 +315,22 @@ def main():
             if check["id"] == "host-processes":
                 check["detail"] = "\n".join(check["detail"].split("\n")[:2])
         write("sbx/diagnose.json", report)
+
+    # sbx volume (sbx 0.56, PAD-172, capture:cli volumes): a kit's volume while its sandbox runs,
+    # after sbx rm (kept), and gone after sbx volume rm; sbx df after sbx rm sizes it by name.
+    # Volume names are random (sandbox-volume-<hash>); the sandbox's is the probe's (m0<time>-vol).
+    def clean_volumes(volumes):
+        return [dict(v, sandbox_name=s.name(v["sandbox_name"])) for v in volumes]
+
+    for raw, rel in [("volumes-running-volume-ls.json", "sbx/volume-ls.json"),
+                     ("volumes-removed-volume-ls.json", "sbx/volume-ls-removed.json"),
+                     ("volumes-after-volume-rm-volume-ls.json", "sbx/volume-ls-empty.json")]:
+        if (RAW / raw).exists():
+            write(rel, clean_volumes(load_json(raw)))
+    if (RAW / "volumes-volume-rm.json").exists():
+        write("sbx/volume-rm.json", load_json("volumes-volume-rm.json"))
+    if (RAW / "volumes-removed-df.json").exists():
+        write("sbx/volume-df.json", clean_usage(load_json("volumes-removed-df.json")))
 
     # sbx port ls (PAD-163): a running sandbox's ports, and a stopped one's, kept but inactive
     for raw, rel in [("ports-published-port-ls.json", "sbx/port-ls.json"),

@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-16 20:43'
-updated_date: '2026-12-16 21:03'
+updated_date: '2026-12-16 21:06'
 labels: []
 dependencies: []
 references:
@@ -23,7 +23,7 @@ sbx 0.56 keeps a kit's block volumes (volume@1) after sbx rm: they belong to the
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Help and JSON output of sbx volume ls (empty and with a volume from a trial kit), sbx volume rm, and sbx df's volumes are captured on the Mac, sanitized, with decode tests
+- [x] #1 Help and JSON output of sbx volume ls (empty and with a volume from a trial kit), sbx volume rm, and sbx df's volumes are captured on the Mac, sanitized, with decode tests
 - [ ] #2 System > Volumes lists every volume with its sandbox name, project, size, and in-use state, and removes the selected ones after a confirmation (never one in use)
 - [ ] #3 A project's Info tab shows the volumes of its sandbox name; removing the project or its sandbox offers to remove them too
 - [ ] #4 doc UI describes both; the Claude sessions question is decided and noted in PAD-127
@@ -46,4 +46,6 @@ Second run of capture:cli volumes (2026-12-16, sbx 0.57), raw output in .tmp/cap
 AC 1: captured; fixtures and decode tests come with the parser (next step).
 
 Third run (2026-12-16): the probe kit with size "67108864" (bytes) and mode "0700" was created without the fallback. sbx volume ls --json then gives size "67108864" and mode "0700" as the kit wrote them (strings), the table the same; the folder is drwx------; the data came back after a recreate; sbx volume rm --force --json removed it and the list was empty. A size Paddock writes into a kit is in bytes, never Mi.
+
+Fixtures and model (2026-12-16): fixtures.py writes sbx/volume-ls.json (running, size and mode), volume-ls-removed.json, volume-ls-empty.json, volume-rm.json, volume-df.json (sbx df after sbx rm, cleaned as df.json; a -docker volume of a sandbox gone since becomes folder-N-docker); run with --only sbx/volume. SbxVolume (Codable, capacity in bytes from size), SbxDiskUsage.size(ofVolume:), SbxService.volumes(sandbox:) and removeVolumes(_:) (names checked against a fresh sbx volume ls: not listed or in use is refused before sbx is asked; SbxVolumeError). Tests in VolumesTests. doc SbxService has a Volumes row. Next: the System > Volumes page and the Info card (App, built on the Mac).
 <!-- SECTION:NOTES:END -->

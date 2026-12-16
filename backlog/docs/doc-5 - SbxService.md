@@ -3,7 +3,7 @@ id: doc-5
 title: SbxService
 type: specification
 created_date: '2026-10-25 15:55'
-updated_date: '2026-12-16 20:43'
+updated_date: '2026-12-16 21:06'
 ---
 Verified against sbx v0.49.2 help and output (M0).
 
@@ -20,6 +20,7 @@ Verified against sbx v0.49.2 help and output (M0).
 | Shell | `sbx exec -it N bash` (in the terminal pane) |
 | Ports | Publish with `-p` at **create time only** (ignored when re-attaching). Later (PAD-163): `sbx port publish N SPEC` and `sbx port unpublish N SPEC` (SPEC `[[HOST_IP:]HOST_PORT:]SANDBOX_PORT`; unpublish takes all three forms, an IPv6 address bare or in brackets; publishing what is published and unpublishing what is gone succeed), list with `sbx port ls N --json`: `[{host_ip, host_port, sandbox_port, protocol}]`. A sandbox that is not running keeps its ports with `inactive: true` and without what sbx chooses at the next start (the host port of one published without it, the host address of one on both loopbacks): `SbxPortList` reads them apart as `kept` (`SbxKeptPort`), and `sbx ls` does not list them. Binds loopback by default. |
 | Disk use, unused images | `sbx df --json`: `{summaries:[{type, total_count, active, size, reclaimable}], images:[{id, names[], size, shared_size, unique_size, containers, created_at}], containers[], volumes[]}`; `sbx template prune [--all] --dry-run --json`: `{candidates:[{id, name, created_at, updated_at}], removed, skipped}`; `sbx template prune [--all] --force` after the operator confirmed (PAD-165) |
+| Volumes | A kit's `volume@1` belongs to its sandbox name and outlives `sbx rm`; a sandbox created again with that name and kit gets it and its data back; sbx never removes one itself (sbx 0.56; `capture:cli volumes`, PAD-172). `sbx volume ls [--sandbox N] --json`: `[{name (sandbox-volume-<hash>), sandbox_name, path, size, mode, in_use, mounted}]`, `size` and `mode` as the kit wrote them, empty when unset (default 512 MiB); `in_use` while the sandbox exists, running or stopped. No byte size: `sbx df`'s `volumes` has it by name (`SbxDiskUsage.size(ofVolume:)`), along with volumes `sbx volume ls` does not list (`<sandbox>-docker`). `sbx volume rm --force --json NAME...`: `[{action, resource, name}]`; Paddock asks only for names a fresh `sbx volume ls` lists as not in use (`SbxService.removeVolumes`). `sbx volume inspect` is cloud-only. A kit size in `Mi` fails the create in sbx 0.57 ("invalid suffix"): bytes work. |
 | Diagnose | `sbx diagnose --json` (ids since sbx 0.54): `{version, checks:[{id, name, status (pass, warn, fail, skip), message, detail, hint}], summary:{pass, warn, fail, skip}}`; never `--upload` (PAD-166) |
 | Policy check | `sbx policy check network [--sandbox N] --json TARGET` (the rule since sbx 0.54; PAD-167): `{allowed, target, context ("global" or "sandbox:N"), rule}` when allowed; when denied `deny_kind` (`implicit`) and `reason` in place of `rule`, exit 1 with the report on stdout. A URL is reduced to host and port, a host without a port gets `:443`. `PolicyCheckTarget` refuses a target that is empty, has whitespace, or starts with a dash before it reaches argv. |
 | Stop / remove | `sbx stop N`, `sbx rm --force --json N` |

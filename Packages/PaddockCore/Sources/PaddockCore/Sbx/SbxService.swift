@@ -128,6 +128,24 @@ public actor SbxService {
         try await cli.query(SbxDiskUsage.self, ["df", "--json"])
     }
 
+    /// `sbx volume ls [--sandbox N] --json`: kit volumes, those of removed sandboxes too (PAD-172).
+    public func volumes(sandbox: String? = nil) async throws -> [SbxVolume] {
+        try await cli.query([SbxVolume].self, ["volume", "ls"] + (sandbox.map { ["--sandbox", $0] } ?? []) + ["--json"])
+    }
+
+    /// `sbx volume rm --force --json NAME...`, an operator action confirmed first. Each name is
+    /// checked against a fresh `sbx volume ls`: one sbx does not list, or that a sandbox still has,
+    /// is refused before sbx is asked, so nothing that is not a listed, unused volume reaches argv.
+    public func removeVolumes(_ names: [String]) async throws -> [SbxActionResult] {
+        guard !names.isEmpty else { return [] }
+        let listed = Dictionary(try await volumes().map { ($0.name, $0) }, uniquingKeysWith: { first, _ in first })
+        for name in names {
+            guard let volume = listed[name], !name.hasPrefix("-") else { throw SbxVolumeError.notListed(name) }
+            guard !volume.inUse else { throw SbxVolumeError.inUse(name, sandbox: volume.sandboxName) }
+        }
+        return try await cli.query([SbxActionResult].self, ["volume", "rm", "--force", "--json"] + names)
+    }
+
     /// `sbx template prune --dry-run --json`: what a prune would remove, removing nothing.
     public func templatePrunePreview(all: Bool) async throws -> SbxTemplatePrune {
         try await cli.query(SbxTemplatePrune.self, TemplateUsage.pruneArguments(all: all, dryRun: true))

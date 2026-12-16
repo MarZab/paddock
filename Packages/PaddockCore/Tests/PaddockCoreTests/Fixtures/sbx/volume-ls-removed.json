@@ -1,0 +1,11 @@
+[
+  {
+    "in_use": false,
+    "mode": "0700",
+    "mounted": false,
+    "name": "sandbox-volume-407d89648621542d92b9d0e394bbbb22e1dcccb6bfc1e9265dd3e22b3509dc5a",
+    "path": "/home/agent/paddock-probe-data",
+    "sandbox_name": "m0-vol",
+    "size": "67108864"
+  }
+]

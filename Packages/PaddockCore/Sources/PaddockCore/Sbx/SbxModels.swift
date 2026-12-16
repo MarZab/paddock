@@ -353,6 +353,78 @@ public struct SbxDiskUsage: Sendable, Equatable, Codable {
     public let images: [Image]
     public let containers: [Container]
     public let volumes: [Volume]
+
+    /// What a volume takes on disk, by its name (`sbx volume ls` has no byte size; PAD-172).
+    public func size(ofVolume name: String) -> Int64? {
+        volumes.first { $0.name == name }?.size
+    }
+}
+
+/// One entry of `sbx volume ls --json` (sbx 0.56; captured on 0.57.0 with `capture:cli volumes`, PAD-172):
+/// a kit's block volume (`volume@1`). It belongs to a sandbox name and outlives `sbx rm`: a sandbox
+/// created again with that name and kit gets it, and its data, back. sbx never removes one itself.
+/// What it takes on disk is in `sbx df`'s volumes, by name (`SbxDiskUsage.size(ofVolume:)`).
+public struct SbxVolume: Sendable, Equatable, Codable, Identifiable {
+    /// `sandbox-volume-<hash>`, what `sbx volume rm` takes.
+    public let name: String
+    /// The sandbox it belongs to, which may be gone.
+    public let sandboxName: String
+    /// Where the kit mounts it in the sandbox.
+    public let path: String
+    /// The size the kit asked for as written (bytes; sbx 0.57 refuses `64Mi`), empty when it gave
+    /// none: then sbx's default, 512 MiB.
+    public let size: String
+    /// The kit's octal mode as written (`0700`), empty when it gave none.
+    public let mode: String
+    /// A sandbox has it, running or stopped; false once that sandbox was removed.
+    public let inUse: Bool
+    public let mounted: Bool
+
+    public var id: String { name }
+
+    /// The capacity the kit asked for, in bytes; nil when it gave none or not as a whole number.
+    public var capacity: Int64? { Int64(size) }
+
+    public init(name: String, sandboxName: String, path: String, size: String, mode: String, inUse: Bool, mounted: Bool) {
+        self.name = name
+        self.sandboxName = sandboxName
+        self.path = path
+        self.size = size
+        self.mode = mode
+        self.inUse = inUse
+        self.mounted = mounted
+    }
+
+    enum CodingKeys: String, CodingKey {
+        case name, sandboxName, path, size, mode, inUse, mounted
+    }
+
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        name = try c.decode(String.self, forKey: .name)
+        sandboxName = try c.decode(String.self, forKey: .sandboxName)
+        path = try c.decode(String.self, forKey: .path)
+        // always there in the capture, empty when unset; a missing one means the same
+        size = try c.decodeIfPresent(String.self, forKey: .size) ?? ""
+        mode = try c.decodeIfPresent(String.self, forKey: .mode) ?? ""
+        inUse = try c.decode(Bool.self, forKey: .inUse)
+        mounted = try c.decodeIfPresent(Bool.self, forKey: .mounted) ?? false
+    }
+}
+
+/// Why Paddock did not ask sbx to remove a volume (PAD-172).
+public enum SbxVolumeError: Error, Equatable, CustomStringConvertible {
+    /// sbx does not list it (gone meanwhile, or not a name sbx gave).
+    case notListed(String)
+    /// A sandbox has it: sbx removes a volume only after its sandbox, and Paddock never asks.
+    case inUse(String, sandbox: String)
+
+    public var description: String {
+        switch self {
+        case .notListed(let name): "sbx does not list the volume \(name) any more"
+        case .inUse(let name, let sandbox): "the volume \(name) belongs to sandbox \(sandbox), which still exists"
+        }
+    }
 }
 
 /// `sbx template prune --dry-run --json` (sbx 0.55): the images a prune would remove. A prune that
