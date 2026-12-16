@@ -4,6 +4,7 @@ One line per change, newest first, grouped by the day of the version (yymmdd, as
 
 ## Unreleased
 
+- PAD-169 Reads go through sandboxd's socket again with sbx 0.57 (API 0.68).
 - PAD-168 Paddock needs sbx 0.56 or newer.
 - PAD-167 Network has Check Host: whether sbx allows a host, and by which rule.
 - PAD-163 A stopped sandbox's ports are listed as inactive; ports go through sbx port (sbx 0.54 and later).

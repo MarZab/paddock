@@ -61,7 +61,7 @@ final class FakeSandboxdTransport: SandboxdTransport, @unchecked Sendable {
 
 enum SandboxdFixture {
     /// The captured API versions: 0.42 in `sandboxd`, later ones in `sandboxd/<version>`.
-    static let apiVersions = ["0.42", "0.49", "0.58"]
+    static let apiVersions = ["0.42", "0.49", "0.58", "0.68"]
 
     static func folder(_ api: String) -> String { api == "0.42" ? "sandboxd" : "sandboxd/\(api)" }
 
@@ -109,7 +109,11 @@ struct SandboxdReadsTests {
         #expect(sandboxes == expected)
         #expect(!expected.isEmpty)
         if api != "0.42" {
-            #expect(sandboxes.contains { $0.mounts?.isEmpty == false } && sandboxes.contains { $0.ports?.isEmpty == false })
+            #expect(sandboxes.contains { $0.mounts?.isEmpty == false })
+        }
+        // the 0.68 capture (sbx 0.57) had no sandbox with a published port
+        if api == "0.49" || api == "0.58" {
+            #expect(sandboxes.contains { $0.ports?.isEmpty == false })
         }
     }
 

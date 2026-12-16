@@ -1,0 +1,2 @@
+{"action":"requested","prompt":{"created_at":"2026-12-16T21:28:08.235172+01:00","detail":"Protocol: TCP\nResource type: domain\nno matching allow rule (default deny)","id":"network:J2uDT6a1hslhEe0R0i-XK4F2ysimTSITaeIm6U5O6GU","options":[{"id":"allow","label":"Allow"},{"id":"dismiss","label":"Dismiss"}],"sandbox_name":"project-i","title":"host5.example.test:443"}}
+{"action":"synced"}

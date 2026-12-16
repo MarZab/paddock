@@ -1,0 +1,73 @@
+{
+  "allowed": [
+    {
+      "sandbox_id": "project-i",
+      "host": "api.github.com:443",
+      "proxy_type": "forward-bypass",
+      "count": 5,
+      "first_seen": "2026-12-16T21:28:40.780426+01:00",
+      "last_seen": "2026-12-16T21:33:34.711421+01:00"
+    },
+    {
+      "sandbox_id": "project-i",
+      "host": "api.anthropic.com:443",
+      "proxy_type": "forward",
+      "count": 15,
+      "first_seen": "2026-12-16T21:28:08.278956+01:00",
+      "last_seen": "2026-12-16T21:32:15.033589+01:00"
+    },
+    {
+      "sandbox_id": "project-i",
+      "host": "downloads.claude.ai:443",
+      "proxy_type": "forward-bypass",
+      "count": 2,
+      "first_seen": "2026-12-16T21:28:18.576332+01:00",
+      "last_seen": "2026-12-16T21:30:29.201592+01:00"
+    },
+    {
+      "sandbox_id": "project-i",
+      "host": "host4.example.test:80",
+      "proxy_type": "forward",
+      "rule": "<daemon-managed alias>",
+      "count": 3,
+      "first_seen": "2026-12-16T21:28:08.701388+01:00",
+      "last_seen": "2026-12-16T21:28:09.721611+01:00"
+    },
+    {
+      "sandbox_id": "project-i",
+      "host": "mcp-proxy.anthropic.com:443",
+      "proxy_type": "forward",
+      "count": 1,
+      "first_seen": "2026-12-16T21:28:09.04694+01:00",
+      "last_seen": "2026-12-16T21:28:09.04694+01:00"
+    },
+    {
+      "sandbox_id": "project-i",
+      "host": "dhi.io:80",
+      "proxy_type": "forward",
+      "count": 1,
+      "first_seen": "2026-12-16T21:28:08.202754+01:00",
+      "last_seen": "2026-12-16T21:28:08.202754+01:00"
+    },
+    {
+      "sandbox_id": "project-i",
+      "host": "deb.debian.org:80",
+      "proxy_type": "forward",
+      "count": 1,
+      "first_seen": "2026-12-16T21:28:08.189749+01:00",
+      "last_seen": "2026-12-16T21:28:08.189749+01:00"
+    }
+  ],
+  "blocked": [
+    {
+      "sandbox_id": "project-i",
+      "host": "host5.example.test:443",
+      "proxy_type": "forward",
+      "rule": "no applicable policies for op(action=net:connect:tcp, resource=net:domain:host5.example.test:443)",
+      "reason": "No matching allow rule (default deny)",
+      "count": 16,
+      "first_seen": "2026-12-16T21:28:08.235228+01:00",
+      "last_seen": "2026-12-16T21:33:49.667447+01:00"
+    }
+  ]
+}
