@@ -611,7 +611,7 @@
       "com.docker.sdk.lang": "go",
       "docker/sandbox": "true"
     },
-    "last_used_at": "2026-12-16T20:28:08.873001Z",
+    "last_used_at": "2026-12-16T20:34:10.607865Z",
     "mounts": {
       "/home/agent/.claude/projects": "/Users/operator/.local/share/project-i/sessions/project-i/claude"
     },

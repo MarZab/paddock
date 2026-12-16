@@ -158,7 +158,7 @@
     "id": "2f51e3ab-85c9-4123-87ff-8e6d6a6bfbf6",
     "agent": "claude",
     "status": "running",
-    "last_used_at": "2026-12-16T20:28:08.873001Z",
+    "last_used_at": "2026-12-16T20:34:10.607865Z",
     "mounts": [
       "/Users/operator/Projects/project-i:/Users/operator/Projects/project-i",
       "/Users/operator/Library/Logs/Paddock:/Users/operator/Library/Logs/Paddock:ro",

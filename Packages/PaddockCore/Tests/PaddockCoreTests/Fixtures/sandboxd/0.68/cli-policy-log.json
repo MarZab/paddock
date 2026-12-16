@@ -2,6 +2,39 @@
   "allowed": [
     {
       "sandbox_id": "project-i",
+      "host": "api.anthropic.com:443",
+      "proxy_type": "forward",
+      "count": 17,
+      "first_seen": "2026-12-16T21:28:08.278956+01:00",
+      "last_seen": "2026-12-16T21:40:24.11147+01:00"
+    },
+    {
+      "sandbox_id": "project-i",
+      "host": "raw.githubusercontent.com:443",
+      "proxy_type": "forward-bypass",
+      "count": 1,
+      "first_seen": "2026-12-16T21:40:18.577331+01:00",
+      "last_seen": "2026-12-16T21:40:18.577331+01:00"
+    },
+    {
+      "sandbox_id": "project-i",
+      "host": "host4.example.test:80",
+      "proxy_type": "forward",
+      "rule": "<daemon-managed alias>",
+      "count": 4,
+      "first_seen": "2026-12-16T21:28:08.701388+01:00",
+      "last_seen": "2026-12-16T21:39:54.112431+01:00"
+    },
+    {
+      "sandbox_id": "project-i",
+      "host": "github.com:22",
+      "proxy_type": "transparent",
+      "count": 1,
+      "first_seen": "2026-12-16T21:38:01.985694+01:00",
+      "last_seen": "2026-12-16T21:38:01.985694+01:00"
+    },
+    {
+      "sandbox_id": "project-i",
       "host": "api.github.com:443",
       "proxy_type": "forward-bypass",
       "count": 5,
@@ -10,28 +43,11 @@
     },
     {
       "sandbox_id": "project-i",
-      "host": "api.anthropic.com:443",
-      "proxy_type": "forward",
-      "count": 15,
-      "first_seen": "2026-12-16T21:28:08.278956+01:00",
-      "last_seen": "2026-12-16T21:32:15.033589+01:00"
-    },
-    {
-      "sandbox_id": "project-i",
       "host": "downloads.claude.ai:443",
       "proxy_type": "forward-bypass",
       "count": 2,
       "first_seen": "2026-12-16T21:28:18.576332+01:00",
       "last_seen": "2026-12-16T21:30:29.201592+01:00"
-    },
-    {
-      "sandbox_id": "project-i",
-      "host": "host4.example.test:80",
-      "proxy_type": "forward",
-      "rule": "<daemon-managed alias>",
-      "count": 3,
-      "first_seen": "2026-12-16T21:28:08.701388+01:00",
-      "last_seen": "2026-12-16T21:28:09.721611+01:00"
     },
     {
       "sandbox_id": "project-i",
@@ -65,9 +81,9 @@
       "proxy_type": "forward",
       "rule": "no applicable policies for op(action=net:connect:tcp, resource=net:domain:host5.example.test:443)",
       "reason": "No matching allow rule (default deny)",
-      "count": 16,
+      "count": 42,
       "first_seen": "2026-12-16T21:28:08.235228+01:00",
-      "last_seen": "2026-12-16T21:33:49.667447+01:00"
+      "last_seen": "2026-12-16T21:44:31.229792+01:00"
     }
   ]
 }
