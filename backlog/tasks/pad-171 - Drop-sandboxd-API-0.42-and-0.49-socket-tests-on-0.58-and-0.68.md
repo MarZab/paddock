@@ -5,7 +5,7 @@ status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-16 20:41'
-updated_date: '2026-12-16 20:49'
+updated_date: '2026-12-16 21:42'
 labels: []
 dependencies: []
 references:
@@ -37,6 +37,8 @@ Paddock requires sbx 0.56 (PAD-168), whose sandboxd API is past 0.58, so API 0.4
 capture:socket proxy --scenario (socket.py) drives the events capture: during sbx events it creates and starts paddock-capture-events (shell, a folder in .tmp/capture-projects), curls api.github.com twice and example.org once, reads sbx policy log, then stops the stream and removes the sandbox. Not run yet: run mise run capture:socket proxy --swap --scenario --no-tui, then mise run capture:fixtures --only sandboxd/0.68.
 
 2026-12-16: capture:socket proxy --swap --scenario --no-tui ran on the Mac (sbx 0.57): 200, 200, 403, sandbox removed. sandboxd/0.68's events stream has, after sync, the sandbox created, started, its ports, api.github.com allowed twice, and a blocked host; the log read after them is policy-network-log-later. LiveActivityTests run on it; the last 0.42 fixtures are gone.
+
+a9f639f committed tools/tasks/capture/__pycache__/socket.cpython-314.pyc by mistake; removed from git, and .gitignore now ignores __pycache__/ and *.pyc.
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary
