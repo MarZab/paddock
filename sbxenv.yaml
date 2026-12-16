@@ -1,5 +1,5 @@
 # This project's sandbox, as an sbx environment file (https://docs.docker.com/ai/sandboxes/configuration/environment-files/).
-# Run it with `sbx env run` in this folder (sbx 0.51 or later).
+# Run it with `sbx env run` in this folder (sbx 0.56 or later).
 schemaVersion: "1"
 name: "paddock"
 agent: "claude"

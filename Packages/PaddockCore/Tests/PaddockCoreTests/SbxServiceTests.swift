@@ -10,7 +10,7 @@ struct SbxServiceTests {
         let runner = FakeRunner()
         runner.respond(to: ["version", "--json"], with: try Fixture.sbxVersion())
         let version = try await SbxService(runner: runner, sbx: sbx).checkedVersion()
-        #expect(version.client.version == "v0.56.0")
+        #expect(version.client.version == "v0.57.0")
     }
 
     // MARK: - sbx diagnose (PAD-166)
@@ -26,6 +26,16 @@ struct SbxServiceTests {
         #expect(report.checks.first { $0.id == "disk-space" }?.detail.contains("free of") == true)
         // within a status, sbx's order
         #expect(report.sorted.filter { $0.status == .pass }.map(\.id) == report.checks.filter { $0.status == .pass }.map(\.id))
+    }
+
+    /// sbx 0.56 added a check for running as root (PAD-168); 0.57's report has it, all passed.
+    @Test func diagnosis057HasTheRootCheck() async throws {
+        let runner = FakeRunner()
+        runner.respond(to: ["diagnose", "--json"], with: try Fixture.data("sbx", "diagnose-0.57.json"))
+        let report = try await SbxService(runner: runner, sbx: sbx).diagnose()
+        #expect(report.checks.count == 21 && report.checks.contains { $0.id == "root-user" && $0.status == .pass })
+        #expect(report.summary == .init(pass: 18, warn: 0, fail: 0, skip: 3))
+        #expect(report.sorted.last?.status == .skip)
     }
 
     @Test func aDiagnosisWithAFailedCheckIsReadWhateverTheExitCode() async throws {

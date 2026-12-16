@@ -27,6 +27,31 @@ struct SbxModelsTests {
         #expect(sandboxes[0].lastUsedAt != nil)
     }
 
+    // MARK: - sbx 0.57 (PAD-168): new fields Paddock does not use yet decode and are ignored
+
+    @Test func version057() throws {
+        let version = try Fixture.decode(SbxVersion.self, "sbx", "version-0.57.json")
+        #expect(version.client.version == "v0.57.0")
+        #expect(version.server.apiVersion == "0.68.0")
+        #expect(version.isServerRunning)
+    }
+
+    @Test func daemonStatus057WithItsUpdateState() throws {
+        let status = try Fixture.decode(SbxDaemonStatus.self, "sbx", "daemon-status-0.57.json")
+        #expect(status.status == "running")
+        #expect(status.socket.hasSuffix("sandboxd.sock"))
+    }
+
+    @Test func sandboxList057WithEffectiveWorkingDirAndResources() throws {
+        let sandboxes = try Fixture.decode([SbxSandbox].self, "sbx", "ls-0.57.json")
+        #expect(sandboxes.count == 13)
+        #expect(sandboxes.filter(\.isRunning).count == 1)
+        #expect(sandboxes.allSatisfy { $0.createdAt != nil })
+        // sbx's own sbx-kit-builder still lists no workspaces and no mounts (PAD-134)
+        #expect(sandboxes.filter { $0.workspaces.isEmpty }.map(\.name) == ["project-l"])
+        #expect(sandboxes.filter { $0.mounts?.isEmpty != false }.map(\.name) == ["project-l"])
+    }
+
     @Test func sandboxListWithPorts() throws {
         let sandboxes = try Fixture.decode([SbxSandbox].self, "sbx", "ls-ports.json")
         #expect(sandboxes.map(\.name) == ["paddock-project-a", "paddock-project-b", "project-c"])

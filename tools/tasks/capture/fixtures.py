@@ -94,6 +94,21 @@ class Sanitizer:
             value = value.replace(real, fake)
         return value
 
+    def folders(self, value):
+        """`text`, then every folder name under ~/Projects that is not a sandbox's becomes
+        `folder-N`: a mount names the operator's own folders (PAD-168)."""
+        if not hasattr(self, "folder_names"):
+            self.folder_names = {}
+
+        def one(part):
+            if re.fullmatch(r"project-[a-z]+|m0-\w+|sbxenv\.yaml", part):
+                return part
+            return self.folder_names.setdefault(part, "folder-%d" % (len(self.folder_names) + 1))
+
+        def path(m):
+            return "/Users/operator/Projects/" + "/".join(one(x) for x in m.group(1).split("/"))
+        return re.sub(r"/Users/operator/Projects/([^:\"]+)", path, self.text(value))
+
 
 def write(rel, data, ndjson=False):
     if ONLY and ONLY not in rel:
@@ -123,12 +138,20 @@ def main():
     for sb in sandboxes:
         sb["name"] = s.name(sb["name"])
         sb["agent"] = sb["agent"] if sb["agent"] in ("claude", "codex", "shell", "opencode") else "claude"
+        workspace = (sb.get("workspaces") or [""])[0].split(":")[0]
         # sbx's own sbx-kit-builder has no workspaces (PAD-134); the fixture keeps that shape
         if "workspaces" in sb:
             sb["workspaces"] = ["/Users/operator/Projects/" + sb["name"] for _ in sb["workspaces"]]
+        # sbx 0.57: where new processes start; inside the workspace keeps its place there, anything
+        # else (a folder of its own name) becomes the workspace (PAD-168)
+        if sb.get("effective_working_dir"):
+            here = sb["effective_working_dir"]
+            inside = workspace and (here == workspace or here.startswith(workspace + "/"))
+            sb["effective_working_dir"] = ("/Users/operator/Projects/" + sb["name"]
+                                           + (here[len(workspace):] if inside else ""))
         # sbx 0.51 and later list every mount, with the real folders in it
         if "mounts" in sb:
-            sb["mounts"] = [s.text(m) for m in sb["mounts"]]
+            sb["mounts"] = [s.folders(m) for m in sb["mounts"]]
     write("sbx/ls.json", sandboxes)
 
     write("sbx/version.json", load_json("sbx-version.json"))
@@ -391,7 +414,8 @@ def sandboxd_fixtures(s, clean_rule, clean_log, clean_approval):
         for raw, name in roots:
             if path == raw or path.startswith(raw + "/"):
                 return "/Users/operator/Projects/" + name + path[len(raw):]
-        return s.text(path)
+        # an extra folder outside every workspace keeps no folder name of its own (PAD-168)
+        return s.folders(path)
 
     def clean_spec(spec):
         """`path`, `path:ro`, or `host:target[:ro]` (sbx ls mounts)."""
@@ -440,6 +464,9 @@ def sandboxd_fixtures(s, clean_rule, clean_log, clean_approval):
             sb["workspaces"] = [clean_spec(w) for w in sb["workspaces"]]
         if "mounts" in sb:
             sb["mounts"] = [clean_spec(m) for m in sb["mounts"]]
+        # sbx 0.57 (PAD-168)
+        if sb.get("effective_working_dir"):
+            sb["effective_working_dir"] = clean_path(sb["effective_working_dir"])
         return sb
 
     def clean_hosts(log):

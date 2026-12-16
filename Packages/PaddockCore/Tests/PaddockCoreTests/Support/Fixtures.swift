@@ -14,11 +14,11 @@ enum Fixture {
         try JSONCoding.decode(type, from: data(directory, name))
     }
 
-    /// `sbx version --json` of an sbx Paddock accepts: the captured 0.55.0 output (`sbx/version-0.55.json`)
-    /// as `version`. No 0.56 or later output is captured yet (PAD-168); the shape is the same.
-    static func sbxVersion(_ version: String = "v0.56.0") throws -> Data {
-        let text = String(decoding: try data("sbx", "version-0.55.json"), as: UTF8.self)
-        return Data(text.replacingOccurrences(of: "v0.55.0", with: version).utf8)
+    /// `sbx version --json` of an sbx Paddock accepts: the captured 0.57.0 output (`sbx/version-0.57.json`),
+    /// as another `version` when one is given (PAD-168).
+    static func sbxVersion(_ version: String = "v0.57.0") throws -> Data {
+        let text = String(decoding: try data("sbx", "version-0.57.json"), as: UTF8.self)
+        return Data(text.replacingOccurrences(of: "v0.57.0", with: version).utf8)
     }
 }
 
