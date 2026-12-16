@@ -505,11 +505,12 @@ YAML
 # belongs to the sandbox name), whether a sandbox created again with the same name gets the data
 # back, and what sbx volume rm takes and prints (PAD-172).
 phase_volumes() {
-  local dir="$TESTDIR/volumes" name="$RUN_ID-vol" kit vols v n
+  local dir="$TESTDIR/volumes" name="$RUN_ID-vol" kit plain vols
   kit="$dir/kit/paddock-volume-probe"
+  plain="$dir/kit/paddock-volume-plain"
   log "will create sandbox $name (shell) with a probe kit that has a 64 MiB volume, remove and recreate it, then remove it and its volume"
   confirm "Proceed?" || return 0
-  mkdir -p "$dir/project" "$kit"
+  mkdir -p "$dir/project" "$kit" "$plain"
   echo "volumes" > "$dir/project/README.md"
   cat > "$kit/paddock-volume-probe.yaml" <<'YAML'
 # syntax=docker/sandbox-kit:3
@@ -526,6 +527,21 @@ capabilities:
       path: /home/agent/paddock-probe-data
       size: 64Mi
       mode: "0700"
+YAML
+  # the same with path only, as the 0.51 sessions probe that sbx created (tried when the first fails)
+  cat > "$plain/paddock-volume-plain.yaml" <<'YAML'
+# syntax=docker/sandbox-kit:3
+schemaVersion: "3"
+kind: mixin
+version: "0.0.1"
+displayName: Paddock volume probe, path only
+description: One persistent volume with sbx's default size and mode.
+provides: [paddock-volume-plain]
+
+capabilities:
+  - type: com.docker.sandbox/volume@1
+    config:
+      path: /home/agent/paddock-probe-data
 YAML
   trap 'sbx rm --force "$RUN_ID-vol" >/dev/null 2>&1' EXIT
   cap volumes-sbx-version json sbx version --json
@@ -547,8 +563,16 @@ YAML
   look before
   log "1. create and start with the kit, write into the volume"
   if ! cap volumes-create txt sbx create --name "$name" --kit "$kit" --no-progress shell "$dir/project"; then
-    warn "create failed; see volumes-create"
-    return 1
+    # "failed to run sandbox container" says nothing more: the daemon's log does
+    cap volumes-create-daemon-log txt sbx daemon logs --tail 300
+    sbx rm --force "$name" >/dev/null 2>&1 < /dev/null
+    warn "create with size and mode failed; trying the kit with path only"
+    kit="$plain"
+    if ! cap volumes-create-plain txt sbx create --name "$name" --kit "$kit" --no-progress shell "$dir/project"; then
+      cap volumes-create-plain-daemon-log txt sbx daemon logs --tail 300
+      warn "create failed with both kits; see volumes-create*.stderr and volumes-create*-daemon-log.txt"
+      return 1
+    fi
   fi
   cap volumes-run txt sbx run --detach --name "$name"
   cap volumes-write txt sbx exec "$name" /bin/sh -c 'echo kept > /home/agent/paddock-probe-data/marker.txt && dd if=/dev/zero of=/home/agent/paddock-probe-data/fill bs=1048576 count=8 2>&1 && echo written'
@@ -573,18 +597,20 @@ YAML
   log "5. removed, then sbx volume rm"
   cap volumes-rm-2 json sbx rm --force --json "$name"
   look before-volume-rm
-  # The first column of the table is taken as what sbx volume rm wants; the help above says.
-  vols=$(sbx volume ls 2>/dev/null < /dev/null | awk -v n="$name" 'index($0, n) { print $1 }')
-  n=0
-  for v in $vols; do
-    n=$((n + 1))
-    cap "volumes-volume-rm-$n" txt sbx volume rm "$v" ||
-      cap "volumes-volume-rm-$n-force" txt sbx volume rm --force "$v"
-  done
-  [ "$n" -gt 0 ] || warn "no volume of $name found in sbx volume ls"
+  cap volumes-volume-ls-sandbox json sbx volume ls --sandbox "$name" --json
+  # names as sbx volume rm takes them (its help: sbx volume rm $(sbx volume ls -q --sandbox NAME))
+  vols=$(sbx volume ls -q --sandbox "$name" 2>/dev/null < /dev/null)
+  if [ -n "$vols" ]; then
+    # shellcheck disable=SC2086  # one argument per name
+    cap volumes-volume-inspect json sbx volume inspect --json $vols
+    # shellcheck disable=SC2086
+    cap volumes-volume-rm json sbx volume rm --force --json $vols
+  else
+    warn "no volume of $name in sbx volume ls"
+  fi
   look after-volume-rm
-  if sbx volume ls 2>/dev/null < /dev/null | grep -q "$name"; then
-    warn "a volume of $name is left: see sbx volume ls and help-sbx-volume-rm, and remove it by hand"
+  if [ -n "$(sbx volume ls -q --sandbox "$name" 2>/dev/null < /dev/null)" ]; then
+    warn "a volume of $name is left: sbx volume rm --force \$(sbx volume ls -q --sandbox $name)"
   fi
   trap - EXIT
 }
