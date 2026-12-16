@@ -4,7 +4,7 @@ title: 'Add a volume to a project: volume@1 in its own kit, then recreate'
 status: In Progress
 assignee: []
 created_date: '2026-12-16 21:35'
-updated_date: '2026-12-16 21:37'
+updated_date: '2026-12-16 21:42'
 labels:
   - app
   - sbx
@@ -41,4 +41,6 @@ capture:cli volume-changes ran (2026-12-16, sbx 0.57), raw output volc-* in .tmp
 - The first path brought back: the same volume and its data return (mounted true again).
 - sbx volume rm --force --json removed both after sbx rm.
 Open: whether sbx volume rm removes an in_use, unmounted volume while the sandbox exists (needed to drop a volume from the kit without removing the sandbox).
+
+volume-changes gains 4b (sbx volume rm on vol-b, not in the kit, while the sandbox exists and runs; without --force, then with) and 5b (sbx volume rm without --force on vol-a, mounted in the running sandbox). Not yet run.
 <!-- SECTION:NOTES:END -->

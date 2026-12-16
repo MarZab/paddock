@@ -510,9 +510,9 @@ YAML
 # made at sbx create or at the first run; what a changed size and mode, a changed path, a dropped
 # volume, and one brought back do to the volumes sbx keeps and to their data.
 phase_volume_changes() {
-  local dir="$TESTDIR/volume-changes" name="$RUN_ID-volc" kit vols
+  local dir="$TESTDIR/volume-changes" name="$RUN_ID-volc" kit vols vol
   kit="$dir/kit/paddock-volume-change"
-  log "will create sandbox $name (shell) five times with one kit whose volume changes, then remove it and its volumes"
+  log "will create sandbox $name (shell) five times with one kit whose volume changes, try sbx volume rm while it exists, then remove it and its volumes"
   confirm "Proceed?" || return 0
   mkdir -p "$dir/project" "$kit"
   echo "volume changes" > "$dir/project/README.md"
@@ -541,6 +541,11 @@ phase_volume_changes() {
     # shellcheck disable=SC2016  # expanded inside the sandbox
     cap "volc-$1-inside" txt sbx exec "$name" /bin/sh -c \
       'for d in /home/agent/vol-a /home/agent/vol-b; do echo "## $d"; ls -lad "$d" 2>&1; df -h "$d" 2>&1 | tail -1; grep " $d " /proc/mounts 2>&1; cat "$d/marker.txt" 2>&1; done'
+  }
+  # volume_at PATH: the name of this sandbox's volume at PATH (for the probe only: Paddock reads JSON)
+  volume_at() {
+    sbx volume ls --sandbox "$name" --json 2>/dev/null < /dev/null \
+      | /usr/bin/python3 -I -c 'import json,sys; print(next((v["name"] for v in json.load(sys.stdin) if v["path"]==sys.argv[1]), ""))' "$1"
   }
   create() {
     cap "volc-$1-create" txt sbx create --name "$name" --kit "$kit" --no-progress shell "$dir/project"
@@ -583,11 +588,31 @@ phase_volume_changes() {
   inside 4
   look 4
 
+  log "4b. sbx volume rm on vol-b, not in the kit, while the sandbox exists (and runs)"
+  cap volc-4b-ls json sbx ls --json
+  vol=$(volume_at /home/agent/vol-b)
+  if [ -n "$vol" ]; then
+    if ! cap volc-4b-volume-rm json sbx volume rm --json "$vol"; then
+      cap volc-4b-volume-rm-force json sbx volume rm --force --json "$vol"
+    fi
+  else
+    warn "no volume at /home/agent/vol-b in sbx volume ls"
+  fi
+  look 4b
+
   log "5. vol-a again: is its data back?"
   kitfile 5 /home/agent/vol-a 67108864
   again 5
   inside 5
   look 5
+
+  log "5b. sbx volume rm (no --force) on vol-a, mounted in the running sandbox: does sbx refuse?"
+  vol=$(volume_at /home/agent/vol-a)
+  if [ -n "$vol" ]; then
+    cap volc-5b-volume-rm json sbx volume rm --json "$vol"
+    inside 5b
+    look 5b
+  fi
 
   log "6. removed, then its volumes"
   cap volc-6-rm json sbx rm --force --json "$name"
