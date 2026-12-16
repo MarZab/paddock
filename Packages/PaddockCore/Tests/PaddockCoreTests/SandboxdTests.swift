@@ -66,10 +66,6 @@ enum SandboxdFixture {
     static let latest = "0.68"
     /// Its `/daemon/health` `api_version`.
     static let latestHealth = "0.68.0"
-    /// The events stream with live events after its replay: 0.42's (sbx 0.49), the only capture
-    /// with them, until PAD-171 replaces it. The events' shape did not change since.
-    static let eventsFolder = "sandboxd"
-
     static func folder(_ api: String = latest) -> String { "sandboxd/\(api)" }
 
     static func lines(_ name: String, api: String = latest) throws -> [String] {

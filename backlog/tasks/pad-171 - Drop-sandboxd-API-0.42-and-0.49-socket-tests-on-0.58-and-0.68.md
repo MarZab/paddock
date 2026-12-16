@@ -1,11 +1,11 @@
 ---
 id: PAD-171
 title: 'Drop sandboxd API 0.42 and 0.49: socket tests on 0.58 and 0.68'
-status: In Progress
+status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-16 20:41'
-updated_date: '2026-12-16 20:47'
+updated_date: '2026-12-16 20:49'
 labels: []
 dependencies: []
 references:
@@ -25,7 +25,7 @@ Paddock requires sbx 0.56 (PAD-168), whose sandboxd API is past 0.58, so API 0.4
 - [x] #1 SandboxdReads.supportedAPIVersions is 0.58 and 0.68; 0.42 and 0.49 are refused as unsupported
 - [x] #2 Socket tests (SandboxdTests, FallbackSbxReads, approvals, UnixSocketTransport) use the 0.58 and 0.68 fixtures; sandboxd/0.49 and every 0.42 fixture except the events stream are gone
 - [x] #3 fixtures.py writes the events stream for every API version
-- [ ] #4 The events-stream tests use a capture from API 0.68 or later, and the last 0.42 fixtures are gone
+- [x] #4 The events-stream tests use a capture from API 0.68 or later, and the last 0.42 fixtures are gone
 - [x] #5 mise run test and lint pass; doc SbxService names the versions
 <!-- AC:END -->
 
@@ -35,4 +35,12 @@ Paddock requires sbx 0.56 (PAD-168), whose sandboxd API is past 0.58, so API 0.4
 2026-12-16: supportedAPIVersions 0.58 and 0.68. SandboxdFixture defaults to 0.68 (latest); every socket test runs on 0.58 and 0.68 or the latest; 0.42 and 0.49 health answers are refused in a test. sandboxd/0.49 and the 0.42 answers are gone; left in sandboxd/: events.ndjson, events-more.ndjson, policy-network-log-later.json, cli-policy-log.json, used only by LiveActivityTests (SandboxdFixture.eventsFolder). fixtures.py writes the events stream for every API and cuts it after sync when sbx events started after the last log read (the 0.68 capture: replay only, no live events). Open: AC 4, needs a capture with live events.
 
 capture:socket proxy --scenario (socket.py) drives the events capture: during sbx events it creates and starts paddock-capture-events (shell, a folder in .tmp/capture-projects), curls api.github.com twice and example.org once, reads sbx policy log, then stops the stream and removes the sandbox. Not run yet: run mise run capture:socket proxy --swap --scenario --no-tui, then mise run capture:fixtures --only sandboxd/0.68.
+
+2026-12-16: capture:socket proxy --swap --scenario --no-tui ran on the Mac (sbx 0.57): 200, 200, 403, sandbox removed. sandboxd/0.68's events stream has, after sync, the sandbox created, started, its ports, api.github.com allowed twice, and a blocked host; the log read after them is policy-network-log-later. LiveActivityTests run on it; the last 0.42 fixtures are gone.
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+SandboxdReads accepts only sandboxd APIs 0.58 and 0.68 (sbx 0.55 and 0.57); 0.42 and 0.49 are refused, and their fixtures are gone. Every socket test, the events-stream ones included, runs on the 0.58 and 0.68 captures. capture:socket proxy --scenario makes the events capture repeatable (a throwaway sandbox created, started, and online while sbx events runs), and fixtures.py writes and splits the stream for every API version. Tests and lint pass.
+<!-- SECTION:FINAL_SUMMARY:END -->

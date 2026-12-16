@@ -3,9 +3,8 @@ import Testing
 @testable import PaddockCore
 
 private func events(_ name: String) throws -> [SbxEvent] {
-    // the 0.42 stream until PAD-171 has a newer one with live events
-    try String(decoding: Fixture.data(SandboxdFixture.eventsFolder, name), as: UTF8.self).split(separator: "\n")
-        .compactMap { try SbxEventDecoder.decode(line: String($0)) }
+    // `capture:socket proxy --scenario`: a sandbox created and started, and going online, after the replay (PAD-171)
+    try SandboxdFixture.lines(name).compactMap { try SbxEventDecoder.decode(line: $0) }
 }
 
 /// Entries in one order, since the log's order is sbx's and the events' order is theirs.
@@ -25,7 +24,7 @@ struct NetworkLogEventsTests {
     @Test func theReplayIsTheLog() async throws {
         let all = try events("events.ndjson")
         let replay = Array(all.prefix { !$0.isSyncComplete })
-        let expected = try Fixture.decode(SbxPolicyLog.self, SandboxdFixture.eventsFolder, "cli-policy-log.json")
+        let expected = try Fixture.decode(SbxPolicyLog.self, SandboxdFixture.folder(), "cli-policy-log.json")
         #expect(sorted(log(from: replay)) == sorted(expected))
         #expect(log(from: replay).activity == expected.activity)
     }
@@ -33,7 +32,7 @@ struct NetworkLogEventsTests {
     /// The live events after the replay, up to the moment sbx read the log again, give that log.
     @Test func liveEventsKeepItCurrent() async throws {
         let transport = FakeSandboxdTransport()
-        transport.respond(to: "/policy/network/log", with: try Fixture.data(SandboxdFixture.eventsFolder, "policy-network-log-later.json"))
+        transport.respond(to: "/policy/network/log", with: try Fixture.data(SandboxdFixture.folder(), "policy-network-log-later.json"))
         let expected = try await SandboxdReads(transport: transport).policyLog(sandbox: nil)
         let built = log(from: try events("events.ndjson"))
         #expect(sorted(built) == sorted(expected))
