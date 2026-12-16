@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-06 17:09'
-updated_date: '2026-12-06 17:11'
+updated_date: '2026-12-16 21:28'
 labels: []
 dependencies:
   - PAD-164
@@ -31,4 +31,6 @@ sbx 0.54 gave `sbx diagnose --format json` a stable `id` per check. It checks wh
 
 <!-- SECTION:NOTES:BEGIN -->
 2026-12-06: model, service, tests, page (App/DiagnoseView.swift, a new file: mise run generate before the build), doc and changelog written; tests and lint pass in the sandbox. The app was not built there. Left for the Mac: build, open System > Diagnose, and check AC 1 and 2.
+
+Diagnose moved out of the sidebar into the System menu (Diagnose sbx, next to Processes; AppModel.showDiagnose), the operator's choice (2026-12-16): the page is unchanged and opens in the main window.
 <!-- SECTION:NOTES:END -->

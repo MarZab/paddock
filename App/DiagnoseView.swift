@@ -1,7 +1,7 @@
 import PaddockCore
 import SwiftUI
 
-/// The sidebar's System > Diagnose page (backlog doc UI, Diagnose): `sbx diagnose`'s checks of sbx's
+/// The Diagnose page, opened from the System menu's Diagnose sbx (backlog doc UI, Diagnose): `sbx diagnose`'s checks of sbx's
 /// own installation in a table, the failed and warned ones first. Read-only: Paddock runs the
 /// checks and shows them, and never uploads a report.
 struct DiagnoseView: View {

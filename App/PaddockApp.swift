@@ -36,6 +36,8 @@ struct PaddockApp: App {
                 Button("Log") { model.showLog() }
                     .keyboardShortcut("l", modifiers: [.command, .shift])
                 Button("Processes") { model.showSbxProcesses() }
+                // Only here, not in the sidebar: sbx's own checks are looked at rarely (PAD-166).
+                Button("Diagnose sbx") { model.showDiagnose() }
                 Divider()
                 Toggle("Verbose Log", isOn: $model.verboseLog)
                 Button("Log Files") { model.revealLogFiles() }

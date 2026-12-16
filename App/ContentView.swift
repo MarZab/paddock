@@ -64,8 +64,6 @@ struct ContentView: View {
                             .help("sbx's images, what uses them, and removing them")
                         Label("Volumes", systemImage: "externaldrive").tag(SidebarSelection.volumes)
                             .help("sbx's kit volumes, which outlive their sandboxes, and removing them")
-                        Label("Diagnose", systemImage: "stethoscope").tag(SidebarSelection.diagnose)
-                            .help("sbx's own checks of its installation (sbx diagnose)")
                         LogSidebarLabel().tag(SidebarSelection.log)
                     } header: {
                         // A line keeps System apart from the projects' groups (PAD-145).

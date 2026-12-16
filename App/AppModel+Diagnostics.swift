@@ -3,6 +3,11 @@ import PaddockCore
 
 /// The System menu's diagnostics (backlog doc UI, System menu).
 extension AppModel {
+    /// System > Diagnose sbx: `sbx diagnose`'s checks, a page in the main window (PAD-166).
+    func showDiagnose() {
+        requestedSelection = .diagnose
+    }
+
     /// System > Capture Diagnostics: what the watchdog captures in a hang, now, then shown in Finder.
     func captureDiagnostics() {
         let folder = HangWatchdog.folder()
