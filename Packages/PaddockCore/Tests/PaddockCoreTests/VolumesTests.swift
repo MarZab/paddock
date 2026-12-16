@@ -28,6 +28,18 @@ struct VolumesTests {
         #expect(removed == [SbxActionResult(action: "removed", resource: "volume", name: Self.probe)])
     }
 
+    /// A kit that dropped its volumes (PAD-173's capture): sbx keeps them for the existing sandbox,
+    /// in use but not mounted. Not left over, so not removable; detached.
+    @Test func droppedFromTheKitIsDetached() throws {
+        let volumes = try Fixture.decode([SbxVolume].self, "sbx", "volume-ls-detached.json")
+        #expect(volumes.map(\.path) == ["/home/agent/vol-a", "/home/agent/vol-b"])
+        #expect(volumes.allSatisfy { $0.inUse && !$0.mounted })
+        let rows = VolumeUsage.rows(volumes, usage: nil, sandboxes: [], projects: [])
+        #expect(rows.allSatisfy { $0.isDetached && !$0.isLeftOver })
+        let running = try Fixture.decode([SbxVolume].self, "sbx", "volume-ls.json")
+        #expect(VolumeUsage.rows(running, usage: nil, sandboxes: [], projects: []).allSatisfy { !$0.isDetached })
+    }
+
     /// A kit that gives no size or mode lists both empty (the first capture's path-only kit).
     @Test func noSizeOrModeIsEmpty() throws {
         let json = #"[{"in_use":false,"mode":"","mounted":false,"name":"sandbox-volume-c79e","path":"/home/agent/x","sandbox_name":"a","size":""}]"#

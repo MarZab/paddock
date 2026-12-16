@@ -29,6 +29,10 @@ public struct VolumeRow: Sendable, Equatable, Identifiable {
         if case .kit(let volume) = kind { volume } else { nil }
     }
 
+    /// A kit volume its sandbox's kits no longer declare (the sandbox exists): kept, and back when
+    /// a kit declares its path again (PAD-173).
+    public var isDetached: Bool { kit.map { $0.inUse && !$0.mounted } ?? false }
+
     /// A kit volume whose sandbox was removed: it comes back with a sandbox created again by that
     /// name and kit, and only `sbx volume rm` frees it. The only kind Paddock removes.
     public var isLeftOver: Bool { kit != nil && !inUse }

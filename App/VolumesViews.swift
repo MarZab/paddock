@@ -75,7 +75,8 @@ struct VolumesView: View {
                 }
                 .width(80)
                 TableColumn("State", value: \.state) { row in
-                    Text(row.state).foregroundStyle(row.entry.isLeftOver ? AnyShapeStyle(.orange) : AnyShapeStyle(.secondary))
+                    Text(row.state).foregroundStyle(row.entry.isLeftOver || row.entry.isDetached ? AnyShapeStyle(.orange) : AnyShapeStyle(.secondary))
+                        .help(row.entry.isDetached ? "The sandbox's kits no longer declare this path; sbx keeps the volume and gives it back when a kit declares it again" : "")
                 }
             }
             .contextMenu(forSelectionType: String.self) { ids in
@@ -135,7 +136,7 @@ struct ProjectVolumesCard: View {
                                 Text(VolumesText.size(row)).monospacedDigit()
                                     .help(row.kit.map(VolumesText.capacity) ?? "On disk, from sbx df")
                                 Text(VolumesText.state(row))
-                                    .foregroundStyle(row.isLeftOver ? AnyShapeStyle(.orange) : AnyShapeStyle(.secondary))
+                                    .foregroundStyle(row.isLeftOver || row.isDetached ? AnyShapeStyle(.orange) : AnyShapeStyle(.secondary))
                                 if row.isLeftOver {
                                     Button("Remove", systemImage: "trash") { toRemove = [row] }
                                         .labelStyle(.iconOnly)
@@ -208,7 +209,7 @@ enum VolumesText {
 
     static func state(_ row: VolumeRow) -> String {
         switch row.kind {
-        case .kit(let volume): row.isLeftOver ? "sandbox removed" : volume.mounted ? "in use" : "kept for its sandbox"
+        case .kit: row.isLeftOver ? "sandbox removed" : row.isDetached ? "not in the kit" : "in use"
         case .sandboxDocker, .other: row.inUse ? "in use" : "unused"
         }
     }

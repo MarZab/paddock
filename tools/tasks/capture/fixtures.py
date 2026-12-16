@@ -327,6 +327,9 @@ def main():
                      ("volumes-after-volume-rm-volume-ls.json", "sbx/volume-ls-empty.json")]:
         if (RAW / raw).exists():
             write(rel, clean_volumes(load_json(raw)))
+    # capture:cli volume-changes (PAD-173): the kit dropped its volumes, the sandbox exists
+    if (RAW / "volc-4-volume-ls.json").exists():
+        write("sbx/volume-ls-detached.json", clean_volumes(load_json("volc-4-volume-ls.json")))
     if (RAW / "volumes-volume-rm.json").exists():
         write("sbx/volume-rm.json", load_json("volumes-volume-rm.json"))
     if (RAW / "volumes-removed-df.json").exists():

@@ -376,8 +376,11 @@ public struct SbxVolume: Sendable, Equatable, Codable, Identifiable {
     public let size: String
     /// The kit's octal mode as written (`0700`), empty when it gave none.
     public let mode: String
-    /// A sandbox has it, running or stopped; false once that sandbox was removed.
+    /// Its sandbox name has a sandbox, running or stopped; false once that sandbox was removed.
     public let inUse: Bool
+    /// The sandbox's kits declare it now. False with `inUse` when a recreate's kit dropped it or
+    /// moved its path (capture:cli volume-changes, PAD-173): sbx keeps it, and gives it back with
+    /// a kit that declares the path again.
     public let mounted: Bool
 
     public var id: String { name }

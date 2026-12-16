@@ -4,7 +4,7 @@ title: 'Add a volume to a project: volume@1 in its own kit, then recreate'
 status: In Progress
 assignee: []
 created_date: '2026-12-16 21:35'
-updated_date: '2026-12-16 21:35'
+updated_date: '2026-12-16 21:37'
 labels:
   - app
   - sbx
@@ -21,7 +21,7 @@ Let the operator add (and remove) a persistent volume for a project from Paddock
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 capture:cli volumes covers create vs first run and recreating with a changed and a dropped volume; fixtures and notes say what sbx does
+- [x] #1 capture:cli volumes covers create vs first run and recreating with a changed and a dropped volume; fixtures and notes say what sbx does
 - [ ] #2 Info's Volumes card has Add Volume...: path in the sandbox (absolute, under the agent's home or another allowed place, refused when it overlaps the workspace or another volume), size (MiB, written in bytes), optional mode; it writes volume@1 into the project's own kit, keeping the rest of the file, after a confirmation that names the file
 - [ ] #3 A kit volume added in Paddock can be removed from the kit the same way; what happens to its data (left over, then sbx volume rm) follows the capture
 - [ ] #4 The change goes through the usual confirmation sheet (kit fingerprint) and a recreate; tests cover the kit edit, the validation, and that nothing outside the kit's capabilities changes
@@ -32,4 +32,13 @@ Let the operator add (and remove) a persistent volume for a project from Paddock
 
 <!-- SECTION:NOTES:BEGIN -->
 capture:cli volume-changes (2026-12-16): one kit (paddock-volume-change), rewritten before each recreate of sandbox <run>-volc: 1 vol-a 64 MiB (volume ls after create, before run), 2 vol-a 128 MiB mode 0700, 3 vol-b, 4 no volume, 5 vol-a again (data back?), 6 rm and sbx volume rm. Output volc-* in .tmp/captures, each step's kit file as volc-N-kit.yaml. Not yet run.
+
+capture:cli volume-changes ran (2026-12-16, sbx 0.57), raw output volc-* in .tmp/captures:
+- A kit volume is made at sbx create, before the first run (in_use and mounted true right after create).
+- Changing the size of a retained volume (same path) makes sbx create FAIL: 'volume at "/home/agent/vol-a" differs from the storage retained for sandbox "..." in size (retained "67108864", requested "134217728"); restore the earlier setting, or remove the retained storage before changing it'. Mode was not reached (same step); assume the same. So after Recreate's sbx rm, the sandbox is gone and the create refuses: Paddock must check a kit's volumes against sbx volume ls --sandbox before removing anything.
+- A changed path makes a new volume; the old one stays with in_use true and mounted false while the sandbox exists (in_use means the sandbox name exists, mounted means the kit declares it now).
+- A kit with no volume: both stay, in_use true, mounted false.
+- The first path brought back: the same volume and its data return (mounted true again).
+- sbx volume rm --force --json removed both after sbx rm.
+Open: whether sbx volume rm removes an in_use, unmounted volume while the sandbox exists (needed to drop a volume from the kit without removing the sandbox).
 <!-- SECTION:NOTES:END -->
