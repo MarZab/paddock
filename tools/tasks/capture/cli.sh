@@ -178,6 +178,15 @@ phase_readonly() {
   # an allowed host names the rule that allowed it (sbx 0.54); with -v the action and resource too
   cap sbx-policy-check-network-allowed json sbx policy check network api.anthropic.com:443 --json
   cap sbx-policy-check-network-allowed-verbose json sbx policy check network api.anthropic.com:443 --json --verbose
+
+  log "sbx 0.56: kit volumes outlive sbx rm, listed and removed with sbx volume (PAD-172; read-only here)"
+  cap help-sbx-volume txt sbx volume --help
+  for sub in ls rm inspect; do cap "help-sbx-volume-$sub" txt sbx volume "$sub" --help; done
+  # which flag gives JSON is not known yet: both are tried
+  cap sbx-volume-ls json sbx volume ls --json
+  cap sbx-volume-ls-format json sbx volume ls --format json
+  cap sbx-volume-ls-plain txt sbx volume ls
+  cap sbx-df-volumes json sbx df --verbose --json
   cap sbx-policy-check-network-allowed-plain txt sbx policy check network api.anthropic.com:443 --verbose
   cap sbx-policy-check-network-url json sbx policy check network --json https://api.anthropic.com/v1/messages
   cap sbx-policy-check-network-bad json sbx policy check network --json 'not a host'
