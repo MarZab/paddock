@@ -1,7 +1,7 @@
 #!/bin/bash
 #MISE description="Capture sbx and llmman CLI output on the operator's Mac, for fixtures (the M0 capture)"
 #USAGE arg "<phase>" help="readonly first, then lifecycle, models; v3 for sbx >= 0.51 kits and sbx env (PAD-73.1), kits for Paddock's own kits (PAD-73.2)" {
-#USAGE   choices "readonly" "lifecycle" "models" "v3" "kits" "mounts" "sessions-hostmount" "sessions-env" "ports" "volumes"
+#USAGE   choices "readonly" "lifecycle" "models" "v3" "kits" "mounts" "sessions-hostmount" "sessions-env" "ports" "volumes" "volume-changes"
 #USAGE }
 #USAGE arg "[parts]" help="kits only: a comma-separated choice of status, voice, browser, gateway, claude, opencode (all when left out)"
 # M0 CLI contract spike. Run on the operator's Mac, from the repo root.
@@ -13,6 +13,7 @@
 #   mise run capture:cli sessions-env    # the same through sbx env: an overlay's kits and mounts: (PAD-130)
 #   mise run capture:cli ports       # sbx port publish, ls, unpublish, and a stopped sandbox's inactive ports (throwaway sandbox; PAD-163)
 #   mise run capture:cli volumes     # a kit's volume@1 (sbx 0.56): listed, kept after sbx rm, reattached, removed (throwaway sandbox; PAD-172)
+#   mise run capture:cli volume-changes  # one kit edited between recreates: size and mode, path, dropped, back (throwaway sandbox; PAD-173)
 #   mise run capture:cli models      # enables sbx --model (asks), runs a tiny local model, probes llmman from inside
 #
 # Output goes to .tmp/captures/ (gitignored, outside the Swift package); throwaway projects to .tmp/capture-projects/.
@@ -504,6 +505,104 @@ YAML
 # the sandbox runs, after it stopped, after sbx rm (sbx 0.56 keeps a kit's block volume, which
 # belongs to the sandbox name), whether a sandbox created again with the same name gets the data
 # back, and what sbx volume rm takes and prints (PAD-172).
+# A kit's volume changed between recreates, as Paddock's Add Volume will (PAD-173): one kit, its
+# file rewritten each step, the sandbox removed and created again by the same name. Is the volume
+# made at sbx create or at the first run; what a changed size and mode, a changed path, a dropped
+# volume, and one brought back do to the volumes sbx keeps and to their data.
+phase_volume_changes() {
+  local dir="$TESTDIR/volume-changes" name="$RUN_ID-volc" kit vols
+  kit="$dir/kit/paddock-volume-change"
+  log "will create sandbox $name (shell) five times with one kit whose volume changes, then remove it and its volumes"
+  confirm "Proceed?" || return 0
+  mkdir -p "$dir/project" "$kit"
+  echo "volume changes" > "$dir/project/README.md"
+
+  # kitfile STEP [PATH SIZE MODE]: the kit with one volume, or none without PATH
+  kitfile() {
+    {
+      printf '%s\n' '# syntax=docker/sandbox-kit:3' 'schemaVersion: "3"' 'kind: mixin' "version: \"0.0.$1\"" \
+        'displayName: Paddock volume change probe' 'description: A volume that changes between recreates.' \
+        'provides: [paddock-volume-change]' ''
+      if [ -n "${2:-}" ]; then
+        printf '%s\n' 'capabilities:' '  - type: com.docker.sandbox/volume@1' '    config:' "      path: $2"
+        if [ -n "${3:-}" ]; then printf '      size: "%s"\n' "$3"; fi
+        if [ -n "${4:-}" ]; then printf '      mode: "%s"\n' "$4"; fi
+      else
+        printf '%s\n' 'capabilities: []'
+      fi
+    } > "$kit/paddock-volume-change.yaml"
+    cp "$kit/paddock-volume-change.yaml" "$FIX/volc-$1-kit.yaml"
+  }
+  look() {
+    cap "volc-$1-volume-ls" json sbx volume ls --json
+    cap "volc-$1-df" json sbx df --verbose --json
+  }
+  inside() {
+    # shellcheck disable=SC2016  # expanded inside the sandbox
+    cap "volc-$1-inside" txt sbx exec "$name" /bin/sh -c \
+      'for d in /home/agent/vol-a /home/agent/vol-b; do echo "## $d"; ls -lad "$d" 2>&1; df -h "$d" 2>&1 | tail -1; grep " $d " /proc/mounts 2>&1; cat "$d/marker.txt" 2>&1; done'
+  }
+  create() {
+    cap "volc-$1-create" txt sbx create --name "$name" --kit "$kit" --no-progress shell "$dir/project"
+  }
+  again() {
+    cap "volc-$1-rm" json sbx rm --force --json "$name"
+    create "$1"
+  }
+
+  trap 'sbx rm --force "$RUN_ID-volc" >/dev/null 2>&1' EXIT
+  cap volc-sbx-version json sbx version --json
+  look before
+
+  log "1. created with vol-a (64 MiB), not started: is the volume there yet?"
+  kitfile 1 /home/agent/vol-a 67108864
+  cap volc-1-kit-validate txt sbx kit validate "$kit"
+  create 1 || { warn "create failed; see volc-1-create.stderr"; return 1; }
+  look 1-created
+  cap volc-1-run txt sbx run --detach --name "$name"
+  cap volc-1-write txt sbx exec "$name" /bin/sh -c 'echo a > /home/agent/vol-a/marker.txt && echo written'
+  inside 1
+  look 1-running
+
+  log "2. same path, 128 MiB and mode 0700: the same volume, resized?"
+  kitfile 2 /home/agent/vol-a 134217728 0700
+  again 2
+  inside 2
+  look 2
+
+  log "3. path vol-b instead: is vol-a's volume left over, and a new one made?"
+  kitfile 3 /home/agent/vol-b 67108864
+  again 3
+  cap volc-3-write txt sbx exec "$name" /bin/sh -c 'echo b > /home/agent/vol-b/marker.txt && echo written'
+  inside 3
+  look 3
+
+  log "4. no volume: are both left over?"
+  kitfile 4
+  again 4
+  inside 4
+  look 4
+
+  log "5. vol-a again: is its data back?"
+  kitfile 5 /home/agent/vol-a 67108864
+  again 5
+  inside 5
+  look 5
+
+  log "6. removed, then its volumes"
+  cap volc-6-rm json sbx rm --force --json "$name"
+  vols=$(sbx volume ls -q --sandbox "$name" 2>/dev/null < /dev/null)
+  if [ -n "$vols" ]; then
+    # shellcheck disable=SC2086  # one argument per name
+    cap volc-6-volume-rm json sbx volume rm --force --json $vols
+  fi
+  look 6
+  if [ -n "$(sbx volume ls -q --sandbox "$name" 2>/dev/null < /dev/null)" ]; then
+    warn "a volume of $name is left: sbx volume rm --force \$(sbx volume ls -q --sandbox $name)"
+  fi
+  trap - EXIT
+}
+
 phase_volumes() {
   local dir="$TESTDIR/volumes" name="$RUN_ID-vol" kit plain vols
   kit="$dir/kit/paddock-volume-probe"
@@ -1077,6 +1176,7 @@ case "${1:-}" in
   sessions-hostmount) phase_sessions_hostmount ;;
   sessions-env) phase_sessions_env ;;
   volumes) phase_volumes ;;
-  *) echo "usage: $0 readonly|lifecycle|models|v3|kits [status,voice,browser,gateway,claude,opencode]|mounts|sessions-hostmount|sessions-env|ports|volumes"; exit 2 ;;
+  volume-changes) phase_volume_changes ;;
+  *) echo "usage: $0 readonly|lifecycle|models|v3|kits [status,voice,browser,gateway,claude,opencode]|mounts|sessions-hostmount|sessions-env|ports|volumes|volume-changes"; exit 2 ;;
 esac
 log "done. Fixtures in $FIX"
