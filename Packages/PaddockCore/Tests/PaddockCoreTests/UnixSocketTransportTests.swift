@@ -62,7 +62,7 @@ final class FakeSandboxdServer: Sendable {
         var headers = HTTPHeaders()
         switch path {
         case "/daemon/health":
-            let body = ByteBuffer(bytes: try Fixture.data("sandboxd", "daemon-health.json"))
+            let body = ByteBuffer(bytes: try Fixture.data(SandboxdFixture.folder(), "daemon-health.json"))
             headers.add(name: "content-type", value: "application/json")
             headers.add(name: "content-length", value: "\(body.readableBytes)")
             try await out.write(.head(HTTPResponseHead(version: .http1_1, status: .ok, headers: headers)))
@@ -73,7 +73,7 @@ final class FakeSandboxdServer: Sendable {
             headers.add(name: "transfer-encoding", value: "chunked")
             try await out.write(.head(HTTPResponseHead(version: .http1_1, status: .ok, headers: headers)))
             // Lines split across chunks, as a stream may deliver them.
-            let text = String(decoding: try Fixture.data("sandboxd", name), as: UTF8.self)
+            let text = String(decoding: try Fixture.data(SandboxdFixture.folder(), name), as: UTF8.self)
             for piece in stride(from: 0, to: text.utf8.count, by: 700) {
                 let bytes = Array(text.utf8.dropFirst(piece).prefix(700))
                 try await out.write(.body(.byteBuffer(ByteBuffer(bytes: bytes))))
@@ -103,7 +103,7 @@ struct UnixSocketTransportTests {
         try await withServer { reads, server in
             #expect(server.socketPath.contains(" "))
             let health = try await reads.checkHealth()
-            #expect(health.apiVersion == "0.42.0")
+            #expect(health.apiVersion == SandboxdFixture.latestHealth)
         }
     }
 
@@ -119,7 +119,7 @@ struct UnixSocketTransportTests {
     @Test func approvalsReadUpToSynced() async throws {
         try await withServer { reads, _ in
             let approvals = try await reads.approvals()
-            #expect(approvals == (try Fixture.decode([SbxApproval].self, "sandboxd", "cli-policy-approval-ls.json")))
+            #expect(approvals == (try Fixture.decode([SbxApproval].self, SandboxdFixture.folder(), "cli-policy-approval-ls.json")))
         }
     }
 

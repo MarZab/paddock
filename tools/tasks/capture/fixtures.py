@@ -491,17 +491,16 @@ def sandboxd_fixtures(s, clean_rule, clean_log, clean_approval):
     write_api("sandboxd/user-prompts.ndjson", prompts, ndjson=True)
     write_api("sandboxd/cli-policy-approval-ls.json", [clean_approval(a) for a in cli("policy-approval-ls.out")])
 
-    # Later APIs keep only the answers paired with sbx output above; the events' shape is 0.42's.
-    if api != "0.42":
-        check_leftovers()
-        return
-
     # The first `sbx events` stream: its replay is the log above; with its live events up to the last
     # log sbx read, it is that log too. The rest (a sandbox created and started) goes in events-more.
     events_conn = next(e["conn"] for e in entries if e["dir"] == "stream" and e["for"] == "GET /events")
     logs = [e for e in entries if e["dir"] == "response" and e["for"] == "GET /policy/network/log"
             and "sbx-cli" in dict(requests[e["conn"]]["headers"]).get("User-Agent", "")]
-    cut = logs[-1]["t"]
+    stream = [e for e in entries if e["dir"] == "stream" and e.get("conn") == events_conn]
+    # sbx 0.57's capture read the log before it started `sbx events`: then the replay, up to sync,
+    # is that log (PAD-171)
+    synced = next((e["t"] for e in stream if e["event"].get("type") == "sync"), 0)
+    cut = max(logs[-1]["t"], synced)
 
     def clean_event(ev):
         ev = dict(ev)
@@ -517,7 +516,6 @@ def sandboxd_fixtures(s, clean_rule, clean_log, clean_approval):
             ev["data"] = data
         return ev
 
-    stream = [e for e in entries if e["dir"] == "stream" and e.get("conn") == events_conn]
     write_api("sandboxd/events.ndjson", [clean_event(e["event"]) for e in stream if e["t"] <= cut], ndjson=True)
     write_api("sandboxd/events-more.ndjson", [clean_event(e["event"]) for e in stream if e["t"] > cut], ndjson=True)
     write_api("sandboxd/policy-network-log-later.json", clean_hosts(logs[-1]["body"]))

@@ -3,7 +3,9 @@ import Testing
 @testable import PaddockCore
 
 private func events(_ name: String) throws -> [SbxEvent] {
-    try SandboxdFixture.lines(name).compactMap { try SbxEventDecoder.decode(line: $0) }
+    // the 0.42 stream until PAD-171 has a newer one with live events
+    try String(decoding: Fixture.data(SandboxdFixture.eventsFolder, name), as: UTF8.self).split(separator: "\n")
+        .compactMap { try SbxEventDecoder.decode(line: String($0)) }
 }
 
 /// Entries in one order, since the log's order is sbx's and the events' order is theirs.
@@ -23,7 +25,7 @@ struct NetworkLogEventsTests {
     @Test func theReplayIsTheLog() async throws {
         let all = try events("events.ndjson")
         let replay = Array(all.prefix { !$0.isSyncComplete })
-        let expected = try Fixture.decode(SbxPolicyLog.self, "sandboxd", "cli-policy-log.json")
+        let expected = try Fixture.decode(SbxPolicyLog.self, SandboxdFixture.eventsFolder, "cli-policy-log.json")
         #expect(sorted(log(from: replay)) == sorted(expected))
         #expect(log(from: replay).activity == expected.activity)
     }
@@ -31,7 +33,7 @@ struct NetworkLogEventsTests {
     /// The live events after the replay, up to the moment sbx read the log again, give that log.
     @Test func liveEventsKeepItCurrent() async throws {
         let transport = FakeSandboxdTransport()
-        transport.respond(to: "/policy/network/log", with: try Fixture.data("sandboxd", "policy-network-log-later.json"))
+        transport.respond(to: "/policy/network/log", with: try Fixture.data(SandboxdFixture.eventsFolder, "policy-network-log-later.json"))
         let expected = try await SandboxdReads(transport: transport).policyLog(sandbox: nil)
         let built = log(from: try events("events.ndjson"))
         #expect(sorted(built) == sorted(expected))
@@ -158,7 +160,7 @@ struct ApprovalUpdatesTests {
     @Test func fromTheSocketAfterItsReplay() async throws {
         let transport = try SandboxdFixture.transport()
         transport.hold("/user-prompts")
-        let expected = try Fixture.decode([SbxApproval].self, "sandboxd", "cli-policy-approval-ls.json")
+        let expected = try Fixture.decode([SbxApproval].self, SandboxdFixture.folder(), "cli-policy-approval-ls.json")
         #expect(try await first(SandboxdReads(transport: transport).approvalUpdates()) == expected)
     }
 
@@ -186,7 +188,7 @@ struct ApprovalUpdatesTests {
     @Test func theCLIPolls() async throws {
         let runner = try SandboxdFixture.runner()
         let reads = SbxCLIReads(runner: runner, sbx: sbx)
-        let expected = try Fixture.decode([SbxApproval].self, "sandboxd", "cli-policy-approval-ls.json")
+        let expected = try Fixture.decode([SbxApproval].self, SandboxdFixture.folder(), "cli-policy-approval-ls.json")
         #expect(try await first(reads.approvalUpdates()) == expected)
         #expect(runner.calls == [["policy", "approval", "ls", "--json"]])
     }
@@ -196,9 +198,9 @@ struct ApprovalUpdatesTests {
         transport.fail("/user-prompts", with: .unreachable(path: "/user-prompts", message: "refused"))
         let runner = try SandboxdFixture.runner()
         let reads = FallbackSbxReads(cli: SbxCLIReads(runner: runner, sbx: sbx)) {
-            .init(reads: SandboxdReads(transport: transport), apiVersion: "0.42.0")
+            .init(reads: SandboxdReads(transport: transport), apiVersion: SandboxdFixture.latestHealth)
         }
-        #expect(try await first(reads.approvalUpdates())?.count == 2)
+        #expect(try await first(reads.approvalUpdates()) == Fixture.decode([SbxApproval].self, SandboxdFixture.folder(), "cli-policy-approval-ls.json"))
         #expect(runner.calls == [["policy", "approval", "ls", "--json"]])
     }
 
