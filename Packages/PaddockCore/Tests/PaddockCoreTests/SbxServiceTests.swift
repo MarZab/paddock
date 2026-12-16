@@ -8,9 +8,9 @@ struct SbxServiceTests {
 
     @Test func versionGateAcceptsFixture() async throws {
         let runner = FakeRunner()
-        runner.respond(to: ["version", "--json"], with: try Fixture.data("sbx", "version-0.51.json"))
+        runner.respond(to: ["version", "--json"], with: try Fixture.sbxVersion())
         let version = try await SbxService(runner: runner, sbx: sbx).checkedVersion()
-        #expect(version.client.version == "v0.51.0")
+        #expect(version.client.version == "v0.56.0")
     }
 
     // MARK: - sbx diagnose (PAD-166)
@@ -43,17 +43,26 @@ struct SbxServiceTests {
         await #expect(throws: SbxError.self) { try await SbxService(runner: runner, sbx: self.sbx).diagnose() }
     }
 
-    /// 0.49 is too old since PAD-73.2: Paddock's kits are v3 and need sbx's v3 agents (0.51).
-    @Test func versionGateRejectsOldSbx() async throws {
+    /// 0.55 is too old since PAD-168: 0.55.0 and 0.55.1 can remove sandboxes at a daemon restart.
+    @Test(arguments: [("version.json", "v0.49.2"), ("version-0.51.json", "v0.51.0"), ("version-0.55.json", "v0.55.0")])
+    func versionGateRejectsOldSbx(fixture: String, found: String) async throws {
         let runner = FakeRunner()
-        runner.respond(to: ["version", "--json"], with: try Fixture.data("sbx", "version.json"))
-        await #expect(throws: SbxError.versionTooOld(found: "v0.49.2", minimum: SbxService.minimumVersion)) {
+        runner.respond(to: ["version", "--json"], with: try Fixture.data("sbx", fixture))
+        await #expect(throws: SbxError.versionTooOld(found: found, minimum: SbxService.minimumVersion)) {
             try await SbxService(runner: runner, sbx: sbx).checkedVersion()
         }
     }
 
+    @Test func versionGateAcceptsLaterVersions() async throws {
+        for text in ["v0.56.0", "v0.57.0", "v1.0.0"] {
+            let runner = FakeRunner()
+            runner.respond(to: ["version", "--json"], with: try Fixture.sbxVersion(text))
+            #expect(try await SbxService(runner: runner, sbx: sbx).checkedVersion().client.version == text)
+        }
+    }
+
     @Test func versionGateRejectsStoppedDaemon() async throws {
-        let stopped = String(decoding: try Fixture.data("sbx", "version-0.51.json"), as: UTF8.self)
+        let stopped = String(decoding: try Fixture.sbxVersion(), as: UTF8.self)
             .replacingOccurrences(of: "\"running\"", with: "\"stopped\"")
         let runner = FakeRunner()
         runner.respond(to: ["version", "--json"], with: Data(stopped.utf8))

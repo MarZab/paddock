@@ -405,13 +405,9 @@ public struct ProjectRunner: Sendable {
         try await sbx.diagnose()
     }
 
-    /// What sbx's images, containers, and volumes take on disk; nil with an sbx that has no
-    /// `sbx df` and `sbx template prune` yet (`TemplateUsage.diskUsageVersion`).
-    public func diskUsage() async throws -> SbxDiskUsage? {
-        guard let version = SemanticVersion(parsing: try await sbx.clientVersion()), version >= TemplateUsage.diskUsageVersion else {
-            return nil
-        }
-        return try await sbx.diskUsage()
+    /// What sbx's images, containers, and volumes take on disk (`sbx df`).
+    public func diskUsage() async throws -> SbxDiskUsage {
+        try await sbx.diskUsage()
     }
 
     /// The images `sbx template prune` would remove now, with their sizes. Removes nothing.

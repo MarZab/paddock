@@ -3,13 +3,13 @@ id: doc-5
 title: SbxService
 type: specification
 created_date: '2026-10-25 15:55'
-updated_date: '2026-12-06 17:21'
+updated_date: '2026-12-16 20:29'
 ---
 Verified against sbx v0.49.2 help and output (M0).
 
 | Action | Command |
 |---|---|
-| Version gate | `sbx version --json`: `{client:{version,revision}, server:{state,version,revision,api_version}}`. Require >= 0.51 (PAD-73.2) and `server.state == "running"`. |
+| Version gate | `sbx version --json`: `{client:{version,revision}, server:{state,version,revision,api_version}}`. Require >= 0.56 (PAD-168: 0.55.0 and 0.55.1 can remove sandboxes at a daemon restart; every command below exists from 0.56) and `server.state == "running"`. |
 | Daemon | `sbx daemon status --format json`: `{status, socket, logs}`; `sbx daemon restart` (only for llmman hardening, with confirmation) |
 | List | `sbx ls --json`: array of `{name, id, agent, status, last_used_at, workspaces[], created_at}`, plus `ports[]` (`host_ip`, `host_port`, `sandbox_port`, `protocol`) on a sandbox with published ports. `created_at` is missing while sbx is still creating the sandbox (PAD-56), so the app shows its creation time as "-". |
 | Live updates | `sbx events --json [TYPE...]`: NDJSON `{id, type, action, timestamp, sandbox_name, ...}`. It **replays current state on connect, then sends `{"type":"sync","action":"complete"}`**, so the sandbox list is built from events, with `sbx ls` only as a fallback. Types seen: `sandbox.lifecycle`, `sandbox.ports`, `policy.network`, `sync`. |
@@ -18,8 +18,8 @@ Verified against sbx v0.49.2 help and output (M0).
 | OpenCode project | `sbx create --name N [--clone] [-t IMAGE] [-e KEY]... [--deny-network R]... opencode FOLDER` |
 | Attach agent | `sbx run --name N` (in the terminal pane) |
 | Shell | `sbx exec -it N bash` (in the terminal pane) |
-| Ports | Publish with `-p` at **create time only** (ignored when re-attaching). Later, with sbx 0.54 and later (`SbxService.portCommandVersion`; PAD-163): `sbx port publish N SPEC` and `sbx port unpublish N SPEC` (SPEC `[[HOST_IP:]HOST_PORT:]SANDBOX_PORT`; unpublish takes all three forms, an IPv6 address bare or in brackets; publishing what is published and unpublishing what is gone succeed), list with `sbx port ls N --json`: `[{host_ip, host_port, sandbox_port, protocol}]`. A sandbox that is not running keeps its ports with `inactive: true` and without what sbx chooses at the next start (the host port of one published without it, the host address of one on both loopbacks): `SbxPortList` reads them apart as `kept` (`SbxKeptPort`), and `sbx ls` does not list them. Before 0.54 the same through `sbx ports N [--publish|--unpublish SPEC]`, which 0.54 deprecated and which warns on stderr at every call. Binds loopback by default. |
-| Disk use, unused images | sbx 0.55 and later: `sbx df --json`: `{summaries:[{type, total_count, active, size, reclaimable}], images:[{id, names[], size, shared_size, unique_size, containers, created_at}], containers[], volumes[]}`; `sbx template prune [--all] --dry-run --json`: `{candidates:[{id, name, created_at, updated_at}], removed, skipped}`; `sbx template prune [--all] --force` after the operator confirmed (PAD-165) |
+| Ports | Publish with `-p` at **create time only** (ignored when re-attaching). Later (PAD-163): `sbx port publish N SPEC` and `sbx port unpublish N SPEC` (SPEC `[[HOST_IP:]HOST_PORT:]SANDBOX_PORT`; unpublish takes all three forms, an IPv6 address bare or in brackets; publishing what is published and unpublishing what is gone succeed), list with `sbx port ls N --json`: `[{host_ip, host_port, sandbox_port, protocol}]`. A sandbox that is not running keeps its ports with `inactive: true` and without what sbx chooses at the next start (the host port of one published without it, the host address of one on both loopbacks): `SbxPortList` reads them apart as `kept` (`SbxKeptPort`), and `sbx ls` does not list them. Binds loopback by default. |
+| Disk use, unused images | `sbx df --json`: `{summaries:[{type, total_count, active, size, reclaimable}], images:[{id, names[], size, shared_size, unique_size, containers, created_at}], containers[], volumes[]}`; `sbx template prune [--all] --dry-run --json`: `{candidates:[{id, name, created_at, updated_at}], removed, skipped}`; `sbx template prune [--all] --force` after the operator confirmed (PAD-165) |
 | Diagnose | `sbx diagnose --json` (ids since sbx 0.54): `{version, checks:[{id, name, status (pass, warn, fail, skip), message, detail, hint}], summary:{pass, warn, fail, skip}}`; never `--upload` (PAD-166) |
 | Policy check | `sbx policy check network [--sandbox N] --json TARGET` (the rule since sbx 0.54; PAD-167): `{allowed, target, context ("global" or "sandbox:N"), rule}` when allowed; when denied `deny_kind` (`implicit`) and `reason` in place of `rule`, exit 1 with the report on stdout. A URL is reduced to host and port, a host without a port gets `:443`. `PolicyCheckTarget` refuses a target that is empty, has whitespace, or starts with a dash before it reaches argv. |
 | Stop / remove | `sbx stop N`, `sbx rm --force --json N` |

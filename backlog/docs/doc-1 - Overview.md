@@ -3,7 +3,7 @@ id: doc-1
 title: Overview
 type: specification
 created_date: '2026-10-25 15:55'
-updated_date: '2026-11-25 08:10'
+updated_date: '2026-12-16 20:29'
 ---
 ## Goal
 
@@ -25,7 +25,7 @@ A native macOS app that runs local coding agents safely from one window:
 ## Host prerequisites
 
 - macOS 26+ (Apple Silicon; voice uses SpeechAnalyzer), Xcode 26+ (developed with Xcode 26.6 and Swift 6.3.3)
-- sbx >= 0.51 (the JSON output shape changed in 0.48; from 0.51 the built-in agents are v3 kits, and Paddock's kits are v3 to combine with them, PAD-73.2; operator has v0.51.0). llmman comes with it.
+- sbx >= 0.56 (the JSON output shape changed in 0.48; from 0.51 the built-in agents are v3 kits, and Paddock's kits are v3 to combine with them, PAD-73.2; 0.55.0 and 0.55.1 can remove sandboxes at a daemon restart, and 0.56 has every command Paddock runs, PAD-168). llmman comes with it.
 - Dev tools via `mise install` (see `mise.toml`)
 
 ## Dependencies are the operator's job
@@ -38,7 +38,7 @@ The app never installs, updates, or downloads dependencies (no bundled binaries,
 
 | Dependency | Min version | Example install |
 |---|---|---|
-| sbx (Docker Sandboxes, includes llmman) | 0.51 | `brew install docker/tap/sbx` (a cask: `/opt/homebrew/bin/sbx` links into `Caskroom/sbx/<version>/Sbx.app`) |
+| sbx (Docker Sandboxes, includes llmman) | 0.56 | `brew install docker/tap/sbx` (a cask: `/opt/homebrew/bin/sbx` links into `Caskroom/sbx/<version>/Sbx.app`) |
 | XcodeGen (dev only) | - | `mise install` or `brew install xcodegen` |
 
 - Docker on the host is **not** needed (images are built inside a sandbox), and neither is a separate model server.

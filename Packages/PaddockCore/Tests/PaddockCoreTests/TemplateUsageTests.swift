@@ -142,10 +142,8 @@ struct TemplateUsageTests {
         #expect(unused.images[0].size == nil && unused.size == 0)
     }
 
-    static func pruneRunner(version: String = "v0.55.0", preview: Data? = nil) throws -> (ProjectRunner, FakeRunner) {
+    static func pruneRunner(preview: Data? = nil) throws -> (ProjectRunner, FakeRunner) {
         let (runner, fake) = try Self.runner(sandboxes: [])
-        fake.respond(to: ["version", "--json"], with: Data(
-            #"{"client":{"version":"\#(version)","revision":"x"},"server":{"state":"running","version":"\#(version)","revision":"x","api_version":"0.58.0"}}"#.utf8))
         fake.respond(to: ["df", "--json"], with: try Fixture.data("sbx", "df.json"))
         let dryRun = try preview ?? Fixture.data("sbx", "template-prune-dry-run.json")
         fake.respond(to: ["template", "prune", "--dry-run", "--json"], with: dryRun)
@@ -155,12 +153,10 @@ struct TemplateUsageTests {
         return (runner, fake)
     }
 
-    @Test func diskUsageIsNotAskedOfAnOlderSbx() async throws {
-        let (old, fake) = try Self.pruneRunner(version: "v0.51.0")
-        #expect(try await old.diskUsage() == nil)
-        #expect(!fake.calls.contains(["df", "--json"]))
-        let (new, _) = try Self.pruneRunner()
-        #expect(try await new.diskUsage()?.summaries.count == 4)
+    @Test func diskUsageIsSbxDf() async throws {
+        let (runner, fake) = try Self.pruneRunner()
+        #expect(try await runner.diskUsage().summaries.count == 4)
+        #expect(fake.calls == [["df", "--json"]])
     }
 
     @Test func listingUnusedImagesRemovesNothing() async throws {

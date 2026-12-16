@@ -157,7 +157,7 @@ struct SnapshotTests {
 
     @Test func portsSurviveAFailingRulesCall() async throws {
         let fake = FakeRunner()
-        fake.respond(to: ["ports", "example", "--json"], with: try Fixture.data("sbx", "ports.json"))
+        fake.respond(to: ["port", "ls", "example", "--json"], with: try Fixture.data("sbx", "ports.json"))
         let snapshot = try await runner(fake).snapshot(of: try sandbox())
         #expect(snapshot.ports.map(\.hostPort) == [18000])
         #expect(snapshot.rules.isEmpty)

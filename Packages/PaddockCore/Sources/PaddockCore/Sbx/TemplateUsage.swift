@@ -132,10 +132,6 @@ public enum TemplateUsage {
 }
 
 extension TemplateUsage {
-    /// `sbx df` and `sbx template prune` as Paddock uses them need sbx 0.55 (`prune` is new there);
-    /// an older sbx leaves the Templates page without them.
-    public static let diskUsageVersion = SemanticVersion(0, 55, 0)
-
     /// `sbx template prune`: without `all`, the unused untagged and digest-only images; with it,
     /// unused tagged images and saved templates too. sbx keeps every image a sandbox uses.
     /// `--force` because sbx asks on a terminal Paddock does not have; Paddock asked already,
