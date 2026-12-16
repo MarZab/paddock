@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-16 20:43'
-updated_date: '2026-12-16 21:06'
+updated_date: '2026-12-16 21:10'
 labels: []
 dependencies: []
 references:
@@ -48,4 +48,6 @@ AC 1: captured; fixtures and decode tests come with the parser (next step).
 Third run (2026-12-16): the probe kit with size "67108864" (bytes) and mode "0700" was created without the fallback. sbx volume ls --json then gives size "67108864" and mode "0700" as the kit wrote them (strings), the table the same; the folder is drwx------; the data came back after a recreate; sbx volume rm --force --json removed it and the list was empty. A size Paddock writes into a kit is in bytes, never Mi.
 
 Fixtures and model (2026-12-16): fixtures.py writes sbx/volume-ls.json (running, size and mode), volume-ls-removed.json, volume-ls-empty.json, volume-rm.json, volume-df.json (sbx df after sbx rm, cleaned as df.json; a -docker volume of a sandbox gone since becomes folder-N-docker); run with --only sbx/volume. SbxVolume (Codable, capacity in bytes from size), SbxDiskUsage.size(ofVolume:), SbxService.volumes(sandbox:) and removeVolumes(_:) (names checked against a fresh sbx volume ls: not listed or in use is refused before sbx is asked; SbxVolumeError). Tests in VolumesTests. doc SbxService has a Volumes row. Next: the System > Volumes page and the Info card (App, built on the Mac).
+
+Page and card (2026-12-16), not yet built on the Mac: VolumeUsage (Core: VolumeRow with df size and project, OtherVolume for df's other volumes; tests in VolumesTests), ProjectRunner.volumeRows/removeVolumes, AppModel+Volumes (readVolumes, removeVolumes, removeLeftOverVolumes, showVolumes), App/VolumesViews.swift (VolumesView on System > Volumes after Templates; ProjectVolumesCard on Info after Folders, only with a volume), and the remove confirmation offers '<step> and Its Volumes' (tearDown(removingVolumes:)). AppModel.swift went past swiftlint's 2000 lines: the Templates functions moved to AppModel+Templates.swift, and templates, diskUsage, lastError lost private(set) so the AppModel+ files can set them. ACs 2-3 wait for the Mac build and a try; AC 4 waits for the Claude sessions decision (PAD-127).
 <!-- SECTION:NOTES:END -->

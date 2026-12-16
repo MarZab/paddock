@@ -283,6 +283,13 @@ struct ProjectDetailView: View {
                             isPresented: Binding(get: { confirming != nil }, set: { if !$0 { confirming = nil } }),
                             presenting: confirming) { step in
             Button(step.title, role: .destructive) { model.tearDown(project, to: step) }
+            // A kit's volumes outlive the sandbox; removing them is a choice of its own (PAD-172).
+            let volumes = model.volumes(ofSandbox: project.name)
+            if step != .stop, !volumes.isEmpty {
+                Button("\(step.title) and Its Volume\(volumes.count == 1 ? "" : "s")", role: .destructive) {
+                    model.tearDown(project, to: step, removingVolumes: true)
+                }
+            }
         } message: { step in
             Text(teardownMessage(step, state: state))
         }
@@ -303,12 +310,20 @@ struct ProjectDetailView: View {
         case .stop:
             return ""
         case .removeSandbox:
-            return stopsFirst + sandbox + " The folder and Paddock's project stay."
+            return stopsFirst + sandbox + " The folder and Paddock's project stay." + keptVolumes
         case .removeProject:
             let removesSandbox = state == nil ? "" : stopsFirst + sandbox + " Then "
             return removesSandbox + (state == nil ? "Deletes" : "deletes")
-                + " its project file in ~/.config/paddock/projects. The folder and its files stay as they are."
+                + " its project file in ~/.config/paddock/projects. The folder and its files stay as they are." + keptVolumes
         }
+    }
+
+    /// The kit volumes sbx keeps for this sandbox name unless removed with it (PAD-172).
+    private var keptVolumes: String {
+        let volumes = model.volumes(ofSandbox: project.name)
+        guard !volumes.isEmpty else { return "" }
+        return " sbx keeps its \(volumes.count) volume\(volumes.count == 1 ? "" : "s") (\(TemplatesText.bytes(VolumeUsage.size(of: volumes))))"
+            + " for a sandbox created again by this name, unless removed with it."
     }
 
     /// Stop runs at once; a remove step asks first.
@@ -434,6 +449,8 @@ struct ProjectDetailView: View {
                     serviceDenyRow
                     approvalRows
                     ProjectFoldersCard(project: project)
+                    // A kit's volumes, which outlive the sandbox (PAD-172); only when there is one.
+                    ProjectVolumesCard(project: project)
                     if model.appConfig.agents[project.agent] != nil {
                         ProjectKitsCard(project: project)
                     }

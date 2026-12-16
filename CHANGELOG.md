@@ -4,6 +4,7 @@ One line per change, newest first, grouped by the day of the version (yymmdd, as
 
 ## Unreleased
 
+- PAD-172 System > Volumes and a Volumes card on Info list kit volumes, which outlive their sandbox, and remove left-over ones.
 - PAD-169 Reads go through sandboxd's socket again with sbx 0.57 (API 0.68).
 - PAD-168 Paddock needs sbx 0.56 or newer.
 - PAD-167 Network has Check Host: whether sbx allows a host, and by which rule.
