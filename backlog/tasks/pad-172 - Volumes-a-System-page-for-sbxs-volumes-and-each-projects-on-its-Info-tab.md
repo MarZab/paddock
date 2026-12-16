@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-16 20:43'
-updated_date: '2026-12-16 20:54'
+updated_date: '2026-12-16 20:56'
 labels: []
 dependencies: []
 references:
@@ -35,4 +35,13 @@ sbx 0.56 keeps a kit's block volumes (volume@1) after sbx rm: they belong to the
 mise run capture:cli volumes (cli.sh phase_volumes): a probe kit with volume@1 (/home/agent/paddock-probe-data, 64Mi, 0700) on a throwaway shell sandbox; sbx volume ls (JSON and table) and sbx df --verbose --json before, running, stopped, after sbx rm, after a recreate with the same name (is the marker back?), before and after sbx volume rm; sbx ls and sbx inspect while running. sbx volume rm takes the table's first column as a guess (help captured beside it), with --force as a second try; the phase warns when a volume is left. Not run yet. fixtures.py does not sanitize these files yet: that comes with the parser.
 
 First run of capture:cli volumes (2026-12-16, sbx 0.57): sbx create with the probe kit (volume@1 with size 64Mi and mode 0700, agent shell) failed: 'error: failed to run sandbox container', nothing more; no volume made. Help: sbx volume ls [--json|--format json|yaml] [-q] [--sandbox NAME]; sbx volume rm NAME... [-f] [--json] (NAME as ls lists it, the sandbox removed first, stopped ones too); sbx volume inspect NAME [--json] (help says inspecting named volumes needs --cloud); a kit volume's size defaults to 512 MiB, takes host space as written, never removed automatically. sbx volume ls was empty ('No retained local volumes found'), while sbx df --verbose lists other volumes: <sandbox>-docker per sandbox (links 1) and sandbox-volume-<hash> ones, one with links 0: decide whether the page shows df's volumes too. The phase now saves sbx daemon logs on a failed create, retries with a path-only kit (as the 0.51 probe that worked), and removes with sbx volume rm --force $(sbx volume ls -q --sandbox NAME).
+
+Second run of capture:cli volumes (2026-12-16, sbx 0.57), raw output in .tmp/captures/volumes-*:
+- size: 64Mi fails the create: daemon log 'agent configurator: invalid volume size ... invalid suffix: mi' (the kit schema allows Mi: an sbx bug; any size Paddock writes must avoid it). The path-only kit worked; default capacity 488M in df -h (the help's 512 MiB).
+- sbx volume ls --json: [{name: sandbox-volume-<64 hex>, sandbox_name, path, size ("" when the kit gives none), mode (""), in_use, mounted}]; the same while running and stopped (in_use and mounted true), false after sbx rm. No byte size: that is in sbx df --verbose --json volumes [{name, size, links}] by the same name (links 1 while a sandbox has it, 0 after sbx rm).
+- A sandbox created again with the same name and kit got the same volume and its data back.
+- sbx volume rm --force --json NAME: [{action: removed, resource: volume, name}]. sbx volume inspect is cloud-only ('volume commands require --cloud').
+- sbx inspect and sbx ls do not name the volume.
+- sbx df also lists volumes that sbx volume ls does not: <sandbox>-docker (one per sandbox) and a sandbox-volume-<hash> with links 0 from before; the page may show those as other volumes, read-only.
+AC 1: captured; fixtures and decode tests come with the parser (next step).
 <!-- SECTION:NOTES:END -->
