@@ -1,0 +1,9 @@
+{
+  "status": "running",
+  "socket": "/Users/operator/Library/Application Support/com.docker.sandboxes/sandboxes/sandboxd/sandboxd.sock",
+  "logs": "/Users/operator/Library/Application Support/com.docker.sandboxes/sandboxes/sandboxd/daemon.log",
+  "update": {
+    "running_version": "v0.57.0",
+    "state": "disabled"
+  }
+}

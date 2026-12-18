@@ -4,9 +4,14 @@ One line per change, newest first, grouped by the day of the version (yymmdd, as
 
 ## Unreleased
 
+- PAD-173 Info's Volumes card adds a volume to the project's own kit, takes one out, and Recreate can remove the ones no longer in the kit.
+- PAD-174 Recreate stops before removing the sandbox when a kit asks for a kept volume in another size, which sbx would refuse.
+- PAD-172 System > Volumes and a Volumes card on Info list sbx's volumes and remove kit volumes left by removed sandboxes.
+- PAD-169 Reads go through sandboxd's socket again with sbx 0.57 (API 0.68).
+- PAD-168 Paddock needs sbx 0.56 or newer.
 - PAD-167 Network has Check Host: whether sbx allows a host, and by which rule.
 - PAD-163 A stopped sandbox's ports are listed as inactive; ports go through sbx port (sbx 0.54 and later).
-- PAD-166 System > Diagnose lists sbx's own checks of its installation (sbx diagnose).
+- PAD-166 Diagnose sbx in the System menu lists sbx's own checks of its installation (sbx diagnose).
 - PAD-165 Templates shows what sbx takes on disk and removes its unused images after a list of them (sbx 0.55).
 - PAD-162 Reads go through sandboxd's socket again with sbx 0.55 (API 0.58).
 - PAD-160 Shells, in the sandbox and on this Mac, have a row in the sidebar, named by their program, else by their directory.

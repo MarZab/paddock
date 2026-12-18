@@ -13,6 +13,13 @@ enum Fixture {
     static func decode<T: Decodable>(_ type: T.Type, _ directory: String, _ name: String) throws -> T {
         try JSONCoding.decode(type, from: data(directory, name))
     }
+
+    /// `sbx version --json` of an sbx Paddock accepts: the captured 0.57.0 output (`sbx/version-0.57.json`),
+    /// as another `version` when one is given (PAD-168).
+    static func sbxVersion(_ version: String = "v0.57.0") throws -> Data {
+        let text = String(decoding: try data("sbx", "version-0.57.json"), as: UTF8.self)
+        return Data(text.replacingOccurrences(of: "v0.57.0", with: version).utf8)
+    }
 }
 
 enum FixtureError: Error {

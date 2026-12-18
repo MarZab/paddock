@@ -1,0 +1,879 @@
+[
+  {
+    "additional_workspaces": [
+      {
+        "dir": "/Users/operator/Projects/project-a/sbxenv.yaml",
+        "read_only": true
+      }
+    ],
+    "agent": "claude",
+    "backend": "docker-next",
+    "created_at": "2026-12-13T09:47:49+01:00",
+    "effective_working_dir": "/Users/operator/Projects/project-a",
+    "host_mounts": [
+      {
+        "container_target": "/Users/operator/Projects/project-a",
+        "host_path": "/Users/operator/Projects/project-a",
+        "read_only": false
+      },
+      {
+        "container_target": "/Users/operator/Projects/project-a/sbxenv.yaml",
+        "host_path": "/Users/operator/Projects/project-a/sbxenv.yaml",
+        "read_only": true
+      },
+      {
+        "container_target": "/home/agent/.claude/projects",
+        "host_path": "/Users/operator/.local/share/project-i/sessions/project-a/claude",
+        "read_only": false
+      },
+      {
+        "container_target": "/home/agent/.claude/skills",
+        "host_path": "/Users/operator/Library/Application Support/com.docker.sandboxes/sandboxes/agent-skills",
+        "read_only": true
+      }
+    ],
+    "id": "495293c7-2a5d-4333-81ae-ea1101edf81a",
+    "labels": {
+      "com.docker.container.etc-hosts": "disabled",
+      "com.docker.container.fuse": "true",
+      "com.docker.sandbox.agent": "claude",
+      "com.docker.sandbox.agent-start-script": "sha256:2fe707327ff7b6e1ee2d9c75ef9112aa6e2ff6fb25ae5e6590950c6a8fe03f25",
+      "com.docker.sandbox.api-grants": "[]",
+      "com.docker.sandbox.createdVersion": "v0.55.0",
+      "com.docker.sandbox.kit-base-image": "sandbox-kit-assembled:c92d68eab52c35a0",
+      "com.docker.sandbox.kit-base-source": "docker.io/sbx/claude@sha256:ebe5a8def04afd68f9bf018017ac79a74ada4f683508b75e1547182724ccfef0",
+      "com.docker.sandbox.kit-base-template": "docker.io/sbx/claude@sha256:ebe5a8def04afd68f9bf018017ac79a74ada4f683508b75e1547182724ccfef0",
+      "com.docker.sandbox.kit-lock": "{}",
+      "com.docker.sandbox.kit-workspace-dir": "/Users/operator/Projects/project-a",
+      "com.docker.sandbox.kits": "[]",
+      "com.docker.sandbox.mount-snapshot": "v1:7bd15b4b0ac4231404b43af5fa3899eec4cb6630ef0b8a0a930360c132c8e2d4",
+      "com.docker.sandbox.name": "project-a",
+      "com.docker.sandbox.skillsReserved": "true",
+      "com.docker.sandbox.usesWorktree": "false",
+      "com.docker.sandboxes.start-docker": "true",
+      "com.docker.sdk": "true",
+      "com.docker.sdk.client": "0.1.0-alpha014",
+      "com.docker.sdk.container": "0.1.0-alpha017",
+      "com.docker.sdk.lang": "go",
+      "docker/sandbox": "true"
+    },
+    "last_used_at": "2026-12-13T19:55:08.723417Z",
+    "mounts": {
+      "/home/agent/.claude/projects": "/Users/operator/.local/share/project-i/sessions/project-a/claude"
+    },
+    "name": "project-a",
+    "runtime_mounts": [],
+    "status": "stopped",
+    "working_dir": "",
+    "workspace": "/Users/operator/Projects/project-a"
+  },
+  {
+    "additional_workspaces": [
+      {
+        "dir": "/Users/operator/Projects/project-b/sbxenv.yaml",
+        "read_only": true
+      }
+    ],
+    "agent": "claude",
+    "backend": "docker-next",
+    "created_at": "2026-11-15T07:08:06+01:00",
+    "effective_working_dir": "/Users/operator/Projects/project-b",
+    "host_mounts": [
+      {
+        "container_target": "/Users/operator/Projects/project-b",
+        "host_path": "/Users/operator/Projects/project-b",
+        "read_only": false
+      },
+      {
+        "container_target": "/Users/operator/Projects/project-b/sbxenv.yaml",
+        "host_path": "/Users/operator/Projects/project-b/sbxenv.yaml",
+        "read_only": true
+      },
+      {
+        "container_target": "/home/agent/.claude/projects",
+        "host_path": "/Users/operator/.local/share/project-i/sessions/project-b/claude",
+        "read_only": false
+      },
+      {
+        "container_target": "/home/agent/.claude/skills",
+        "host_path": "/Users/operator/Library/Application Support/com.docker.sandboxes/sandboxes/agent-skills",
+        "read_only": true
+      }
+    ],
+    "id": "58419c72-63a3-4db9-8b2a-3ba95248c458",
+    "labels": {
+      "com.docker.container.etc-hosts": "disabled",
+      "com.docker.container.fuse": "true",
+      "com.docker.sandbox.agent": "claude",
+      "com.docker.sandbox.agent-start-script": "sha256:2fe707327ff7b6e1ee2d9c75ef9112aa6e2ff6fb25ae5e6590950c6a8fe03f25",
+      "com.docker.sandbox.createdVersion": "v0.51.0",
+      "com.docker.sandbox.kit-base-image": "sandbox-kit-assembled:d669cff45d48a006",
+      "com.docker.sandbox.kit-base-template": "docker.io/sbx/claude@sha256:0fb3e2c520128d39e275c30232465933b260d111d46b0fec296aae0a205d5578",
+      "com.docker.sandbox.kit-lock": "{}",
+      "com.docker.sandbox.kit-workspace-dir": "/Users/operator/Projects/project-b",
+      "com.docker.sandbox.kits": "[]",
+      "com.docker.sandbox.name": "project-b",
+      "com.docker.sandbox.skillsReserved": "true",
+      "com.docker.sandbox.usesWorktree": "false",
+      "com.docker.sdk": "true",
+      "com.docker.sdk.client": "0.1.0-alpha014",
+      "com.docker.sdk.container": "0.1.0-alpha017",
+      "com.docker.sdk.lang": "go",
+      "docker/sandbox": "true"
+    },
+    "last_used_at": "2026-11-25T20:35:22.213127Z",
+    "mounts": {
+      "/home/agent/.claude/projects": "/Users/operator/.local/share/project-i/sessions/project-b/claude"
+    },
+    "name": "project-b",
+    "runtime_mounts": [],
+    "status": "stopped",
+    "working_dir": "",
+    "workspace": "/Users/operator/Projects/project-b"
+  },
+  {
+    "additional_workspaces": [
+      {
+        "dir": "/Users/operator/Projects/project-c/sbxenv.yaml",
+        "read_only": true
+      }
+    ],
+    "agent": "claude",
+    "backend": "docker-next",
+    "created_at": "2026-12-14T10:26:47+01:00",
+    "effective_working_dir": "/Users/operator/Projects/project-c",
+    "host_mounts": [
+      {
+        "container_target": "/Users/operator/Projects/project-c",
+        "host_path": "/Users/operator/Projects/project-c",
+        "read_only": false
+      },
+      {
+        "container_target": "/Users/operator/Projects/project-c/sbxenv.yaml",
+        "host_path": "/Users/operator/Projects/project-c/sbxenv.yaml",
+        "read_only": true
+      },
+      {
+        "container_target": "/home/agent/.claude/projects",
+        "host_path": "/Users/operator/.local/share/project-i/sessions/project-c/claude",
+        "read_only": false
+      },
+      {
+        "container_target": "/home/agent/.claude/skills",
+        "host_path": "/Users/operator/Library/Application Support/com.docker.sandboxes/sandboxes/agent-skills",
+        "read_only": true
+      }
+    ],
+    "id": "93b1441a-e756-4d4e-bbc3-21b82fada7a8",
+    "labels": {
+      "com.docker.container.etc-hosts": "disabled",
+      "com.docker.container.fuse": "true",
+      "com.docker.sandbox.agent": "claude",
+      "com.docker.sandbox.agent-start-script": "sha256:2fe707327ff7b6e1ee2d9c75ef9112aa6e2ff6fb25ae5e6590950c6a8fe03f25",
+      "com.docker.sandbox.api-grants": "[]",
+      "com.docker.sandbox.createdVersion": "v0.55.0",
+      "com.docker.sandbox.kit-base-image": "sandbox-kit-assembled:2b5156732e356b44",
+      "com.docker.sandbox.kit-base-source": "docker.io/sbx/claude@sha256:247c3cb3321560bd57c5b96b55663a1181a02e6528299ac7eed64611f55cf06f",
+      "com.docker.sandbox.kit-base-template": "docker.io/sbx/claude@sha256:247c3cb3321560bd57c5b96b55663a1181a02e6528299ac7eed64611f55cf06f",
+      "com.docker.sandbox.kit-lock": "{}",
+      "com.docker.sandbox.kit-workspace-dir": "/Users/operator/Projects/project-c",
+      "com.docker.sandbox.kits": "[]",
+      "com.docker.sandbox.mount-snapshot": "v1:2b2b7787c4a644b0078cb66c34833a3698f3976ce2c2021e60eb70ad420dc72e",
+      "com.docker.sandbox.name": "project-c",
+      "com.docker.sandbox.skillsReserved": "true",
+      "com.docker.sandbox.usesWorktree": "false",
+      "com.docker.sandboxes.start-docker": "true",
+      "com.docker.sdk": "true",
+      "com.docker.sdk.client": "0.1.0-alpha014",
+      "com.docker.sdk.container": "0.1.0-alpha017",
+      "com.docker.sdk.lang": "go",
+      "docker/sandbox": "true"
+    },
+    "last_used_at": "2026-12-15T21:30:38.279122Z",
+    "mounts": {
+      "/home/agent/.claude/projects": "/Users/operator/.local/share/project-i/sessions/project-c/claude"
+    },
+    "name": "project-c",
+    "runtime_mounts": [],
+    "status": "stopped",
+    "working_dir": "",
+    "workspace": "/Users/operator/Projects/project-c"
+  },
+  {
+    "additional_workspaces": [
+      {
+        "dir": "/Users/operator/Projects/project-d/sbxenv.yaml",
+        "read_only": true
+      }
+    ],
+    "agent": "claude",
+    "backend": "docker-next",
+    "created_at": "2026-12-06T13:59:14+01:00",
+    "effective_working_dir": "/Users/operator/Projects/project-d",
+    "host_mounts": [
+      {
+        "container_target": "/Users/operator/Projects/project-d",
+        "host_path": "/Users/operator/Projects/project-d",
+        "read_only": false
+      },
+      {
+        "container_target": "/Users/operator/Projects/project-d/sbxenv.yaml",
+        "host_path": "/Users/operator/Projects/project-d/sbxenv.yaml",
+        "read_only": true
+      },
+      {
+        "container_target": "/home/agent/.claude/projects",
+        "host_path": "/Users/operator/.local/share/project-i/sessions/project-d/claude",
+        "read_only": false
+      },
+      {
+        "container_target": "/home/agent/.claude/skills",
+        "host_path": "/Users/operator/Library/Application Support/com.docker.sandboxes/sandboxes/agent-skills",
+        "read_only": true
+      }
+    ],
+    "id": "0c819460-1851-4898-ab4e-00f585904ebd",
+    "labels": {
+      "com.docker.container.etc-hosts": "disabled",
+      "com.docker.container.fuse": "true",
+      "com.docker.sandbox.agent": "claude",
+      "com.docker.sandbox.agent-start-script": "sha256:2fe707327ff7b6e1ee2d9c75ef9112aa6e2ff6fb25ae5e6590950c6a8fe03f25",
+      "com.docker.sandbox.api-grants": "[]",
+      "com.docker.sandbox.createdVersion": "v0.55.0",
+      "com.docker.sandbox.kit-base-image": "sandbox-kit-assembled:1b6131bbff4dc53b",
+      "com.docker.sandbox.kit-base-source": "docker.io/sbx/claude@sha256:7e9ba32e28ebf3935555214bc7cd694bb5f713c268e13d5ec0121cc7b4b6cd1b",
+      "com.docker.sandbox.kit-base-template": "docker.io/sbx/claude@sha256:7e9ba32e28ebf3935555214bc7cd694bb5f713c268e13d5ec0121cc7b4b6cd1b",
+      "com.docker.sandbox.kit-lock": "{}",
+      "com.docker.sandbox.kit-workspace-dir": "/Users/operator/Projects/project-d",
+      "com.docker.sandbox.kits": "[]",
+      "com.docker.sandbox.mount-snapshot": "v1:82a1401c11d0adaae053ab91c86c34378c12f8bf2f6008e78352df23338b447b",
+      "com.docker.sandbox.name": "project-d",
+      "com.docker.sandbox.skillsReserved": "true",
+      "com.docker.sandbox.usesWorktree": "false",
+      "com.docker.sandboxes.start-docker": "true",
+      "com.docker.sdk": "true",
+      "com.docker.sdk.client": "0.1.0-alpha014",
+      "com.docker.sdk.container": "0.1.0-alpha017",
+      "com.docker.sdk.lang": "go",
+      "docker/sandbox": "true"
+    },
+    "last_used_at": "2026-12-08T13:13:06.723445Z",
+    "mounts": {
+      "/home/agent/.claude/projects": "/Users/operator/.local/share/project-i/sessions/project-d/claude"
+    },
+    "name": "project-d",
+    "runtime_mounts": [],
+    "status": "stopped",
+    "working_dir": "",
+    "workspace": "/Users/operator/Projects/project-d"
+  },
+  {
+    "additional_workspaces": [
+      {
+        "dir": "/Users/operator/Projects/folder-2/folder-3/folder-4",
+        "read_only": true
+      },
+      {
+        "dir": "/Users/operator/Projects/project-e/sbxenv.yaml",
+        "read_only": true
+      }
+    ],
+    "agent": "claude",
+    "backend": "docker-next",
+    "created_at": "2026-12-08T08:57:54+01:00",
+    "effective_working_dir": "/Users/operator/Projects/project-e",
+    "host_mounts": [
+      {
+        "container_target": "/Users/operator/Projects/project-e",
+        "host_path": "/Users/operator/Projects/project-e",
+        "read_only": false
+      },
+      {
+        "container_target": "/Users/operator/Projects/folder-2/folder-3/folder-4",
+        "host_path": "/Users/operator/Projects/folder-2/folder-3/folder-4",
+        "read_only": true
+      },
+      {
+        "container_target": "/Users/operator/Projects/project-e/sbxenv.yaml",
+        "host_path": "/Users/operator/Projects/project-e/sbxenv.yaml",
+        "read_only": true
+      },
+      {
+        "container_target": "/home/agent/.claude/projects",
+        "host_path": "/Users/operator/.local/share/project-i/sessions/project-e/claude",
+        "read_only": false
+      },
+      {
+        "container_target": "/home/agent/.claude/skills",
+        "host_path": "/Users/operator/Library/Application Support/com.docker.sandboxes/sandboxes/agent-skills",
+        "read_only": true
+      }
+    ],
+    "id": "eff07491-1364-458e-a39b-0e679aa5a05e",
+    "labels": {
+      "com.docker.container.etc-hosts": "disabled",
+      "com.docker.container.fuse": "true",
+      "com.docker.sandbox.agent": "claude",
+      "com.docker.sandbox.agent-start-script": "sha256:2fe707327ff7b6e1ee2d9c75ef9112aa6e2ff6fb25ae5e6590950c6a8fe03f25",
+      "com.docker.sandbox.api-grants": "[]",
+      "com.docker.sandbox.createdVersion": "v0.55.0",
+      "com.docker.sandbox.kit-base-image": "sandbox-kit-assembled:0c6ce2bf01cf88e9",
+      "com.docker.sandbox.kit-base-source": "docker.io/sbx/claude@sha256:67265f954ad13f63310061fafde93799a722e6999353af208b240be059372f1c",
+      "com.docker.sandbox.kit-base-template": "docker.io/sbx/claude@sha256:67265f954ad13f63310061fafde93799a722e6999353af208b240be059372f1c",
+      "com.docker.sandbox.kit-lock": "{}",
+      "com.docker.sandbox.kit-workspace-dir": "/Users/operator/Projects/project-e",
+      "com.docker.sandbox.kits": "[]",
+      "com.docker.sandbox.mount-snapshot": "v1:a73fd143767938dd495dfba40a1b4e1dcb33b001ddd861f3bfb317e8a330778a",
+      "com.docker.sandbox.name": "project-e",
+      "com.docker.sandbox.skillsReserved": "true",
+      "com.docker.sandbox.usesWorktree": "false",
+      "com.docker.sandboxes.start-docker": "true",
+      "com.docker.sdk": "true",
+      "com.docker.sdk.client": "0.1.0-alpha014",
+      "com.docker.sdk.container": "0.1.0-alpha017",
+      "com.docker.sdk.lang": "go",
+      "docker/sandbox": "true"
+    },
+    "last_used_at": "2026-12-16T09:50:55.377139Z",
+    "mounts": {
+      "/home/agent/.claude/projects": "/Users/operator/.local/share/project-i/sessions/project-e/claude"
+    },
+    "name": "project-e",
+    "runtime_mounts": [],
+    "status": "stopped",
+    "working_dir": "",
+    "workspace": "/Users/operator/Projects/project-e"
+  },
+  {
+    "additional_workspaces": [
+      {
+        "dir": "/Users/operator/Projects/project-f/sbxenv.yaml",
+        "read_only": true
+      }
+    ],
+    "agent": "claude",
+    "backend": "docker-next",
+    "created_at": "2026-12-12T10:37:43+01:00",
+    "effective_working_dir": "/Users/operator/Projects/project-f",
+    "host_mounts": [
+      {
+        "container_target": "/Users/operator/Projects/project-f",
+        "host_path": "/Users/operator/Projects/project-f",
+        "read_only": false
+      },
+      {
+        "container_target": "/Users/operator/Projects/project-f/sbxenv.yaml",
+        "host_path": "/Users/operator/Projects/project-f/sbxenv.yaml",
+        "read_only": true
+      },
+      {
+        "container_target": "/home/agent/.claude/projects",
+        "host_path": "/Users/operator/.local/share/project-i/sessions/project-f/claude",
+        "read_only": false
+      },
+      {
+        "container_target": "/home/agent/.claude/skills",
+        "host_path": "/Users/operator/Library/Application Support/com.docker.sandboxes/sandboxes/agent-skills",
+        "read_only": true
+      }
+    ],
+    "id": "979c28b9-06eb-433a-b404-e6e490377997",
+    "labels": {
+      "com.docker.container.etc-hosts": "disabled",
+      "com.docker.container.fuse": "true",
+      "com.docker.sandbox.agent": "claude",
+      "com.docker.sandbox.agent-start-script": "sha256:2fe707327ff7b6e1ee2d9c75ef9112aa6e2ff6fb25ae5e6590950c6a8fe03f25",
+      "com.docker.sandbox.api-grants": "[]",
+      "com.docker.sandbox.createdVersion": "v0.55.0",
+      "com.docker.sandbox.kit-base-image": "sandbox-kit-assembled:477e4b41cbcc70ec",
+      "com.docker.sandbox.kit-base-source": "docker.io/sbx/claude@sha256:6d4701816e99c1a56aad1a4783c01262f494468ba066d85266f17670bfac198b",
+      "com.docker.sandbox.kit-base-template": "docker.io/sbx/claude@sha256:6d4701816e99c1a56aad1a4783c01262f494468ba066d85266f17670bfac198b",
+      "com.docker.sandbox.kit-lock": "{}",
+      "com.docker.sandbox.kit-workspace-dir": "/Users/operator/Projects/project-f",
+      "com.docker.sandbox.kits": "[]",
+      "com.docker.sandbox.mount-snapshot": "v1:e1462c8918c90a191e78d328054fbadb8a00e67c98643ad1419e2397a8598132",
+      "com.docker.sandbox.name": "project-f",
+      "com.docker.sandbox.skillsReserved": "true",
+      "com.docker.sandbox.usesWorktree": "false",
+      "com.docker.sandboxes.start-docker": "true",
+      "com.docker.sdk": "true",
+      "com.docker.sdk.client": "0.1.0-alpha014",
+      "com.docker.sdk.container": "0.1.0-alpha017",
+      "com.docker.sdk.lang": "go",
+      "docker/sandbox": "true"
+    },
+    "last_used_at": "2026-12-13T19:55:12.030074Z",
+    "mounts": {
+      "/home/agent/.claude/projects": "/Users/operator/.local/share/project-i/sessions/project-f/claude"
+    },
+    "name": "project-f",
+    "runtime_mounts": [],
+    "status": "stopped",
+    "working_dir": "",
+    "workspace": "/Users/operator/Projects/project-f"
+  },
+  {
+    "additional_workspaces": [
+      {
+        "dir": "/Users/operator/Projects/project-g/sbxenv.yaml",
+        "read_only": true
+      }
+    ],
+    "agent": "claude",
+    "backend": "docker-next",
+    "created_at": "2026-12-06T15:29:17+01:00",
+    "effective_working_dir": "/Users/operator/Projects/project-g",
+    "host_mounts": [
+      {
+        "container_target": "/Users/operator/Projects/project-g",
+        "host_path": "/Users/operator/Projects/project-g",
+        "read_only": false
+      },
+      {
+        "container_target": "/Users/operator/Projects/project-g/sbxenv.yaml",
+        "host_path": "/Users/operator/Projects/project-g/sbxenv.yaml",
+        "read_only": true
+      },
+      {
+        "container_target": "/home/agent/.claude/projects",
+        "host_path": "/Users/operator/.local/share/project-i/sessions/project-g/claude",
+        "read_only": false
+      },
+      {
+        "container_target": "/home/agent/.claude/skills",
+        "host_path": "/Users/operator/Library/Application Support/com.docker.sandboxes/sandboxes/agent-skills",
+        "read_only": true
+      }
+    ],
+    "id": "f1245dab-b45c-41f5-a9ea-023ae5329534",
+    "labels": {
+      "com.docker.container.etc-hosts": "disabled",
+      "com.docker.container.fuse": "true",
+      "com.docker.sandbox.agent": "claude",
+      "com.docker.sandbox.agent-start-script": "sha256:2fe707327ff7b6e1ee2d9c75ef9112aa6e2ff6fb25ae5e6590950c6a8fe03f25",
+      "com.docker.sandbox.api-grants": "[]",
+      "com.docker.sandbox.createdVersion": "v0.55.0",
+      "com.docker.sandbox.kit-base-image": "sandbox-kit-assembled:0c252ea7456b445f",
+      "com.docker.sandbox.kit-base-source": "docker.io/sbx/claude@sha256:7e9ba32e28ebf3935555214bc7cd694bb5f713c268e13d5ec0121cc7b4b6cd1b",
+      "com.docker.sandbox.kit-base-template": "docker.io/sbx/claude@sha256:7e9ba32e28ebf3935555214bc7cd694bb5f713c268e13d5ec0121cc7b4b6cd1b",
+      "com.docker.sandbox.kit-lock": "{}",
+      "com.docker.sandbox.kit-workspace-dir": "/Users/operator/Projects/project-g",
+      "com.docker.sandbox.kits": "[]",
+      "com.docker.sandbox.mount-snapshot": "v1:b3199eeade813a65c3f7138f45a04d1406adac10226081649b17dedbc3e73ffa",
+      "com.docker.sandbox.name": "project-g",
+      "com.docker.sandbox.skillsReserved": "true",
+      "com.docker.sandbox.usesWorktree": "false",
+      "com.docker.sandboxes.start-docker": "true",
+      "com.docker.sdk": "true",
+      "com.docker.sdk.client": "0.1.0-alpha014",
+      "com.docker.sdk.container": "0.1.0-alpha017",
+      "com.docker.sdk.lang": "go",
+      "docker/sandbox": "true"
+    },
+    "last_used_at": "2026-12-06T16:46:23.582272Z",
+    "mounts": {
+      "/home/agent/.claude/projects": "/Users/operator/.local/share/project-i/sessions/project-g/claude"
+    },
+    "name": "project-g",
+    "runtime_mounts": [],
+    "status": "stopped",
+    "working_dir": "",
+    "workspace": "/Users/operator/Projects/project-g"
+  },
+  {
+    "additional_workspaces": [
+      {
+        "dir": "/Users/operator/Projects/project-h/sbxenv.yaml",
+        "read_only": true
+      }
+    ],
+    "agent": "claude",
+    "backend": "docker-next",
+    "created_at": "2026-11-20T10:31:02+01:00",
+    "effective_working_dir": "/Users/operator/Projects/project-h",
+    "host_mounts": [
+      {
+        "container_target": "/Users/operator/Projects/project-h",
+        "host_path": "/Users/operator/Projects/project-h",
+        "read_only": false
+      },
+      {
+        "container_target": "/Users/operator/Projects/project-h/sbxenv.yaml",
+        "host_path": "/Users/operator/Projects/project-h/sbxenv.yaml",
+        "read_only": true
+      },
+      {
+        "container_target": "/home/agent/.claude/projects",
+        "host_path": "/Users/operator/.local/share/project-i/sessions/project-h/claude",
+        "read_only": false
+      },
+      {
+        "container_target": "/home/agent/.claude/skills",
+        "host_path": "/Users/operator/Library/Application Support/com.docker.sandboxes/sandboxes/agent-skills",
+        "read_only": true
+      }
+    ],
+    "id": "b7a08a71-fca0-4f92-982f-aaf49a7db6cc",
+    "labels": {
+      "com.docker.container.etc-hosts": "disabled",
+      "com.docker.container.fuse": "true",
+      "com.docker.sandbox.agent": "claude",
+      "com.docker.sandbox.agent-start-script": "sha256:2fe707327ff7b6e1ee2d9c75ef9112aa6e2ff6fb25ae5e6590950c6a8fe03f25",
+      "com.docker.sandbox.createdVersion": "v0.51.0",
+      "com.docker.sandbox.kit-base-image": "sandbox-kit-assembled:3bbd316e47c9f7ee",
+      "com.docker.sandbox.kit-base-template": "docker.io/sbx/claude@sha256:db8ef9711e31e3061d06da3c33bc1f82565078e17d4885920a2ea6aa4c2622d6",
+      "com.docker.sandbox.kit-lock": "{}",
+      "com.docker.sandbox.kit-workspace-dir": "/Users/operator/Projects/project-h",
+      "com.docker.sandbox.kits": "[]",
+      "com.docker.sandbox.name": "project-h",
+      "com.docker.sandbox.skillsReserved": "true",
+      "com.docker.sandbox.usesWorktree": "false",
+      "com.docker.sdk": "true",
+      "com.docker.sdk.client": "0.1.0-alpha014",
+      "com.docker.sdk.container": "0.1.0-alpha017",
+      "com.docker.sdk.lang": "go",
+      "docker/sandbox": "true"
+    },
+    "last_used_at": "2026-11-21T03:11:43.148253Z",
+    "mounts": {
+      "/home/agent/.claude/projects": "/Users/operator/.local/share/project-i/sessions/project-h/claude"
+    },
+    "name": "project-h",
+    "runtime_mounts": [],
+    "status": "stopped",
+    "working_dir": "",
+    "workspace": "/Users/operator/Projects/project-h"
+  },
+  {
+    "additional_workspaces": [
+      {
+        "dir": "/Users/operator/Library/Logs/Paddock",
+        "read_only": true
+      },
+      {
+        "dir": "/Users/operator/Projects/project-i/sbxenv.yaml",
+        "read_only": true
+      }
+    ],
+    "agent": "claude",
+    "backend": "docker-next",
+    "created_at": "2026-12-06T14:16:37+01:00",
+    "effective_working_dir": "/Users/operator/Projects/project-i",
+    "host_mounts": [
+      {
+        "container_target": "/Users/operator/Projects/project-i",
+        "host_path": "/Users/operator/Projects/project-i",
+        "read_only": false
+      },
+      {
+        "container_target": "/Users/operator/Library/Logs/Paddock",
+        "host_path": "/Users/operator/Library/Logs/Paddock",
+        "read_only": true
+      },
+      {
+        "container_target": "/Users/operator/Projects/project-i/sbxenv.yaml",
+        "host_path": "/Users/operator/Projects/project-i/sbxenv.yaml",
+        "read_only": true
+      },
+      {
+        "container_target": "/home/agent/.claude/projects",
+        "host_path": "/Users/operator/.local/share/project-i/sessions/project-i/claude",
+        "read_only": false
+      },
+      {
+        "container_target": "/home/agent/.claude/skills",
+        "host_path": "/Users/operator/Library/Application Support/com.docker.sandboxes/sandboxes/agent-skills",
+        "read_only": true
+      }
+    ],
+    "id": "2f51e3ab-85c9-4123-87ff-8e6d6a6bfbf6",
+    "labels": {
+      "com.docker.container.etc-hosts": "disabled",
+      "com.docker.container.fuse": "true",
+      "com.docker.sandbox.agent": "claude",
+      "com.docker.sandbox.agent-start-script": "sha256:2fe707327ff7b6e1ee2d9c75ef9112aa6e2ff6fb25ae5e6590950c6a8fe03f25",
+      "com.docker.sandbox.api-grants": "[]",
+      "com.docker.sandbox.createdVersion": "v0.55.0",
+      "com.docker.sandbox.kit-base-image": "sandbox-kit-assembled:154b151a0f86bf23",
+      "com.docker.sandbox.kit-base-source": "docker.io/sbx/claude@sha256:7e9ba32e28ebf3935555214bc7cd694bb5f713c268e13d5ec0121cc7b4b6cd1b",
+      "com.docker.sandbox.kit-base-template": "docker.io/sbx/claude@sha256:7e9ba32e28ebf3935555214bc7cd694bb5f713c268e13d5ec0121cc7b4b6cd1b",
+      "com.docker.sandbox.kit-lock": "{}",
+      "com.docker.sandbox.kit-workspace-dir": "/Users/operator/Projects/project-i",
+      "com.docker.sandbox.kits": "[]",
+      "com.docker.sandbox.mount-snapshot": "v1:0602541341e2c57d0dd6a7535d3a4f48d3bf9099df1c0f1756da82b877e65406",
+      "com.docker.sandbox.name": "project-i",
+      "com.docker.sandbox.skillsReserved": "true",
+      "com.docker.sandbox.usesWorktree": "false",
+      "com.docker.sandboxes.start-docker": "true",
+      "com.docker.sdk": "true",
+      "com.docker.sdk.client": "0.1.0-alpha014",
+      "com.docker.sdk.container": "0.1.0-alpha017",
+      "com.docker.sdk.lang": "go",
+      "docker/sandbox": "true"
+    },
+    "last_used_at": "2026-12-16T20:45:12.958692Z",
+    "mounts": {
+      "/home/agent/.claude/projects": "/Users/operator/.local/share/project-i/sessions/project-i/claude"
+    },
+    "name": "project-i",
+    "runtime_mounts": [],
+    "status": "running",
+    "working_dir": "",
+    "workspace": "/Users/operator/Projects/project-i"
+  },
+  {
+    "additional_workspaces": [
+      {
+        "dir": "/Users/operator/Projects/project-j/sbxenv.yaml",
+        "read_only": true
+      }
+    ],
+    "agent": "claude",
+    "backend": "docker-next",
+    "created_at": "2026-11-12T11:12:55+01:00",
+    "effective_working_dir": "/Users/operator/Projects/project-j",
+    "host_mounts": [
+      {
+        "container_target": "/Users/operator/Projects/project-j",
+        "host_path": "/Users/operator/Projects/project-j",
+        "read_only": false
+      },
+      {
+        "container_target": "/Users/operator/Projects/project-j/sbxenv.yaml",
+        "host_path": "/Users/operator/Projects/project-j/sbxenv.yaml",
+        "read_only": true
+      },
+      {
+        "container_target": "/home/agent/.claude/projects",
+        "host_path": "/Users/operator/.local/share/project-i/sessions/project-j/claude",
+        "read_only": false
+      },
+      {
+        "container_target": "/home/agent/.claude/skills",
+        "host_path": "/Users/operator/Library/Application Support/com.docker.sandboxes/sandboxes/agent-skills",
+        "read_only": true
+      }
+    ],
+    "id": "e6fe8e6b-80b8-4636-8ff4-35ed172e630b",
+    "labels": {
+      "com.docker.container.etc-hosts": "disabled",
+      "com.docker.container.fuse": "true",
+      "com.docker.sandbox.agent": "claude",
+      "com.docker.sandbox.agent-start-script": "sha256:2fe707327ff7b6e1ee2d9c75ef9112aa6e2ff6fb25ae5e6590950c6a8fe03f25",
+      "com.docker.sandbox.createdVersion": "v0.51.0",
+      "com.docker.sandbox.kit-base-image": "sandbox-kit-assembled:856275daf34d0cc1",
+      "com.docker.sandbox.kit-base-template": "docker.io/sbx/claude@sha256:0ee3b4061618a6392b80d764ee09dfecbe00fb016d01676f6e86b26f37252154",
+      "com.docker.sandbox.kit-lock": "{}",
+      "com.docker.sandbox.kit-workspace-dir": "/Users/operator/Projects/project-j",
+      "com.docker.sandbox.kits": "[]",
+      "com.docker.sandbox.name": "project-j",
+      "com.docker.sandbox.skillsReserved": "true",
+      "com.docker.sandbox.usesWorktree": "false",
+      "com.docker.sdk": "true",
+      "com.docker.sdk.client": "0.1.0-alpha014",
+      "com.docker.sdk.container": "0.1.0-alpha017",
+      "com.docker.sdk.lang": "go",
+      "docker/sandbox": "true"
+    },
+    "last_used_at": "2026-12-16T20:27:57.115585Z",
+    "mounts": {
+      "/home/agent/.claude/projects": "/Users/operator/.local/share/project-i/sessions/project-j/claude"
+    },
+    "name": "project-j",
+    "runtime_mounts": [],
+    "status": "stopped",
+    "working_dir": "",
+    "workspace": "/Users/operator/Projects/project-j"
+  },
+  {
+    "additional_workspaces": [
+      {
+        "dir": "/Users/operator/Projects/project-j/repos",
+        "read_only": true
+      },
+      {
+        "dir": "/Users/operator/Projects/project-k/sbxenv.yaml",
+        "read_only": true
+      }
+    ],
+    "agent": "claude",
+    "backend": "docker-next",
+    "created_at": "2026-12-06T18:34:08+01:00",
+    "effective_working_dir": "/Users/operator/Projects/project-k",
+    "host_mounts": [
+      {
+        "container_target": "/Users/operator/Projects/project-k",
+        "host_path": "/Users/operator/Projects/project-k",
+        "read_only": false
+      },
+      {
+        "container_target": "/Users/operator/Projects/project-j/repos",
+        "host_path": "/Users/operator/Projects/project-j/repos",
+        "read_only": true
+      },
+      {
+        "container_target": "/Users/operator/Projects/project-k/sbxenv.yaml",
+        "host_path": "/Users/operator/Projects/project-k/sbxenv.yaml",
+        "read_only": true
+      },
+      {
+        "container_target": "/home/agent/.claude/projects",
+        "host_path": "/Users/operator/.local/share/project-i/sessions/project-k/claude",
+        "read_only": false
+      },
+      {
+        "container_target": "/home/agent/.claude/skills",
+        "host_path": "/Users/operator/Library/Application Support/com.docker.sandboxes/sandboxes/agent-skills",
+        "read_only": true
+      }
+    ],
+    "id": "4b840c3d-8d02-4dd1-bd24-7b46f5b6c9df",
+    "labels": {
+      "com.docker.container.etc-hosts": "disabled",
+      "com.docker.container.fuse": "true",
+      "com.docker.sandbox.agent": "claude",
+      "com.docker.sandbox.agent-start-script": "sha256:2fe707327ff7b6e1ee2d9c75ef9112aa6e2ff6fb25ae5e6590950c6a8fe03f25",
+      "com.docker.sandbox.api-grants": "[]",
+      "com.docker.sandbox.createdVersion": "v0.55.0",
+      "com.docker.sandbox.kit-base-image": "sandbox-kit-assembled:06e9420d0c0fbe9e",
+      "com.docker.sandbox.kit-base-source": "docker.io/sbx/claude@sha256:7e9ba32e28ebf3935555214bc7cd694bb5f713c268e13d5ec0121cc7b4b6cd1b",
+      "com.docker.sandbox.kit-base-template": "docker.io/sbx/claude@sha256:7e9ba32e28ebf3935555214bc7cd694bb5f713c268e13d5ec0121cc7b4b6cd1b",
+      "com.docker.sandbox.kit-lock": "{}",
+      "com.docker.sandbox.kit-workspace-dir": "/Users/operator/Projects/project-k",
+      "com.docker.sandbox.kits": "[]",
+      "com.docker.sandbox.mount-snapshot": "v1:dae39b0f502afe7eea7594cc6eb0bd72f5b97f7d164509015c495ee37b852397",
+      "com.docker.sandbox.name": "project-k",
+      "com.docker.sandbox.skillsReserved": "true",
+      "com.docker.sandbox.usesWorktree": "false",
+      "com.docker.sandboxes.start-docker": "true",
+      "com.docker.sdk": "true",
+      "com.docker.sdk.client": "0.1.0-alpha014",
+      "com.docker.sdk.container": "0.1.0-alpha017",
+      "com.docker.sdk.lang": "go",
+      "docker/sandbox": "true"
+    },
+    "last_used_at": "2026-12-16T20:28:03.554471Z",
+    "mounts": {
+      "/home/agent/.claude/projects": "/Users/operator/.local/share/project-i/sessions/project-k/claude"
+    },
+    "name": "project-k",
+    "runtime_mounts": [],
+    "status": "stopped",
+    "working_dir": "",
+    "workspace": "/Users/operator/Projects/project-k"
+  },
+  {
+    "agent": "claude",
+    "backend": "docker-next",
+    "cpus": 4,
+    "created_at": "2026-11-12T10:52:01+01:00",
+    "detached": true,
+    "effective_working_dir": "/home/agent/workspace",
+    "host_mounts": [],
+    "id": "a7a5138b-4f26-467c-bb07-816471e84b70",
+    "labels": {
+      "com.docker.container.etc-hosts": "disabled",
+      "com.docker.container.fuse": "true",
+      "com.docker.sandbox.agent": "claude",
+      "com.docker.sandbox.agent-start-script": "sha256:93bc15265edf65808c8333af8300e87b75e46f6435e8de8999ed68fbaea05da5",
+      "com.docker.sandbox.createdVersion": "v0.51.0",
+      "com.docker.sandbox.kit-base-image": "sandbox-kit-assembled:3e09f411a663a519",
+      "com.docker.sandbox.kit-base-template": "docker.io/docker/project-l@sha256:4ec245bdff7f7b5f923a31175dab0501d020a6b5b213e35e2b23d442ccb5cd07",
+      "com.docker.sandbox.kit-lock": "{}",
+      "com.docker.sandbox.kit-workspace-dir": "",
+      "com.docker.sandbox.kits": "[]",
+      "com.docker.sandbox.name": "project-l",
+      "com.docker.sandbox.skillsReserved": "true",
+      "com.docker.sandbox.usesWorktree": "false",
+      "com.docker.sdk": "true",
+      "com.docker.sdk.client": "0.1.0-alpha014",
+      "com.docker.sdk.container": "0.1.0-alpha017",
+      "com.docker.sdk.lang": "go",
+      "docker/sandbox": "true"
+    },
+    "last_used_at": "2026-11-21T17:50:18.227171Z",
+    "memory": "8192m",
+    "name": "project-l",
+    "runtime_mounts": [],
+    "status": "stopped",
+    "working_dir": "",
+    "workspace": ""
+  },
+  {
+    "additional_workspaces": [
+      {
+        "dir": "/Users/operator/Projects/project-j/repos",
+        "read_only": true
+      },
+      {
+        "dir": "/Users/operator/Projects/project-m/sbxenv.yaml",
+        "read_only": true
+      }
+    ],
+    "agent": "claude",
+    "backend": "docker-next",
+    "created_at": "2026-12-06T18:34:05+01:00",
+    "effective_working_dir": "/Users/operator/Projects/project-m",
+    "host_mounts": [
+      {
+        "container_target": "/Users/operator/Projects/project-m",
+        "host_path": "/Users/operator/Projects/project-m",
+        "read_only": false
+      },
+      {
+        "container_target": "/Users/operator/Projects/project-j/repos",
+        "host_path": "/Users/operator/Projects/project-j/repos",
+        "read_only": true
+      },
+      {
+        "container_target": "/Users/operator/Projects/project-m/sbxenv.yaml",
+        "host_path": "/Users/operator/Projects/project-m/sbxenv.yaml",
+        "read_only": true
+      },
+      {
+        "container_target": "/home/agent/.claude/projects",
+        "host_path": "/Users/operator/.local/share/project-i/sessions/project-m/claude",
+        "read_only": false
+      },
+      {
+        "container_target": "/home/agent/.claude/skills",
+        "host_path": "/Users/operator/Library/Application Support/com.docker.sandboxes/sandboxes/agent-skills",
+        "read_only": true
+      }
+    ],
+    "id": "880bb3ca-422d-4cd0-a3ca-08ca6264a2e5",
+    "labels": {
+      "com.docker.container.etc-hosts": "disabled",
+      "com.docker.container.fuse": "true",
+      "com.docker.sandbox.agent": "claude",
+      "com.docker.sandbox.agent-start-script": "sha256:2fe707327ff7b6e1ee2d9c75ef9112aa6e2ff6fb25ae5e6590950c6a8fe03f25",
+      "com.docker.sandbox.api-grants": "[]",
+      "com.docker.sandbox.createdVersion": "v0.55.0",
+      "com.docker.sandbox.kit-base-image": "sandbox-kit-assembled:773eb632aba3d24a",
+      "com.docker.sandbox.kit-base-source": "docker.io/sbx/claude@sha256:7e9ba32e28ebf3935555214bc7cd694bb5f713c268e13d5ec0121cc7b4b6cd1b",
+      "com.docker.sandbox.kit-base-template": "docker.io/sbx/claude@sha256:7e9ba32e28ebf3935555214bc7cd694bb5f713c268e13d5ec0121cc7b4b6cd1b",
+      "com.docker.sandbox.kit-lock": "{}",
+      "com.docker.sandbox.kit-workspace-dir": "/Users/operator/Projects/project-m",
+      "com.docker.sandbox.kits": "[]",
+      "com.docker.sandbox.mount-snapshot": "v1:f01aa4656f9343436ae84d9a69419991282c9fa2f1fab7bb9d70c5ebf9e29217",
+      "com.docker.sandbox.name": "project-m",
+      "com.docker.sandbox.skillsReserved": "true",
+      "com.docker.sandbox.usesWorktree": "false",
+      "com.docker.sandboxes.start-docker": "true",
+      "com.docker.sdk": "true",
+      "com.docker.sdk.client": "0.1.0-alpha014",
+      "com.docker.sdk.container": "0.1.0-alpha017",
+      "com.docker.sdk.lang": "go",
+      "docker/sandbox": "true"
+    },
+    "last_used_at": "2026-12-16T20:28:03.554697Z",
+    "mounts": {
+      "/home/agent/.claude/projects": "/Users/operator/.local/share/project-i/sessions/project-m/claude"
+    },
+    "name": "project-m",
+    "runtime_mounts": [],
+    "status": "stopped",
+    "working_dir": "",
+    "workspace": "/Users/operator/Projects/project-m"
+  }
+]

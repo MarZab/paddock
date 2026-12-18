@@ -1,12 +1,13 @@
 import Foundation
 
 /// `SbxReads` straight from sandboxd's socket: the requests `sbx` itself sends, mapped to the shapes
-/// of its `--json` output. A private API, captured on sbx 0.49.2 (API 0.42.0), sbx 0.51.0 (API 0.49.0), and
-/// sbx 0.55.0 (API 0.58.0) with `tools/tasks/capture/socket.py`; `FallbackSbxReads` uses it only after
-/// `checkHealth()` passed. Fixtures: Tests/PaddockCoreTests/Fixtures/sandboxd (0.42), sandboxd/0.49, and sandboxd/0.58.
+/// of its `--json` output. A private API, captured on sbx 0.55.0 (API 0.58.0) and sbx 0.57.0 (API 0.68.0)
+/// with `tools/tasks/capture/socket.py`; `FallbackSbxReads` uses it only after `checkHealth()` passed.
+/// Fixtures: Tests/PaddockCoreTests/Fixtures/sandboxd/0.58 and sandboxd/0.68. Paddock requires sbx 0.56,
+/// so the APIs of older sbx (0.42, 0.49) are no longer accepted (PAD-171).
 public struct SandboxdReads: SbxReads {
     /// sandboxd API versions (major.minor) whose answers were captured.
-    public static let supportedAPIVersions: Set<String> = ["0.42", "0.49", "0.58"]
+    public static let supportedAPIVersions: Set<String> = ["0.58", "0.68"]
     /// How long `/user-prompts` may take to replay the pending requests.
     static let defaultReplayTimeout: Duration = .seconds(10)
     /// How often `approvalUpdates` reads the list again without a line saying it changed.
@@ -177,10 +178,10 @@ public struct SandboxdReads: SbxReads {
 public struct SandboxdHealth: Sendable, Equatable, Codable {
     /// `healthy`
     public let status: String
-    /// `v0.49.2`, sbx's version.
+    /// `v0.57.0`, sbx's version.
     public let version: String
     public let revision: String
-    /// `0.42.0`, the same as `sbx version`'s `server.api_version`.
+    /// `0.68.0`, the same as `sbx version`'s `server.api_version`.
     public let apiVersion: String
     public let release: Bool?
 }
@@ -197,12 +198,12 @@ private struct Sandbox: Decodable {
     /// Missing while sbx is still creating the sandbox, as in `sbx ls`.
     let createdAt: Date?
     let workspace: String
-    /// API 0.49: extra folders and the `sbxenv.yaml` of `sbx env create`; sbx lists each after
+    /// Extra folders and the `sbxenv.yaml` of `sbx env create`; sbx lists each after
     /// the workspace in `workspaces`, with `:ro` when read-only.
     let additionalWorkspaces: [AdditionalWorkspace]?
     /// Always empty in the captures; how sbx lists them in `workspaces` is not known.
     let runtimeMounts: [JSONValue]?
-    /// API 0.49: every mount, a kit's host mounts too; sbx lists each as `HOST:TARGET[:ro]` in `mounts`.
+    /// Every mount, a kit's host mounts too; sbx lists each as `HOST:TARGET[:ro]` in `mounts`.
     let hostMounts: [HostMount]?
     /// Only on a sandbox with published ports, in sbx's own shape.
     let ports: [SbxPort]?

@@ -16,7 +16,7 @@ Paddock never installs or updates these. It detects them and shows the command f
 
 | Tool | Needed for | Example install |
 | --- | --- | --- |
-| Docker Sandboxes (`sbx`, includes llmman), 0.51 or newer | everything | `brew install docker/tap/sbx` |
+| Docker Sandboxes (`sbx`, includes llmman), 0.56 or newer | everything | `brew install docker/tap/sbx` |
 | Xcode 26 or newer | building Paddock | App Store or developer.apple.com |
 | [mise](https://mise.jdx.dev) | the dev tools pinned in `mise.toml` | `brew install mise` |
 | Node | mise installs the `backlog` CLI from npm | `mise use -g node@lts` |

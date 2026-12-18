@@ -102,7 +102,7 @@ public enum SandboxFiles {
     static func environmentFile(_ input: Input, kitPath: String) -> String {
         var lines = [
             "# This project's sandbox, as an sbx environment file (\(environmentFilesURL)).",
-            "# Run it with `sbx env run` in this folder (sbx 0.51 or later).",
+            "# Run it with `sbx env run` in this folder (sbx 0.56 or later).",
             "schemaVersion: \(quoted(SbxEnvFile.schemaVersion))",
             "name: \(quoted(input.name))",
             "agent: \(quoted(input.agent))",

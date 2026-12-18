@@ -34,6 +34,8 @@ public enum ProjectRunError: Error, Equatable, CustomStringConvertible {
     case claudeSessions(ClaudeSessionsProblem)
     /// A process Paddock does not stop: no known process, or pid 1 (PAD-153).
     case cannotStop(String)
+    /// A kit asks for a kept volume with another size or mode, which sbx refuses at create (PAD-174).
+    case volumeDiffers(sandbox: String, [KitVolumes.Conflict])
 
     public var description: String {
         switch self {
@@ -57,6 +59,10 @@ public enum ProjectRunError: Error, Equatable, CustomStringConvertible {
         case .invalidShowPath(let path): "Paddock does not read \(path) for a shown file"
         case .claudeSessions(let problem): "Claude's sessions cannot be kept on this Mac: \(problem.description)"
         case .cannotStop(let what): "Paddock does not stop \(what)"
+        case .volumeDiffers(let sandbox, let conflicts):
+            "sbx would refuse to create \(sandbox): " + conflicts.map(\.description).joined(separator: "; ")
+                + ". Nothing was removed. Change the kit back; or, to start that volume empty, remove the sandbox,"
+                + " then the volume on the Volumes page, and create it again"
         }
     }
 }
@@ -132,6 +138,8 @@ public struct ProjectRunner: Sendable {
         } catch let error as PolicyPlanError {
             throw ProjectRunError.policy(error)
         }
+
+        try await checkVolumes(project, kits: kits, environment: environment)
 
         // Paddock's own kits are written before sbx reads them.
         for kit in kits {
@@ -338,11 +346,46 @@ public struct ProjectRunner: Sendable {
         try await sbx.policyLog()
     }
 
+    /// The volumes the sandbox's local kits declare against the ones sbx keeps for its name (PAD-174):
+    /// the project's own kits (read with the confirmed sbxenv.yaml) and paddock.yaml's local kits.
+    /// Paddock's built-in kits declare none; a catalog kit's are not visible. No sbx call without one.
+    func checkVolumes(_ project: Project, kits: [ResolvedKit], environment: ProjectEnvironment?) async throws {
+        let declared = Self.declaredVolumes(kits: kits, environment: environment)
+        guard !declared.isEmpty else { return }
+        let conflicts = KitVolumes.conflicts(declared, retained: try await sbx.volumes(sandbox: project.name))
+        if !conflicts.isEmpty { throw ProjectRunError.volumeDiffers(sandbox: project.name, conflicts) }
+    }
+
+    static func declaredVolumes(kits: [ResolvedKit], environment: ProjectEnvironment?) -> [KitVolumes.Declared] {
+        let own = (environment?.kits ?? []).compactMap(\.descriptor)
+        let local = kits.filter { $0.builtin == nil }.compactMap { KitVolumes.descriptor(atFolder: $0.argument) }
+        return (own + local).flatMap(KitVolumes.declared(in:))
+    }
+
+    /// The volumes sbx keeps for the sandbox name that its kits, as they are now, no longer declare
+    /// (PAD-173): a recreate leaves them "not in the kit" unless it removes them. Read-only.
+    public func undeclaredVolumes(_ project: Project, app: AppConfig, projectFolders: [String] = []) async throws -> [SbxVolume] {
+        try owned(project)
+        let environment = try confirmedEnvironment(project, app: app)
+        let kits: [ResolvedKit]
+        do {
+            kits = try project.resolvedKits(app, paths: paths, projectFolders: projectFolders + [project.folder],
+                                            projectKits: environment?.kits.map(\.source) ?? [])
+        } catch {
+            throw ProjectRunError.kit(error)
+        }
+        return KitVolumes.undeclared(Self.declaredVolumes(kits: kits, environment: environment),
+                                     retained: try await sbx.volumes(sandbox: project.name))
+    }
+
     /// Makes sbx match the project for one difference. Returns the project as created when it
     /// created the sandbox (see `create`).
     @discardableResult
+    /// `removingUndeclaredVolumes`: a recreate also removes the kept volumes its kits no longer
+    /// declare, between its `sbx rm` and its create, the one moment sbx allows it (PAD-173).
     public func apply(_ change: SyncItem.Apply, for project: Project, app: AppConfig, models: [String]?,
-                      projectFolders: [String] = [], progress: (@Sendable (String) async -> Void)? = nil) async throws -> Project? {
+                      projectFolders: [String] = [], removingUndeclaredVolumes: Bool = false,
+                      progress: (@Sendable (String) async -> Void)? = nil) async throws -> Project? {
         try owned(project)
         switch change {
         case .create:
@@ -353,13 +396,32 @@ public struct ProjectRunner: Sendable {
             try Self.checkModel(app.provider(named: project.provider), installed: models)
             // Also before the remove: an sbxenv.yaml not confirmed, or kits that no longer
             // resolve, would leave no sandbox.
-            _ = try confirmedEnvironment(project, app: app)
+            let environment = try confirmedEnvironment(project, app: app)
+            let kits: [ResolvedKit]
             do {
-                _ = try project.resolvedKits(app, paths: paths, projectFolders: projectFolders + [project.folder])
+                kits = try project.resolvedKits(app, paths: paths, projectFolders: projectFolders + [project.folder],
+                                                projectKits: environment?.kits.map(\.source) ?? [])
             } catch {
                 throw ProjectRunError.kit(error)
             }
+            // And a kit volume sbx keeps with another size or mode: sbx would refuse the create (PAD-174).
+            try await checkVolumes(project, kits: kits, environment: environment)
+            let undeclared = removingUndeclaredVolumes
+                ? KitVolumes.undeclared(Self.declaredVolumes(kits: kits, environment: environment),
+                                        retained: try await sbx.volumes(sandbox: project.name)).map(\.name)
+                : []
             try await remove(project)
+            // A failed removal is logged and the sandbox created anyway: never left without one. The
+            // volumes then show as not in the kit, removable once the sandbox is removed.
+            if !undeclared.isEmpty {
+                await progress?("Removing the volumes not in the kit")
+                do {
+                    let removed = try await sbx.removeVolumes(undeclared)
+                    log?("Removed \(removed.count) volume(s) of \(project.name) not in its kits: " + removed.map(\.name).joined(separator: ", "))
+                } catch {
+                    log?("Could not remove \(project.name)'s volumes not in its kits (\(undeclared.joined(separator: ", "))): \(error)")
+                }
+            }
             return try await create(project, app: app, models: models, projectFolders: projectFolders, progress: progress)
         case .deny(let resources):
             // Comma-separated, in batches, so one call never gets an enormous argument.
@@ -405,13 +467,28 @@ public struct ProjectRunner: Sendable {
         try await sbx.diagnose()
     }
 
-    /// What sbx's images, containers, and volumes take on disk; nil with an sbx that has no
-    /// `sbx df` and `sbx template prune` yet (`TemplateUsage.diskUsageVersion`).
-    public func diskUsage() async throws -> SbxDiskUsage? {
-        guard let version = SemanticVersion(parsing: try await sbx.clientVersion()), version >= TemplateUsage.diskUsageVersion else {
-            return nil
-        }
-        return try await sbx.diskUsage()
+    /// Every volume sbx keeps, with its size on disk, sandbox, and project (backlog doc UI, Volumes;
+    /// PAD-172). Read-only.
+    public func volumeRows(projects: Set<String>) async throws -> [VolumeRow] {
+        async let volumes = sbx.volumes()
+        async let usage = sbx.diskUsage()
+        async let sandboxes = sbx.sandboxes()
+        let listed = try await volumes
+        // sizes and Docker volumes are a nicety: without sbx df or sbx ls the kit volumes still list
+        let sized = try? await usage
+        let names = Set((try? await sandboxes)?.map(\.name) ?? [])
+        return VolumeUsage.rows(listed, usage: sized, sandboxes: names, projects: projects)
+    }
+
+    /// Removes kit volumes, an operator action confirmed first; sbx is asked only for names a fresh
+    /// `sbx volume ls` lists as not in use (`SbxService.removeVolumes`).
+    public func removeVolumes(_ names: [String]) async throws -> [String] {
+        try await sbx.removeVolumes(names).map(\.name)
+    }
+
+    /// What sbx's images, containers, and volumes take on disk (`sbx df`).
+    public func diskUsage() async throws -> SbxDiskUsage {
+        try await sbx.diskUsage()
     }
 
     /// The images `sbx template prune` would remove now, with their sizes. Removes nothing.

@@ -13,8 +13,9 @@ final class AppModel {
     /// The status button's popover with every check, dependencies included.
     var showsStatusChecks = false
     var showsNewProject = false
-    /// The last failed operator action, shown in the status popover. Each one also goes to `errorLog`.
-    private(set) var lastError: String? {
+    /// The last failed operator action, shown in the status popover. Each one also goes to `errorLog`;
+    /// settable in the module so the `AppModel+` files report the same way.
+    var lastError: String? {
         get { currentError }
         set {
             if let newValue, newValue != currentError {
@@ -532,8 +533,11 @@ final class AppModel {
 
     /// Takes the project down to `goal` in one go: stops a running sandbox, removes it, and forgets
     /// the project, as far as the goal goes. Each step starts after the one before it succeeded.
-    func tearDown(_ project: Project, to goal: Teardown) {
+    /// `removingVolumes`: once the sandbox is gone, its kit volumes go too (the operator chose it in
+    /// the confirmation; PAD-172). Read again first, so only what sbx lists as left over is asked for.
+    func tearDown(_ project: Project, to goal: Teardown, removingVolumes: Bool = false) {
         let forget: @MainActor () -> Void = { [weak self] in
+            if removingVolumes, goal != .stop { self?.removeLeftOverVolumes(of: project.name) }
             if goal == .removeProject { self?.removeProject(project) }
         }
         let remove: @MainActor () -> Void = { [weak self] in
@@ -558,7 +562,7 @@ final class AppModel {
     }
 
     /// Every project's folder: a local kit inside one is refused (`KitSelection.ordered`).
-    private var projectFolders: [String] { projects.projects.map(\.folder) }
+    var projectFolders: [String] { projects.projects.map(\.folder) }
 
     /// After a create: keeps the kits and the `sbxenv.yaml` the sandbox was created from in its
     /// project file.
@@ -732,8 +736,9 @@ final class AppModel {
     }
 
     /// Changes sbx to match the project for one difference.
-    func apply(_ item: SyncItem, for project: Project) {
-        guard withSaved(project, { self.apply(item, for: $0) }) else { return }
+    /// `removingUndeclaredVolumes`: a recreate also removes the volumes its kits no longer declare (PAD-173).
+    func apply(_ item: SyncItem, for project: Project, removingUndeclaredVolumes: Bool = false) {
+        guard withSaved(project, { self.apply(item, for: $0, removingUndeclaredVolumes: removingUndeclaredVolumes) }) else { return }
         guard let change = item.apply else { return }
         if change == .create {
             createSandbox(project)
@@ -743,7 +748,8 @@ final class AppModel {
             if change == .recreate { self.closeTerminals(of: project.name) }
             self.reloadConfig()
             let created = try await runner.apply(change, for: project, app: self.appConfig, models: await self.probe.installedModels(),
-                                                 projectFolders: self.projectFolders, progress: self.activityReporter(for: project.name))
+                                                 projectFolders: self.projectFolders, removingUndeclaredVolumes: removingUndeclaredVolumes,
+                                                 progress: self.activityReporter(for: project.name))
             if let created { self.recordCreated(created) }
         }
     }
@@ -1210,66 +1216,13 @@ final class AppModel {
     // MARK: - Templates
 
     /// sbx's templates with what uses them (backlog doc UI, Templates); nil until the page read them.
-    private(set) var templates: [TemplateRow]?
+    var templates: [TemplateRow]?
 
     /// `sbx df`; nil until read, and with an sbx before 0.55 (PAD-165).
-    private(set) var diskUsage: SbxDiskUsage?
+    var diskUsage: SbxDiskUsage?
 
-    func readTemplates() async {
-        do {
-            templates = try await runner().templateRows()
-        } catch {
-            lastError = "Could not list sbx's templates: \(String(describing: error))"
-            if templates == nil { templates = [] }
-        }
-        do {
-            diskUsage = try await runner().diskUsage()
-        } catch {
-            lastError = "Could not read sbx's disk use: \(String(describing: error))"
-        }
-    }
-
-    /// What `sbx template prune` would remove now, for the confirmation; nil when sbx did not say.
-    func unusedImages(all: Bool) async -> UnusedImages? {
-        do {
-            return try await runner().unusedImages(all: all)
-        } catch {
-            lastError = "Could not list sbx's unused images: \(String(describing: error))"
-            return nil
-        }
-    }
-
-    /// The operator confirmed the list; sbx decides again what is unused and keeps what a sandbox uses.
-    func removeUnusedImages(all: Bool) async {
-        do {
-            let removed = try await runner().removeUnusedImages(all: all)
-            appendLog("Asked sbx to remove \(removed.images.count) unused image(s): " + removed.images.map(\.name).joined(separator: ", "))
-        } catch {
-            lastError = "Could not remove sbx's unused images: \(String(describing: error))"
-        }
-        await readTemplates()
-    }
-
-    /// The operator chose to remove these (after a confirmation that listed them). Core checks
-    /// each again against fresh lists before sbx removes it.
-    func removeTemplates(_ rows: [TemplateRow]) async {
-        do {
-            let result = try await runner().removeTemplates(rows.map(\.name))
-            if !result.removed.isEmpty {
-                appendLog("Removed \(result.removed.count) sbx template(s): " + result.removed.joined(separator: ", "))
-            }
-            for failure in result.failed.dropFirst() {
-                appendLog("Did not remove \(failure.name): \(failure.reason)", isError: true)
-            }
-            if let first = result.failed.first {
-                lastError = "Did not remove \(first.name): \(first.reason)"
-                    + (result.failed.count > 1 ? " (and \(result.failed.count - 1) more, see the Log)" : "")
-            }
-        } catch {
-            lastError = "Could not remove the templates: \(String(describing: error))"
-        }
-        await readTemplates()
-    }
+    /// Every volume sbx keeps, with size and project (backlog doc UI, Volumes; PAD-172); nil until read.
+    var volumes: [VolumeRow]?
 
     // MARK: - Watchers left by an earlier Paddock
 

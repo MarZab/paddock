@@ -1,0 +1,939 @@
+{
+  "containers": [
+    {
+      "created_at": "2026-12-13T08:47:51.2598Z",
+      "id": "5bead1c1693fa064317f7d22a0dfd6d81ed57d2de1119594d137087f7c328595",
+      "image": "sandbox-kit-assembled:c92d68eab52c35a0",
+      "local_volumes": 1,
+      "name": "project-a",
+      "size": 2255151104,
+      "state": "stopped"
+    },
+    {
+      "created_at": "2026-11-15T06:08:17.615507Z",
+      "id": "1554d9a4f6f8215bff355d6819a4a242999192be400bf5fe7308ed6fae6f0103",
+      "image": "sandbox-kit-assembled:d669cff45d48a006",
+      "local_volumes": 1,
+      "name": "project-b",
+      "size": 8956616704,
+      "state": "stopped"
+    },
+    {
+      "created_at": "2026-12-14T09:26:48.832161Z",
+      "id": "5fb1f21914c74b149a0917a28922cc8b26fd9fddf9ec88cfee68cfccaf88d53d",
+      "image": "sandbox-kit-assembled:2b5156732e356b44",
+      "local_volumes": 1,
+      "name": "project-c",
+      "size": 1611112448,
+      "state": "stopped"
+    },
+    {
+      "created_at": "2026-12-06T12:59:16.026435Z",
+      "id": "f786230aefe7a8b66d6f2d6e77dec27c9464e222af6dcd81b853624d82160763",
+      "image": "sandbox-kit-assembled:1b6131bbff4dc53b",
+      "local_volumes": 1,
+      "name": "project-d",
+      "size": 2677239808,
+      "state": "stopped"
+    },
+    {
+      "created_at": "2026-12-08T07:57:57.449045Z",
+      "id": "9aed88fea116760934c2aaed94d5fc3dabe65836bb15b870c794af6989d54565",
+      "image": "sandbox-kit-assembled:0c6ce2bf01cf88e9",
+      "local_volumes": 1,
+      "name": "project-e",
+      "size": 13031432192,
+      "state": "stopped"
+    },
+    {
+      "created_at": "2026-12-12T09:37:44.851078Z",
+      "id": "97f0c678bd3e72d60c51ff37c1b433c4217563c1bae50e490f91ce848b6275a8",
+      "image": "sandbox-kit-assembled:477e4b41cbcc70ec",
+      "local_volumes": 1,
+      "name": "project-f",
+      "size": 10016677888,
+      "state": "stopped"
+    },
+    {
+      "created_at": "2026-12-06T14:29:18.674326Z",
+      "id": "a4884bf382b22879f0817f086a9a61d3117638ac070e473c39be43c7d53fd880",
+      "image": "sandbox-kit-assembled:0c252ea7456b445f",
+      "local_volumes": 1,
+      "name": "project-g",
+      "size": 74498048,
+      "state": "stopped"
+    },
+    {
+      "created_at": "2026-11-20T09:31:02.037791Z",
+      "id": "01caa583fa56c2aa0a88298ce151e0a8c3d0481fac903fa5c692dbfe7677b008",
+      "image": "sandbox-kit-assembled:3bbd316e47c9f7ee",
+      "local_volumes": 1,
+      "name": "project-h",
+      "size": 1541398528,
+      "state": "stopped"
+    },
+    {
+      "created_at": "2026-12-06T13:16:42.34463Z",
+      "id": "f17811ace7277d37a59ebad628953a40a71f6ec200072519d17e4753d844e77b",
+      "image": "sandbox-kit-assembled:154b151a0f86bf23",
+      "local_volumes": 1,
+      "name": "project-i",
+      "size": 6662836224,
+      "state": "running"
+    },
+    {
+      "created_at": "2026-11-12T10:12:55.505177Z",
+      "id": "d5ab434809cba6e05a21d5bc8f5c0922210b3bf2beeb25ad3b1c723c571b6889",
+      "image": "sandbox-kit-assembled:856275daf34d0cc1",
+      "local_volumes": 1,
+      "name": "project-j",
+      "size": 2400366592,
+      "state": "stopped"
+    },
+    {
+      "created_at": "2026-12-06T17:34:16.94084Z",
+      "id": "22f53429667762516bbe301790e72993683e999bf5f8dce217fade0ab552fb63",
+      "image": "sandbox-kit-assembled:06e9420d0c0fbe9e",
+      "local_volumes": 1,
+      "name": "project-k",
+      "size": 5756633088,
+      "state": "stopped"
+    },
+    {
+      "created_at": "2026-11-12T09:52:01.22379Z",
+      "id": "5046be2a61fd9faa95bdc366ca380c15fda8dbf20f7f6e9518d183c06bbce69b",
+      "image": "sandbox-kit-assembled:3e09f411a663a519",
+      "local_volumes": 2,
+      "name": "project-l",
+      "size": 7073792,
+      "state": "stopped"
+    },
+    {
+      "created_at": "2026-12-06T17:34:07.003938Z",
+      "id": "52079800d4ecea1f451ef5b1c3a09e9095cf167cf56ede5e5fc5cb237b762765",
+      "image": "sandbox-kit-assembled:773eb632aba3d24a",
+      "local_volumes": 1,
+      "name": "project-m",
+      "size": 12087529472,
+      "state": "stopped"
+    }
+  ],
+  "images": [
+    {
+      "containers": 1,
+      "created_at": "2026-11-07T14:32:23.279856Z",
+      "id": "sha256:4ec245bdff7f7b5f923a31175dab0501d020a6b5b213e35e2b23d442ccb5cd07",
+      "names": [
+        "docker.io/docker/sbx-kit-builder@sha256:4ec245bdff7f7b5f923a31175dab0501d020a6b5b213e35e2b23d442ccb5cd07"
+      ],
+      "shared_size": 0,
+      "size": 638558096,
+      "unique_size": 638558096
+    },
+    {
+      "containers": 1,
+      "created_at": "2026-12-06T17:34:08.530098Z",
+      "id": "sha256:62734ed9783dc6d2f3497042ab0e25074132e0a9338eec9492d54d3028477b5b",
+      "names": [
+        "docker.io/library/sandbox-kit-assembled:06e9420d0c0fbe9e"
+      ],
+      "shared_size": 1971307594,
+      "size": 2789232807,
+      "unique_size": 817925213
+    },
+    {
+      "containers": 1,
+      "created_at": "2026-12-06T14:29:17.309235Z",
+      "id": "sha256:dca6cd1329a9aa4b046ffa3c9142f5f003c3b9d2fdc41c0bb861edd578ce158c",
+      "names": [
+        "docker.io/library/sandbox-kit-assembled:0c252ea7456b445f"
+      ],
+      "shared_size": 1831235048,
+      "size": 2041918341,
+      "unique_size": 210683293
+    },
+    {
+      "containers": 1,
+      "created_at": "2026-12-08T07:57:54.288761Z",
+      "id": "sha256:5732aa2241cf6584756e697f5d5632c095d6944454dae1fd74438fae0c7fa652",
+      "names": [
+        "docker.io/library/sandbox-kit-assembled:0c6ce2bf01cf88e9"
+      ],
+      "shared_size": 1541587706,
+      "size": 1885628588,
+      "unique_size": 344040882
+    },
+    {
+      "containers": 1,
+      "created_at": "2026-12-06T13:16:37.135444Z",
+      "id": "sha256:c856c66445315d05a2bab28139d623e3c2579c2c6f7402a6c5957e064c480abd",
+      "names": [
+        "docker.io/library/sandbox-kit-assembled:154b151a0f86bf23"
+      ],
+      "shared_size": 1942328859,
+      "size": 2458410673,
+      "unique_size": 516081814
+    },
+    {
+      "containers": 1,
+      "created_at": "2026-12-06T12:59:14.049497Z",
+      "id": "sha256:72feddd9f258db1568a6b98f6c70034eff17180d5df1bd6947de198bda76016a",
+      "names": [
+        "docker.io/library/sandbox-kit-assembled:1b6131bbff4dc53b"
+      ],
+      "shared_size": 1773640813,
+      "size": 1796728160,
+      "unique_size": 23087347
+    },
+    {
+      "containers": 1,
+      "created_at": "2026-12-14T09:26:47.135424Z",
+      "id": "sha256:7a392634097cbd7ea873285b2ae1c535e46f22a6d761207f16ac19ea066b6618",
+      "names": [
+        "docker.io/library/sandbox-kit-assembled:2b5156732e356b44"
+      ],
+      "shared_size": 1495967850,
+      "size": 1665276665,
+      "unique_size": 169308815
+    },
+    {
+      "containers": 0,
+      "created_at": "2026-12-16T21:01:19.139024Z",
+      "id": "sha256:862c5d93691203b2723a09b42fd5eef526a46243d247d210e72ca6a36715c6e7",
+      "names": [
+        "docker.io/library/sandbox-kit-assembled:2ef2e311ca296853"
+      ],
+      "shared_size": 977167469,
+      "size": 977178665,
+      "unique_size": 11196
+    },
+    {
+      "containers": 0,
+      "created_at": "2026-12-16T21:01:18.476487Z",
+      "id": "sha256:0644abf3258111ab8aa5e6378ba149bb987de2216f3649d70f31bd9f1d564acc",
+      "names": [
+        "docker.io/library/sandbox-kit-assembled:2ef2e311ca296853-kit-0",
+        "docker.io/library/sandbox-kit-assembled:2ef2e311ca296853-template",
+        "docker.io/library/sandbox-kit-assembled:345e21d197ec7747-kit-0",
+        "docker.io/library/sandbox-kit-assembled:345e21d197ec7747-template",
+        "docker.io/library/sandbox-kit-assembled:5038bd62ee44fe55-kit-0",
+        "docker.io/library/sandbox-kit-assembled:5038bd62ee44fe55-template",
+        "docker.io/library/sandbox-kit-assembled:873584e7d5f96471-kit-0",
+        "docker.io/library/sandbox-kit-assembled:873584e7d5f96471-template",
+        "docker.io/library/sandbox-kit-assembled:936c1638a761cae6",
+        "docker.io/library/sandbox-kit-assembled:d322324b19e31023-kit-0",
+        "docker.io/library/sandbox-kit-assembled:d322324b19e31023-template",
+        "docker.io/library/sandbox-kit-assembled:f1c2cdaa5558e6af-kit-0",
+        "docker.io/library/sandbox-kit-assembled:f1c2cdaa5558e6af-template",
+        "docker.io/sbx/shell@sha256:0644abf3258111ab8aa5e6378ba149bb987de2216f3649d70f31bd9f1d564acc"
+      ],
+      "shared_size": 977162861,
+      "size": 977224311,
+      "unique_size": 61450
+    },
+    {
+      "containers": 0,
+      "created_at": "2026-12-16T21:01:18.483913Z",
+      "id": "sha256:a0f9ea4c317fe6d940a754157915794e309fe468abdc3b3ad651e75c95aa35a5",
+      "names": [
+        "docker.io/library/sandbox-kit-assembled:2ef2e311ca296853-kit-1",
+        "docker.io/library/sbx-kit-src:paddock-volume-probe-acf8967b9304"
+      ],
+      "shared_size": 4608,
+      "size": 6009,
+      "unique_size": 1401
+    },
+    {
+      "containers": 0,
+      "created_at": "2026-12-16T20:58:39.263251Z",
+      "id": "sha256:f54fcf168306a62f058449b75c3e199faf06a6f6408116725f569f16f99a9788",
+      "names": [
+        "docker.io/library/sandbox-kit-assembled:345e21d197ec7747"
+      ],
+      "shared_size": 217896045,
+      "size": 217899049,
+      "unique_size": 3004
+    },
+    {
+      "containers": 0,
+      "created_at": "2026-12-16T20:58:38.624061Z",
+      "id": "sha256:088fb191c4345739809740ec961f934b23b82cdf765c673c92963d7e0b628f43",
+      "names": [
+        "docker.io/library/sandbox-kit-assembled:345e21d197ec7747-kit-1",
+        "docker.io/library/sandbox-kit-assembled:873584e7d5f96471-kit-1",
+        "docker.io/library/sandbox-kit-assembled:f1c2cdaa5558e6af-kit-1",
+        "docker.io/library/sbx-kit-src:paddock-volume-probe-6d3267ccfcf0"
+      ],
+      "shared_size": 4608,
+      "size": 6005,
+      "unique_size": 1397
+    },
+    {
+      "containers": 0,
+      "created_at": "2026-11-26T20:37:11.69988Z",
+      "id": "sha256:b8e7305271d6bd907aae8a66ba3a671a6085b6892753592f5b437e2b9f4b9c0e",
+      "names": [
+        "docker.io/library/sandbox-kit-assembled:35e0395eb87d0ad0-kit-3",
+        "docker.io/library/sandbox-kit-assembled:384c1fc2f948054d-kit-2",
+        "docker.io/library/sandbox-kit-assembled:564d0406c9b3549e-kit-3",
+        "docker.io/library/sandbox-kit-assembled:923c468a9287edb5-kit-3",
+        "docker.io/library/sandbox-kit-assembled:b0bfa5e6a9f62536-kit-3",
+        "docker.io/library/sandbox-kit-assembled:bfd09f65abb156f5-kit-3",
+        "docker.io/library/sandbox-kit-assembled:eec518583a5a696e-kit-3",
+        "docker.io/library/sandbox-kit-assembled:fc73748494032e07-kit-4",
+        "docker.io/library/sbx-kit-src:paddock-node-74393bead495"
+      ],
+      "shared_size": 54160075,
+      "size": 54162145,
+      "unique_size": 2070
+    },
+    {
+      "containers": 0,
+      "created_at": "2026-11-26T20:37:11.724131Z",
+      "id": "sha256:c5fe07daed708f4a3c56d785439104f94d4dd3423f0b689a8217d5737b1e11f4",
+      "names": [
+        "docker.io/library/sandbox-kit-assembled:35e0395eb87d0ad0-kit-6",
+        "docker.io/library/sandbox-kit-assembled:384c1fc2f948054d-kit-5",
+        "docker.io/library/sandbox-kit-assembled:564d0406c9b3549e-kit-6",
+        "docker.io/library/sandbox-kit-assembled:923c468a9287edb5-kit-6",
+        "docker.io/library/sandbox-kit-assembled:bfd09f65abb156f5-kit-6",
+        "docker.io/library/sandbox-kit-assembled:eec518583a5a696e-kit-6",
+        "docker.io/library/sandbox-kit-assembled:fc73748494032e07-kit-7",
+        "docker.io/sbx/mise@sha256:c5fe07daed708f4a3c56d785439104f94d4dd3423f0b689a8217d5737b1e11f4"
+      ],
+      "shared_size": 30917658,
+      "size": 30930185,
+      "unique_size": 12527
+    },
+    {
+      "containers": 1,
+      "created_at": "2026-12-12T09:37:43.163445Z",
+      "id": "sha256:7e031767666a8cd4f888c4a5483ff03bbc412318658952d596ea67046da35fbf",
+      "names": [
+        "docker.io/library/sandbox-kit-assembled:477e4b41cbcc70ec"
+      ],
+      "shared_size": 1487727232,
+      "size": 1657036059,
+      "unique_size": 169308827
+    },
+    {
+      "containers": 0,
+      "created_at": "2026-12-16T20:55:30.69542Z",
+      "id": "sha256:03f920cf8ae5af5fa758e947e509b5099fc01fa1dffea15fc717182986c88063",
+      "names": [
+        "docker.io/library/sandbox-kit-assembled:5038bd62ee44fe55"
+      ],
+      "shared_size": 977167469,
+      "size": 977178665,
+      "unique_size": 11196
+    },
+    {
+      "containers": 0,
+      "created_at": "2026-12-16T20:55:30.057489Z",
+      "id": "sha256:62f1f7afa15a4a57751839cfeb08f204189ff59a86586b678a21529025f4398b",
+      "names": [
+        "docker.io/library/sandbox-kit-assembled:5038bd62ee44fe55-kit-1",
+        "docker.io/library/sandbox-kit-assembled:d322324b19e31023-kit-1",
+        "docker.io/library/sbx-kit-src:paddock-volume-plain-d304e9529b2f"
+      ],
+      "shared_size": 4608,
+      "size": 5987,
+      "unique_size": 1379
+    },
+    {
+      "containers": 0,
+      "created_at": "2026-11-26T18:32:50.57272Z",
+      "id": "sha256:a91195e9e3b6f316fda9afd5228b26d65abd486dc6e627682c2aabbd59747886",
+      "names": [
+        "docker.io/library/sandbox-kit-assembled:564d0406c9b3549e-kit-0",
+        "docker.io/library/sandbox-kit-assembled:564d0406c9b3549e-template",
+        "docker.io/library/sandbox-kit-assembled:fc73748494032e07-kit-0",
+        "docker.io/library/sandbox-kit-assembled:fc73748494032e07-template",
+        "docker.io/sbx/claude@sha256:a91195e9e3b6f316fda9afd5228b26d65abd486dc6e627682c2aabbd59747886"
+      ],
+      "shared_size": 1511374737,
+      "size": 1511455744,
+      "unique_size": 81007
+    },
+    {
+      "containers": 1,
+      "created_at": "2026-12-06T17:34:04.981201Z",
+      "id": "sha256:87a0f228cab4b9c9627bf86e5222488b908654dacb7d35deee9d263ba17273d8",
+      "names": [
+        "docker.io/library/sandbox-kit-assembled:773eb632aba3d24a"
+      ],
+      "shared_size": 1836282274,
+      "size": 2070031947,
+      "unique_size": 233749673
+    },
+    {
+      "containers": 0,
+      "created_at": "2026-12-16T20:53:25.273375Z",
+      "id": "sha256:507a55a58af719f3af33a8a7dbffc023f29381c2abebbd80f423651e768249cb",
+      "names": [
+        "docker.io/library/sandbox-kit-assembled:873584e7d5f96471"
+      ],
+      "shared_size": 217896045,
+      "size": 217899049,
+      "unique_size": 3004
+    },
+    {
+      "containers": 0,
+      "created_at": "2026-11-25T12:46:18.919653Z",
+      "id": "sha256:ce67c2b70324a04a8a300a02006e2a289d935631ded011ecc49bc4435f48c9f5",
+      "names": [
+        "docker.io/library/sandbox-kit-assembled:923c468a9287edb5-kit-5",
+        "docker.io/library/sandbox-kit-assembled:eec518583a5a696e-kit-5",
+        "docker.io/library/sbx-kit-src:kit-1-ff8871704af3"
+      ],
+      "shared_size": 111098931,
+      "size": 111105886,
+      "unique_size": 6955
+    },
+    {
+      "containers": 0,
+      "created_at": "2026-12-02T07:20:31.976356Z",
+      "id": "sha256:8349e00af0ec71e270411fbd5553c1c4af08ff2719ba71ad6003075ba4b6a0d5",
+      "names": [
+        "docker.io/library/sandbox-kit-assembled:b0bfa5e6a9f62536"
+      ],
+      "shared_size": 1584447501,
+      "size": 1751052604,
+      "unique_size": 166605103
+    },
+    {
+      "containers": 0,
+      "created_at": "2026-12-02T07:20:30.798848Z",
+      "id": "sha256:69276bfb9c9b3c0e1e81ab94d4db861ca14c1ab94c51d402a22e918eb496c1ce",
+      "names": [
+        "docker.io/library/sandbox-kit-assembled:b0bfa5e6a9f62536-kit-0",
+        "docker.io/library/sandbox-kit-assembled:b0bfa5e6a9f62536-template",
+        "docker.io/sbx/claude@sha256:69276bfb9c9b3c0e1e81ab94d4db861ca14c1ab94c51d402a22e918eb496c1ce"
+      ],
+      "shared_size": 1530124098,
+      "size": 1530205915,
+      "unique_size": 81817
+    },
+    {
+      "containers": 1,
+      "created_at": "2026-12-13T08:47:49.606435Z",
+      "id": "sha256:9d3484d3fbf43889cc902ee84007f87b445b6aa50ff4bb9224fc1a86d0aa2f7c",
+      "names": [
+        "docker.io/library/sandbox-kit-assembled:c92d68eab52c35a0"
+      ],
+      "shared_size": 1495910969,
+      "size": 1665219783,
+      "unique_size": 169308814
+    },
+    {
+      "containers": 0,
+      "created_at": "2026-12-16T20:58:42.321009Z",
+      "id": "sha256:33808a7101a6a75b7397e2cf91e58c272a48df568750cfc687ed4cf3e428aa7a",
+      "names": [
+        "docker.io/library/sandbox-kit-assembled:d322324b19e31023"
+      ],
+      "shared_size": 217896045,
+      "size": 217899049,
+      "unique_size": 3004
+    },
+    {
+      "containers": 0,
+      "created_at": "2026-12-16T20:55:27.628199Z",
+      "id": "sha256:fa3a458f2f5b135da58e106245bd3a0057423f1896c291a9609b10eae83a1eb2",
+      "names": [
+        "docker.io/library/sandbox-kit-assembled:f1c2cdaa5558e6af"
+      ],
+      "shared_size": 217896045,
+      "size": 217899049,
+      "unique_size": 3004
+    },
+    {
+      "containers": 0,
+      "created_at": "2026-11-26T07:28:01.749677Z",
+      "id": "sha256:bfc6f25515b2af7309261fd39f39bd19f4d92a9f28bd42c2e98665456df00ee0",
+      "names": [
+        "docker.io/library/sandbox-kit-assembled:fc73748494032e07"
+      ],
+      "shared_size": 1923992336,
+      "size": 3067680915,
+      "unique_size": 1143688579
+    },
+    {
+      "containers": 0,
+      "created_at": "2026-11-26T07:27:59.45801Z",
+      "id": "sha256:d3683f84b1342371a540548c54ae0bf293497e40e3fde001380b31abcfb0e80d",
+      "names": [
+        "docker.io/library/sandbox-kit-assembled:fc73748494032e07-kit-6",
+        "docker.io/library/sbx-kit-src:kit-2-4dbb542a8566"
+      ],
+      "shared_size": 3675,
+      "size": 8511,
+      "unique_size": 4836
+    },
+    {
+      "containers": 0,
+      "created_at": "2026-11-26T07:27:59.473996Z",
+      "id": "sha256:d60c965e2ee124128e611f9ea95ea36e240c1db8dd3017f890622c5091492287",
+      "names": [
+        "docker.io/library/sandbox-kit-assembled:fc73748494032e07-kit-8",
+        "docker.io/sbx/playwright@sha256:d60c965e2ee124128e611f9ea95ea36e240c1db8dd3017f890622c5091492287"
+      ],
+      "shared_size": 327356483,
+      "size": 327370286,
+      "unique_size": 13803
+    },
+    {
+      "containers": 0,
+      "created_at": "2026-12-07T11:41:52.985871Z",
+      "id": "sha256:de547320422b61c2d2c9281de2ee42783a117c4f41e52df66437689d2a14c525",
+      "names": [
+        "docker.io/library/sbx-kit-src:kit-3-280792ad14f1"
+      ],
+      "shared_size": 0,
+      "size": 11560,
+      "unique_size": 11560
+    },
+    {
+      "containers": 0,
+      "created_at": "2026-12-13T08:47:28.55553Z",
+      "id": "sha256:cb914cd9feb0af6f293a06b42a681b5edc72936ed0436764d09f356011ce560d",
+      "names": [
+        "docker.io/library/sbx-kit-src:kit-4-09f5e4722608"
+      ],
+      "shared_size": 5120,
+      "size": 6081,
+      "unique_size": 961
+    },
+    {
+      "containers": 0,
+      "created_at": "2026-12-14T09:26:25.743847Z",
+      "id": "sha256:893a9b16ac56211b4fc88dd5ebb2a1b6eecc3a6ae934a01e200fe4d8f5919864",
+      "names": [
+        "docker.io/library/sbx-kit-src:kit-5-f08ca6362441"
+      ],
+      "shared_size": 5120,
+      "size": 6078,
+      "unique_size": 958
+    },
+    {
+      "containers": 0,
+      "created_at": "2026-12-04T18:45:37.766884Z",
+      "id": "sha256:40c6c9e50d63eaf076f17b7e4da4145694a3d3e287d2d4b219ea8c11f0350d23",
+      "names": [
+        "docker.io/library/sbx-kit-src:kit-6-7111a675b8f5"
+      ],
+      "shared_size": 5120,
+      "size": 6281,
+      "unique_size": 1161
+    },
+    {
+      "containers": 0,
+      "created_at": "2026-12-07T19:56:27.864814Z",
+      "id": "sha256:6625ba85303164bcf43f16a4ce2bb72e5a55ab1073eb3d48b0a7fefc7e2812af",
+      "names": [
+        "docker.io/library/sbx-kit-src:kit-7-2cd76c788b70"
+      ],
+      "shared_size": 69325821,
+      "size": 69327786,
+      "unique_size": 1965
+    },
+    {
+      "containers": 0,
+      "created_at": "2026-11-26T19:59:45.371705Z",
+      "id": "sha256:4c60735c126260201288950136e9e403bd0b0f3b943bb9df1fab96dbbe276430",
+      "names": [
+        "docker.io/library/sbx-kit-src:kit-7-c4483a9705b6"
+      ],
+      "shared_size": 0,
+      "size": 6096,
+      "unique_size": 6096
+    },
+    {
+      "containers": 0,
+      "created_at": "2026-12-12T09:37:22.965911Z",
+      "id": "sha256:8376af3f2076582a727e3b661829dd7023aa0a18af25ee55abfa9de8f5e5f7ed",
+      "names": [
+        "docker.io/library/sbx-kit-src:kit-8-d1dda41a17b2"
+      ],
+      "shared_size": 5120,
+      "size": 6087,
+      "unique_size": 967
+    },
+    {
+      "containers": 0,
+      "created_at": "2026-11-26T18:32:47.975Z",
+      "id": "sha256:2f89c1ab278d4aae82477236d73cc7c0175012b3e01631534bc42cc79c586ceb",
+      "names": [
+        "docker.io/library/sbx-kit-src:kit-9-1aa8438085e0"
+      ],
+      "shared_size": 5120,
+      "size": 6081,
+      "unique_size": 961
+    },
+    {
+      "containers": 0,
+      "created_at": "2026-11-25T08:14:13.488379Z",
+      "id": "sha256:3f67586b0b4dfe21659b3ebe52097cb3b8d96fc97f79a7f079930dd9d69f0db3",
+      "names": [
+        "docker.io/library/sbx-kit-src:paddock-base-a04a03b7fb19"
+      ],
+      "shared_size": 143872,
+      "size": 283808,
+      "unique_size": 139936
+    },
+    {
+      "containers": 0,
+      "created_at": "2026-11-26T07:27:38.630034Z",
+      "id": "sha256:6ce1e071375aff277530d7a058338a5959f677d0fdacac6aa187fa96f9ee2c6e",
+      "names": [
+        "docker.io/library/sbx-kit-src:paddock-browser-06f6bf4a07ff"
+      ],
+      "shared_size": 16384,
+      "size": 27866,
+      "unique_size": 11482
+    },
+    {
+      "containers": 0,
+      "created_at": "2026-12-10T17:56:24.950014Z",
+      "id": "sha256:b82a822b715c308378158c38c94b3a4263a86dde1cc7e97ba2d567a80fdeaca1",
+      "names": [
+        "docker.io/library/sbx-kit-src:paddock-browser-mcp-1e0e73b464de"
+      ],
+      "shared_size": 0,
+      "size": 21893,
+      "unique_size": 21893
+    },
+    {
+      "containers": 0,
+      "created_at": "2026-11-25T07:28:32.005442Z",
+      "id": "sha256:f01650c5ec9ee46fc9ae1ef3ecbc9a660aa69da3cc05338e3259bd752e676754",
+      "names": [
+        "docker.io/library/sbx-kit-src:paddock-claude-sessions-a3d0825e93f1"
+      ],
+      "shared_size": 4608,
+      "size": 6072,
+      "unique_size": 1464
+    },
+    {
+      "containers": 0,
+      "created_at": "2026-12-06T12:58:48.864028Z",
+      "id": "sha256:e62ac562f8bff32978b53a0953cc88bccef2ee9ffc8892a64eb447475fc2c045",
+      "names": [
+        "docker.io/library/sbx-kit-src:paddock-node-53611024a2e2"
+      ],
+      "shared_size": 54669036,
+      "size": 54671104,
+      "unique_size": 2068
+    },
+    {
+      "containers": 0,
+      "created_at": "2026-11-25T07:28:31.851034Z",
+      "id": "sha256:c190bbdbc68f2b85938e75d77c69f4c891e862356b411b848eac535b5348a835",
+      "names": [
+        "docker.io/library/sbx-kit-src:paddock-status-df15a024b776"
+      ],
+      "shared_size": 14848,
+      "size": 26194,
+      "unique_size": 11346
+    },
+    {
+      "containers": 0,
+      "created_at": "2026-12-04T18:45:39.943911Z",
+      "id": "sha256:fcbb1a9131d2ac88542a0d689bce37177ba541ec9dd562c11d3527a7326f6269",
+      "names": [
+        "docker.io/library/sbx-kit-src:paddock-voice-3456ce0a4c9d"
+      ],
+      "shared_size": 24064,
+      "size": 44525,
+      "unique_size": 20461
+    },
+    {
+      "containers": 0,
+      "created_at": "2026-12-06T17:34:02.040028Z",
+      "id": "sha256:e767072c1b0ae7fbfe6527dab15d05e56cb59e02f7b7fe9d7d7076e8fd42f96b",
+      "names": [
+        "docker.io/library/sbx-kit-src:kit-10-8002999f3db1"
+      ],
+      "shared_size": 140077666,
+      "size": 140083882,
+      "unique_size": 6216
+    },
+    {
+      "containers": 0,
+      "created_at": "2026-12-10T17:56:23.301869Z",
+      "id": "sha256:4b759d44de8d0bc1431bdb4dbe63893fa8cce736864eb4762633205b9a4c4af6",
+      "names": [
+        "docker.io/library/sbx-kit-src:kit-11-b0d9f90d15f9"
+      ],
+      "shared_size": 0,
+      "size": 6078,
+      "unique_size": 6078
+    },
+    {
+      "containers": 0,
+      "created_at": "2026-12-07T19:56:48.818745Z",
+      "id": "sha256:04dfe240128ef4c44b2daf3f77934c4f6b11f466adaae5c31649a85a921a3e73",
+      "names": [
+        "docker.io/sbx/claude@sha256:04dfe240128ef4c44b2daf3f77934c4f6b11f466adaae5c31649a85a921a3e73"
+      ],
+      "shared_size": 0,
+      "size": 1544521203,
+      "unique_size": 1544521203
+    },
+    {
+      "containers": 0,
+      "created_at": "2026-11-12T07:43:17.81583Z",
+      "id": "sha256:0ee3b4061618a6392b80d764ee09dfecbe00fb016d01676f6e86b26f37252154",
+      "names": [
+        "docker.io/sbx/claude@sha256:0ee3b4061618a6392b80d764ee09dfecbe00fb016d01676f6e86b26f37252154"
+      ],
+      "shared_size": 0,
+      "size": 1440447954,
+      "unique_size": 1440447954
+    },
+    {
+      "containers": 0,
+      "created_at": "2026-11-15T06:08:01.946949Z",
+      "id": "sha256:0fb3e2c520128d39e275c30232465933b260d111d46b0fec296aae0a205d5578",
+      "names": [
+        "docker.io/sbx/claude@sha256:0fb3e2c520128d39e275c30232465933b260d111d46b0fec296aae0a205d5578"
+      ],
+      "shared_size": 0,
+      "size": 1474412275,
+      "unique_size": 1474412275
+    },
+    {
+      "containers": 0,
+      "created_at": "2026-12-04T14:05:52.736672Z",
+      "id": "sha256:1367b362a1819394361bf0382255ad3117deeb027d6bd146ee85da21d72cf16a",
+      "names": [
+        "docker.io/sbx/claude@sha256:1367b362a1819394361bf0382255ad3117deeb027d6bd146ee85da21d72cf16a"
+      ],
+      "shared_size": 0,
+      "size": 1534052486,
+      "unique_size": 1534052486
+    },
+    {
+      "containers": 0,
+      "created_at": "2026-12-14T09:26:44.172866Z",
+      "id": "sha256:247c3cb3321560bd57c5b96b55663a1181a02e6528299ac7eed64611f55cf06f",
+      "names": [
+        "docker.io/sbx/claude@sha256:247c3cb3321560bd57c5b96b55663a1181a02e6528299ac7eed64611f55cf06f"
+      ],
+      "shared_size": 1441130366,
+      "size": 1441237962,
+      "unique_size": 107596
+    },
+    {
+      "containers": 0,
+      "created_at": "2026-12-10T17:56:41.143377Z",
+      "id": "sha256:630a8bea9ec3313aa960e039084129d8e837e8dda91367d1ced90fdffc10db02",
+      "names": [
+        "docker.io/sbx/claude@sha256:630a8bea9ec3313aa960e039084129d8e837e8dda91367d1ced90fdffc10db02"
+      ],
+      "shared_size": 0,
+      "size": 1432932492,
+      "unique_size": 1432932492
+    },
+    {
+      "containers": 0,
+      "created_at": "2026-12-08T07:57:51.552195Z",
+      "id": "sha256:67265f954ad13f63310061fafde93799a722e6999353af208b240be059372f1c",
+      "names": [
+        "docker.io/sbx/claude@sha256:67265f954ad13f63310061fafde93799a722e6999353af208b240be059372f1c"
+      ],
+      "shared_size": 1417405457,
+      "size": 1417487916,
+      "unique_size": 82459
+    },
+    {
+      "containers": 0,
+      "created_at": "2026-12-12T09:37:40.528412Z",
+      "id": "sha256:6d4701816e99c1a56aad1a4783c01262f494468ba066d85266f17670bfac198b",
+      "names": [
+        "docker.io/sbx/claude@sha256:6d4701816e99c1a56aad1a4783c01262f494468ba066d85266f17670bfac198b"
+      ],
+      "shared_size": 1432889748,
+      "size": 1432997344,
+      "unique_size": 107596
+    },
+    {
+      "containers": 0,
+      "created_at": "2026-12-06T12:59:08.994335Z",
+      "id": "sha256:7e9ba32e28ebf3935555214bc7cd694bb5f713c268e13d5ec0121cc7b4b6cd1b",
+      "names": [
+        "docker.io/sbx/claude@sha256:7e9ba32e28ebf3935555214bc7cd694bb5f713c268e13d5ec0121cc7b4b6cd1b"
+      ],
+      "shared_size": 1544434722,
+      "size": 1544517178,
+      "unique_size": 82456
+    },
+    {
+      "containers": 0,
+      "created_at": "2026-11-09T08:14:32.029143Z",
+      "id": "sha256:8ba2b44d8c468d1b473225688cac2de73924290307e7f315625ee4d037fb1ea7",
+      "names": [
+        "docker.io/sbx/claude@sha256:8ba2b44d8c468d1b473225688cac2de73924290307e7f315625ee4d037fb1ea7"
+      ],
+      "shared_size": 0,
+      "size": 1438303579,
+      "unique_size": 1438303579
+    },
+    {
+      "containers": 0,
+      "created_at": "2026-11-20T08:28:59.655836Z",
+      "id": "sha256:db8ef9711e31e3061d06da3c33bc1f82565078e17d4885920a2ea6aa4c2622d6",
+      "names": [
+        "docker.io/sbx/claude@sha256:db8ef9711e31e3061d06da3c33bc1f82565078e17d4885920a2ea6aa4c2622d6"
+      ],
+      "shared_size": 0,
+      "size": 1495774611,
+      "unique_size": 1495774611
+    },
+    {
+      "containers": 0,
+      "created_at": "2026-12-13T08:47:46.805321Z",
+      "id": "sha256:ebe5a8def04afd68f9bf018017ac79a74ada4f683508b75e1547182724ccfef0",
+      "names": [
+        "docker.io/sbx/claude@sha256:ebe5a8def04afd68f9bf018017ac79a74ada4f683508b75e1547182724ccfef0"
+      ],
+      "shared_size": 1441073485,
+      "size": 1441181081,
+      "unique_size": 107596
+    },
+    {
+      "containers": 0,
+      "created_at": "2026-12-06T13:16:35.438652Z",
+      "id": "sha256:23421d35f57856e1a1cebe0a5ad5f10c4ce3036c84d2121f10a4e9af490b8ab1",
+      "names": [
+        "docker.io/sbx/mise@sha256:23421d35f57856e1a1cebe0a5ad5f10c4ce3036c84d2121f10a4e9af490b8ab1"
+      ],
+      "shared_size": 62666970,
+      "size": 62682271,
+      "unique_size": 15301
+    },
+    {
+      "containers": 0,
+      "created_at": "2026-12-06T12:59:12.598645Z",
+      "id": "sha256:bcaa75e09459c691593e91621a3a81e8c98e90b7b3c36b86d33f2282f303ac3e",
+      "names": [
+        "docker.io/sbx/playwright@sha256:bcaa75e09459c691593e91621a3a81e8c98e90b7b3c36b86d33f2282f303ac3e"
+      ],
+      "shared_size": 5015903,
+      "size": 5039520,
+      "unique_size": 23617
+    }
+  ],
+  "summaries": [
+    {
+      "active": 10,
+      "reclaimable": 12715549699,
+      "size": 29109263821,
+      "total_count": 60,
+      "type": "Images"
+    },
+    {
+      "active": 1,
+      "reclaimable": 60415729664,
+      "size": 67078565888,
+      "total_count": 13,
+      "type": "Containers"
+    },
+    {
+      "active": 14,
+      "reclaimable": 76070912,
+      "size": 15282257920,
+      "total_count": 16,
+      "type": "Local Volumes"
+    },
+    {
+      "active": 0,
+      "reclaimable": 0,
+      "size": 54956032,
+      "total_count": 0,
+      "type": "Kit Registry Cache"
+    }
+  ],
+  "volumes": [
+    {
+      "links": 1,
+      "name": "project-a-docker",
+      "size": 6766592
+    },
+    {
+      "links": 1,
+      "name": "project-b-docker",
+      "size": 7634944
+    },
+    {
+      "links": 1,
+      "name": "project-c-docker",
+      "size": 7225344
+    },
+    {
+      "links": 1,
+      "name": "folder-6-docker",
+      "size": 6881280
+    },
+    {
+      "links": 1,
+      "name": "project-e-docker",
+      "size": 8962048
+    },
+    {
+      "links": 1,
+      "name": "project-f-docker",
+      "size": 7208960
+    },
+    {
+      "links": 1,
+      "name": "project-g-docker",
+      "size": 6619136
+    },
+    {
+      "links": 1,
+      "name": "project-h-docker",
+      "size": 6668288
+    },
+    {
+      "links": 1,
+      "name": "project-i-docker",
+      "size": 7241728
+    },
+    {
+      "links": 1,
+      "name": "project-j-docker",
+      "size": 12500992
+    },
+    {
+      "links": 1,
+      "name": "project-k-docker",
+      "size": 10059776
+    },
+    {
+      "links": 0,
+      "name": "sandbox-volume-407d89648621542d92b9d0e394bbbb22e1dcccb6bfc1e9265dd3e22b3509dc5a",
+      "size": 67108864
+    },
+    {
+      "links": 1,
+      "name": "sandbox-volume-80aac671dbb00dbd738ecd25bd5e6f82eb8c15a942e5be096708a831a0fadac3",
+      "size": 10017325056
+    },
+    {
+      "links": 0,
+      "name": "sandbox-volume-de120a62f4b6eac1cceed587a1891cae147ce52f3bcde6bf861f0f8a29a2af5d",
+      "size": 8962048
+    },
+    {
+      "links": 1,
+      "name": "project-l-docker",
+      "size": 4751360
+    },
+    {
+      "links": 1,
+      "name": "project-m-docker",
+      "size": 5096341504
+    }
+  ]
+}

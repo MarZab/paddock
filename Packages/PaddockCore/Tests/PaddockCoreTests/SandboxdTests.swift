@@ -60,17 +60,20 @@ final class FakeSandboxdTransport: SandboxdTransport, @unchecked Sendable {
 }
 
 enum SandboxdFixture {
-    /// The captured API versions: 0.42 in `sandboxd`, later ones in `sandboxd/<version>`.
-    static let apiVersions = ["0.42", "0.49", "0.58"]
+    /// The captured API versions Paddock accepts, each in `sandboxd/<version>` (PAD-171).
+    static let apiVersions = ["0.58", "0.68"]
+    /// The newest capture, for tests that need one.
+    static let latest = "0.68"
+    /// Its `/daemon/health` `api_version`.
+    static let latestHealth = "0.68.0"
+    static func folder(_ api: String = latest) -> String { "sandboxd/\(api)" }
 
-    static func folder(_ api: String) -> String { api == "0.42" ? "sandboxd" : "sandboxd/\(api)" }
-
-    static func lines(_ name: String, api: String = "0.42") throws -> [String] {
+    static func lines(_ name: String, api: String = latest) throws -> [String] {
         String(decoding: try Fixture.data(folder(api), name), as: UTF8.self).split(separator: "\n").map(String.init)
     }
 
     /// sandboxd answering the way it did in the capture.
-    static func transport(api: String = "0.42") throws -> FakeSandboxdTransport {
+    static func transport(api: String = latest) throws -> FakeSandboxdTransport {
         let transport = FakeSandboxdTransport()
         let dir = folder(api)
         transport.respond(to: "/daemon/health", with: try Fixture.data(dir, "daemon-health.json"))
@@ -78,13 +81,13 @@ enum SandboxdFixture {
         transport.respond(to: "/policy/network/rules?type=all", with: try Fixture.data(dir, "policy-network-rules.json"))
         transport.respond(to: "/policy/network/log", with: try Fixture.data(dir, "policy-network-log.json"))
         transport.stream("/user-prompts", lines: try lines("user-prompts.ndjson", api: api))
-        // The events' shape did not change in 0.49; only 0.42's stream is kept (0.58's is not compared).
+        // `sbx events --json` as the CLI printed it: the socket's lines are the same (eventsAreTheLinesSbxEventsPrints)
         transport.stream("/events", lines: try SandboxStatesTests().fixtureLines())
         return transport
     }
 
     /// sbx's CLI printing what it printed for the same answers.
-    static func runner(api: String = "0.42") throws -> FakeRunner {
+    static func runner(api: String = latest) throws -> FakeRunner {
         let runner = FakeRunner()
         let dir = folder(api)
         runner.respond(to: ["ls", "--json"], with: try Fixture.data(dir, "cli-ls.json"))
@@ -103,24 +106,26 @@ struct SandboxdReadsTests {
     @Test(arguments: SandboxdFixture.apiVersions)
     func sandboxesMatchSbxLs(api: String) async throws {
         let reads = SandboxdReads(transport: try SandboxdFixture.transport(api: api))
-        // Mounts and ports too: sandboxd's `host_mounts` (API 0.49) and `ports` are sbx's `mounts` and `ports` (PAD-19).
+        // Mounts and ports too: sandboxd's `host_mounts` and `ports` are sbx's `mounts` and `ports` (PAD-19).
         let expected = try Fixture.decode([SbxSandbox].self, SandboxdFixture.folder(api), "cli-ls.json")
         let sandboxes = try await reads.sandboxes()
         #expect(sandboxes == expected)
         #expect(!expected.isEmpty)
-        if api != "0.42" {
-            #expect(sandboxes.contains { $0.mounts?.isEmpty == false } && sandboxes.contains { $0.ports?.isEmpty == false })
+        #expect(sandboxes.contains { $0.mounts?.isEmpty == false })
+        // the 0.68 capture (sbx 0.57) had no sandbox with a published port
+        if api == "0.58" {
+            #expect(sandboxes.contains { $0.ports?.isEmpty == false })
         }
     }
 
-    /// API 0.49 lists extra folders and the env file apart; sbx puts them in `workspaces`, read-only ones with `:ro`.
-    @Test func extraWorkspacesFollowTheWorkspace() async throws {
-        let reads = SandboxdReads(transport: try SandboxdFixture.transport(api: "0.49"))
+    /// sandboxd lists extra folders and the env file apart; sbx puts them in `workspaces`, read-only ones with `:ro`.
+    @Test(arguments: SandboxdFixture.apiVersions)
+    func extraWorkspacesFollowTheWorkspace(api: String) async throws {
+        let reads = SandboxdReads(transport: try SandboxdFixture.transport(api: api))
         let sandboxes = try await reads.sandboxes()
         let withExtras = try #require(sandboxes.first { $0.workspaces.count > 2 })
         #expect(withExtras.workspaces.dropFirst().allSatisfy { $0.hasSuffix(":ro") })
-        #expect(sandboxes.allSatisfy { $0.workspaces.contains { $0.hasSuffix("/sbxenv.yaml:ro") } })
-        #expect(try await reads.checkHealth().apiVersion == "0.49.0")
+        #expect(sandboxes.contains { $0.workspaces.contains { $0.hasSuffix("/sbxenv.yaml:ro") } })
     }
 
     @Test(arguments: SandboxdFixture.apiVersions)
@@ -188,18 +193,20 @@ struct SandboxdReadsTests {
         #expect(fromSocket.contains { $0.isSyncComplete })
     }
 
-    @Test func healthAcceptsTheCapturedAPI() async throws {
-        let health = try await SandboxdReads(transport: try SandboxdFixture.transport()).checkHealth()
-        #expect(health.apiVersion == "0.42.0")
-        #expect(health.version == "v0.49.2")
+    @Test(arguments: SandboxdFixture.apiVersions)
+    func healthAcceptsTheCapturedAPI(api: String) async throws {
+        let health = try await SandboxdReads(transport: try SandboxdFixture.transport(api: api)).checkHealth()
+        #expect(health.apiVersion.hasPrefix(api + "."))
     }
 
-    @Test func healthRejectsAnotherAPI() async throws {
+    /// 0.42 and 0.49 were captured once (sbx 0.49 and 0.51), but no sbx Paddock accepts answers with them (PAD-171).
+    @Test(arguments: ["0.42.0", "0.49.0", "0.69.0", "1.0.0"])
+    func healthRejectsAnotherAPI(found: String) async throws {
         let transport = try SandboxdFixture.transport()
-        let other = String(decoding: try Fixture.data("sandboxd", "daemon-health.json"), as: UTF8.self)
-            .replacingOccurrences(of: "0.42.0", with: "0.43.0")
+        let other = String(decoding: try Fixture.data(SandboxdFixture.folder(), "daemon-health.json"), as: UTF8.self)
+            .replacingOccurrences(of: SandboxdFixture.latestHealth, with: found)
         transport.respond(to: "/daemon/health", with: Data(other.utf8))
-        await #expect(throws: SandboxdError.unsupportedAPI(found: "0.43.0")) {
+        await #expect(throws: SandboxdError.unsupportedAPI(found: found)) {
             try await SandboxdReads(transport: transport).checkHealth()
         }
     }
@@ -207,7 +214,7 @@ struct SandboxdReadsTests {
     /// Never captured with a value, so not guessed: that read goes to the CLI.
     @Test func runtimeMountsAreNotGuessed() async throws {
         let transport = try SandboxdFixture.transport()
-        var sandboxes = try JSONSerialization.jsonObject(with: try Fixture.data("sandboxd", "sandbox.json")) as? [[String: Any]] ?? []
+        var sandboxes = try JSONSerialization.jsonObject(with: try Fixture.data(SandboxdFixture.folder(), "sandbox.json")) as? [[String: Any]] ?? []
         sandboxes[0]["runtime_mounts"] = [["source": "/tmp/x"]]
         transport.respond(to: "/sandbox", with: try JSONSerialization.data(withJSONObject: sandboxes))
         await #expect(throws: SandboxdError.self) { try await SandboxdReads(transport: transport).sandboxes() }
@@ -216,7 +223,7 @@ struct SandboxdReadsTests {
     /// `sbx ls` left `created_at` out for a sandbox it was still creating (PAD-56).
     @Test func aSandboxWithoutCreatedAtIsListed() async throws {
         let transport = try SandboxdFixture.transport()
-        let data = try Fixture.data("sandboxd", "sandbox.json")
+        let data = try Fixture.data(SandboxdFixture.folder(), "sandbox.json")
         var sandboxes = try JSONSerialization.jsonObject(with: data) as? [[String: Any]] ?? []
         sandboxes[0]["created_at"] = nil
         transport.respond(to: "/sandbox", with: try JSONSerialization.data(withJSONObject: sandboxes))
@@ -267,7 +274,7 @@ struct FallbackSbxReadsTests {
     let sbx = URL(fileURLWithPath: "/sbx")
 
     private func make(_ transport: FakeSandboxdTransport?, runner: FakeRunner) -> (FallbackSbxReads, Connector) {
-        let connector = Connector(transport.map { .success(.init(reads: SandboxdReads(transport: $0), apiVersion: "0.42.0")) }
+        let connector = Connector(transport.map { .success(.init(reads: SandboxdReads(transport: $0), apiVersion: SandboxdFixture.latestHealth)) }
             ?? .failure(.unreachable(path: "/daemon/health", message: "no socket")))
         let reads = FallbackSbxReads(cli: SbxCLIReads(runner: runner, sbx: sbx)) { try await connector.connect() }
         return (reads, connector)
@@ -276,16 +283,16 @@ struct FallbackSbxReadsTests {
     @Test func readsFromTheSocketWhenItIsHealthy() async throws {
         let runner = try SandboxdFixture.runner()
         let (reads, _) = make(try SandboxdFixture.transport(), runner: runner)
-        #expect(try await reads.sandboxes() == Fixture.decode([SbxSandbox].self, "sandboxd", "cli-ls.json"))
-        #expect(try await reads.approvals().count == 2)
+        #expect(try await reads.sandboxes() == Fixture.decode([SbxSandbox].self, SandboxdFixture.folder(), "cli-ls.json"))
+        #expect(try await reads.approvals() == Fixture.decode([SbxApproval].self, SandboxdFixture.folder(), "cli-policy-approval-ls.json"))
         #expect(runner.calls.isEmpty)
-        #expect(await reads.source == .socket(apiVersion: "0.42.0"))
+        #expect(await reads.source == .socket(apiVersion: SandboxdFixture.latestHealth))
     }
 
     @Test func usesTheCLIWithoutASocketAndWaitsBeforeTryingAgain() async throws {
         let runner = try SandboxdFixture.runner()
         let (reads, connector) = make(nil, runner: runner)
-        #expect(try await reads.sandboxes() == Fixture.decode([SbxSandbox].self, "sandboxd", "cli-ls.json"))
+        #expect(try await reads.sandboxes() == Fixture.decode([SbxSandbox].self, SandboxdFixture.folder(), "cli-ls.json"))
         _ = try await reads.policies(sandbox: nil)
         #expect(await connector.attempts == 1)
         #expect(runner.calls == [["ls", "--json"], ["policy", "ls", "--json"]])
@@ -297,7 +304,7 @@ struct FallbackSbxReadsTests {
         let transport = try SandboxdFixture.transport()
         transport.fail("/policy/network/log", with: .unreachable(path: "/policy/network/log", message: "gone"))
         let (reads, _) = make(transport, runner: runner)
-        #expect(try await reads.policyLog(sandbox: nil) == Fixture.decode(SbxPolicyLog.self, "sandboxd", "cli-policy-log.json"))
+        #expect(try await reads.policyLog(sandbox: nil) == Fixture.decode(SbxPolicyLog.self, SandboxdFixture.folder(), "cli-policy-log.json"))
         // the socket is out until the retry, even for reads that would work
         _ = try await reads.sandboxes()
         #expect(runner.calls == [["policy", "log", "--json"], ["ls", "--json"]])
@@ -312,7 +319,7 @@ struct FallbackSbxReadsTests {
         _ = try await reads.sandboxes()
         _ = try await reads.policies(sandbox: nil)
         #expect(runner.calls == [["ls", "--json"]])
-        #expect(await reads.source == .socket(apiVersion: "0.42.0"))
+        #expect(await reads.source == .socket(apiVersion: SandboxdFixture.latestHealth))
     }
 
     /// After sleep: "docker login service unavailable: the host is not fully awake".
@@ -326,7 +333,7 @@ struct FallbackSbxReadsTests {
         await #expect(throws: Self.busy) { try await reads.sandboxes() }
         _ = try await reads.policies(sandbox: nil)
         #expect(runner.calls.isEmpty)
-        #expect(await reads.source == .socket(apiVersion: "0.42.0"))
+        #expect(await reads.source == .socket(apiVersion: SandboxdFixture.latestHealth))
     }
 
     @Test func aBusyHealthCheckIsTriedAgainOnTheNextRead() async throws {
@@ -362,7 +369,7 @@ struct FallbackSbxReadsTests {
         transport.stream("/events", lines: [])
         let lines = try SandboxStatesTests().fixtureLines()
         let cli = SbxCLIReads(runner: FakeRunner(), sbx: sbx, streamer: FakeLineStreamer(output: lines))
-        let reads = FallbackSbxReads(cli: cli) { .init(reads: SandboxdReads(transport: transport), apiVersion: "0.42.0") }
+        let reads = FallbackSbxReads(cli: cli) { .init(reads: SandboxdReads(transport: transport), apiVersion: SandboxdFixture.latestHealth) }
         var count = 0
         for try await _ in reads.events() { count += 1 }
         #expect(count == lines.count)

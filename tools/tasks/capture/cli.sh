@@ -1,7 +1,7 @@
 #!/bin/bash
 #MISE description="Capture sbx and llmman CLI output on the operator's Mac, for fixtures (the M0 capture)"
 #USAGE arg "<phase>" help="readonly first, then lifecycle, models; v3 for sbx >= 0.51 kits and sbx env (PAD-73.1), kits for Paddock's own kits (PAD-73.2)" {
-#USAGE   choices "readonly" "lifecycle" "models" "v3" "kits" "mounts" "sessions-hostmount" "sessions-env" "ports"
+#USAGE   choices "readonly" "lifecycle" "models" "v3" "kits" "mounts" "sessions-hostmount" "sessions-env" "ports" "volumes" "volume-changes"
 #USAGE }
 #USAGE arg "[parts]" help="kits only: a comma-separated choice of status, voice, browser, gateway, claude, opencode (all when left out)"
 # M0 CLI contract spike. Run on the operator's Mac, from the repo root.
@@ -12,6 +12,8 @@
 #   mise run capture:cli sessions-hostmount  # does a kit's host-mount@1 with --mount keep them in a folder on this Mac?
 #   mise run capture:cli sessions-env    # the same through sbx env: an overlay's kits and mounts: (PAD-130)
 #   mise run capture:cli ports       # sbx port publish, ls, unpublish, and a stopped sandbox's inactive ports (throwaway sandbox; PAD-163)
+#   mise run capture:cli volumes     # a kit's volume@1 (sbx 0.56): listed, kept after sbx rm, reattached, removed (throwaway sandbox; PAD-172)
+#   mise run capture:cli volume-changes  # one kit edited between recreates: size and mode, path, dropped, back (throwaway sandbox; PAD-173)
 #   mise run capture:cli models      # enables sbx --model (asks), runs a tiny local model, probes llmman from inside
 #
 # Output goes to .tmp/captures/ (gitignored, outside the Swift package); throwaway projects to .tmp/capture-projects/.
@@ -178,6 +180,15 @@ phase_readonly() {
   # an allowed host names the rule that allowed it (sbx 0.54); with -v the action and resource too
   cap sbx-policy-check-network-allowed json sbx policy check network api.anthropic.com:443 --json
   cap sbx-policy-check-network-allowed-verbose json sbx policy check network api.anthropic.com:443 --json --verbose
+
+  log "sbx 0.56: kit volumes outlive sbx rm, listed and removed with sbx volume (PAD-172; read-only here)"
+  cap help-sbx-volume txt sbx volume --help
+  for sub in ls rm inspect; do cap "help-sbx-volume-$sub" txt sbx volume "$sub" --help; done
+  # which flag gives JSON is not known yet: both are tried
+  cap sbx-volume-ls json sbx volume ls --json
+  cap sbx-volume-ls-format json sbx volume ls --format json
+  cap sbx-volume-ls-plain txt sbx volume ls
+  cap sbx-df-volumes json sbx df --verbose --json
   cap sbx-policy-check-network-allowed-plain txt sbx policy check network api.anthropic.com:443 --verbose
   cap sbx-policy-check-network-url json sbx policy check network --json https://api.anthropic.com/v1/messages
   cap sbx-policy-check-network-bad json sbx policy check network --json 'not a host'
@@ -485,6 +496,247 @@ YAML
   log "remove"
   cap sessions-hostmount-rm json sbx rm --force --json "$name" "$bare"
   cap sessions-hostmount-after-rm-host txt /bin/sh -c "ls -laR '$host' 2>&1 | head -30"
+  trap - EXIT
+}
+
+# ---------------------------------------------------------------- volumes
+
+# A mixin kit declaring volume@1: what sbx volume ls (JSON and table) and sbx df list for it while
+# the sandbox runs, after it stopped, after sbx rm (sbx 0.56 keeps a kit's block volume, which
+# belongs to the sandbox name), whether a sandbox created again with the same name gets the data
+# back, and what sbx volume rm takes and prints (PAD-172).
+# A kit's volume changed between recreates, as Paddock's Add Volume will (PAD-173): one kit, its
+# file rewritten each step, the sandbox removed and created again by the same name. Is the volume
+# made at sbx create or at the first run; what a changed size and mode, a changed path, a dropped
+# volume, and one brought back do to the volumes sbx keeps and to their data.
+phase_volume_changes() {
+  local dir="$TESTDIR/volume-changes" name="$RUN_ID-volc" kit vols vol
+  kit="$dir/kit/paddock-volume-change"
+  log "will create sandbox $name (shell) five times with one kit whose volume changes, try sbx volume rm while it exists, then remove it and its volumes"
+  confirm "Proceed?" || return 0
+  mkdir -p "$dir/project" "$kit"
+  echo "volume changes" > "$dir/project/README.md"
+
+  # kitfile STEP [PATH SIZE MODE]: the kit with one volume, or none without PATH
+  kitfile() {
+    {
+      printf '%s\n' '# syntax=docker/sandbox-kit:3' 'schemaVersion: "3"' 'kind: mixin' "version: \"0.0.$1\"" \
+        'displayName: Paddock volume change probe' 'description: A volume that changes between recreates.' \
+        'provides: [paddock-volume-change]' ''
+      if [ -n "${2:-}" ]; then
+        printf '%s\n' 'capabilities:' '  - type: com.docker.sandbox/volume@1' '    config:' "      path: $2"
+        if [ -n "${3:-}" ]; then printf '      size: "%s"\n' "$3"; fi
+        if [ -n "${4:-}" ]; then printf '      mode: "%s"\n' "$4"; fi
+      else
+        printf '%s\n' 'capabilities: []'
+      fi
+    } > "$kit/paddock-volume-change.yaml"
+    cp "$kit/paddock-volume-change.yaml" "$FIX/volc-$1-kit.yaml"
+  }
+  look() {
+    cap "volc-$1-volume-ls" json sbx volume ls --json
+    cap "volc-$1-df" json sbx df --verbose --json
+  }
+  inside() {
+    # shellcheck disable=SC2016  # expanded inside the sandbox
+    cap "volc-$1-inside" txt sbx exec "$name" /bin/sh -c \
+      'for d in /home/agent/vol-a /home/agent/vol-b; do echo "## $d"; ls -lad "$d" 2>&1; df -h "$d" 2>&1 | tail -1; grep " $d " /proc/mounts 2>&1; cat "$d/marker.txt" 2>&1; done'
+  }
+  # volume_at PATH: the name of this sandbox's volume at PATH (for the probe only: Paddock reads JSON)
+  volume_at() {
+    sbx volume ls --sandbox "$name" --json 2>/dev/null < /dev/null \
+      | /usr/bin/python3 -I -c 'import json,sys; print(next((v["name"] for v in json.load(sys.stdin) if v["path"]==sys.argv[1]), ""))' "$1"
+  }
+  create() {
+    cap "volc-$1-create" txt sbx create --name "$name" --kit "$kit" --no-progress shell "$dir/project"
+  }
+  again() {
+    cap "volc-$1-rm" json sbx rm --force --json "$name"
+    create "$1"
+  }
+
+  trap 'sbx rm --force "$RUN_ID-volc" >/dev/null 2>&1' EXIT
+  cap volc-sbx-version json sbx version --json
+  look before
+
+  log "1. created with vol-a (64 MiB), not started: is the volume there yet?"
+  kitfile 1 /home/agent/vol-a 67108864
+  cap volc-1-kit-validate txt sbx kit validate "$kit"
+  create 1 || { warn "create failed; see volc-1-create.stderr"; return 1; }
+  look 1-created
+  cap volc-1-run txt sbx run --detach --name "$name"
+  cap volc-1-write txt sbx exec "$name" /bin/sh -c 'echo a > /home/agent/vol-a/marker.txt && echo written'
+  inside 1
+  look 1-running
+
+  log "2. same path, 128 MiB and mode 0700: the same volume, resized?"
+  kitfile 2 /home/agent/vol-a 134217728 0700
+  again 2
+  inside 2
+  look 2
+
+  log "3. path vol-b instead: is vol-a's volume left over, and a new one made?"
+  kitfile 3 /home/agent/vol-b 67108864
+  again 3
+  cap volc-3-write txt sbx exec "$name" /bin/sh -c 'echo b > /home/agent/vol-b/marker.txt && echo written'
+  inside 3
+  look 3
+
+  log "4. no volume: are both left over?"
+  kitfile 4
+  again 4
+  inside 4
+  look 4
+
+  log "4b. sbx volume rm on vol-b, not in the kit, while the sandbox exists (and runs)"
+  cap volc-4b-ls json sbx ls --json
+  vol=$(volume_at /home/agent/vol-b)
+  if [ -n "$vol" ]; then
+    if ! cap volc-4b-volume-rm json sbx volume rm --json "$vol"; then
+      cap volc-4b-volume-rm-force json sbx volume rm --force --json "$vol"
+    fi
+  else
+    warn "no volume at /home/agent/vol-b in sbx volume ls"
+  fi
+  look 4b
+
+  log "5. vol-a again: is its data back?"
+  kitfile 5 /home/agent/vol-a 67108864
+  again 5
+  inside 5
+  look 5
+
+  log "5b. sbx volume rm (no --force) on vol-a, mounted in the running sandbox: does sbx refuse?"
+  vol=$(volume_at /home/agent/vol-a)
+  if [ -n "$vol" ]; then
+    cap volc-5b-volume-rm json sbx volume rm --json "$vol"
+    inside 5b
+    look 5b
+  fi
+
+  log "6. removed, then its volumes"
+  cap volc-6-rm json sbx rm --force --json "$name"
+  vols=$(sbx volume ls -q --sandbox "$name" 2>/dev/null < /dev/null)
+  if [ -n "$vols" ]; then
+    # shellcheck disable=SC2086  # one argument per name
+    cap volc-6-volume-rm json sbx volume rm --force --json $vols
+  fi
+  look 6
+  if [ -n "$(sbx volume ls -q --sandbox "$name" 2>/dev/null < /dev/null)" ]; then
+    warn "a volume of $name is left: sbx volume rm --force \$(sbx volume ls -q --sandbox $name)"
+  fi
+  trap - EXIT
+}
+
+phase_volumes() {
+  local dir="$TESTDIR/volumes" name="$RUN_ID-vol" kit plain vols
+  kit="$dir/kit/paddock-volume-probe"
+  plain="$dir/kit/paddock-volume-plain"
+  log "will create sandbox $name (shell) with a probe kit that has a 64 MiB volume (mode 0700), remove and recreate it, then remove it and its volume"
+  confirm "Proceed?" || return 0
+  mkdir -p "$dir/project" "$kit" "$plain"
+  echo "volumes" > "$dir/project/README.md"
+  cat > "$kit/paddock-volume-probe.yaml" <<'YAML'
+# syntax=docker/sandbox-kit:3
+schemaVersion: "3"
+kind: mixin
+version: "0.0.1"
+displayName: Paddock volume probe
+description: One persistent volume, to see how sbx lists and keeps it.
+provides: [paddock-volume-probe]
+
+capabilities:
+  - type: com.docker.sandbox/volume@1
+    config:
+      path: /home/agent/paddock-probe-data
+      # 64 MiB in bytes: sbx 0.57 refuses the schema's "64Mi" ("invalid suffix: 'mi'", PAD-172)
+      size: "67108864"
+      mode: "0700"
+YAML
+  # the same with path only, as the 0.51 sessions probe that sbx created (tried when the first fails)
+  cat > "$plain/paddock-volume-plain.yaml" <<'YAML'
+# syntax=docker/sandbox-kit:3
+schemaVersion: "3"
+kind: mixin
+version: "0.0.1"
+displayName: Paddock volume probe, path only
+description: One persistent volume with sbx's default size and mode.
+provides: [paddock-volume-plain]
+
+capabilities:
+  - type: com.docker.sandbox/volume@1
+    config:
+      path: /home/agent/paddock-probe-data
+YAML
+  trap 'sbx rm --force "$RUN_ID-vol" >/dev/null 2>&1' EXIT
+  cap volumes-sbx-version json sbx version --json
+  cap volumes-kit-validate txt sbx kit validate "$kit"
+  cap help-sbx-volume txt sbx volume --help
+  for v in ls rm inspect; do cap "help-sbx-volume-$v" txt sbx volume "$v" --help; done
+
+  look() {
+    cap "volumes-$1-volume-ls" json sbx volume ls --json
+    cap "volumes-$1-volume-ls-plain" txt sbx volume ls
+    cap "volumes-$1-df" json sbx df --verbose --json
+  }
+  inside() {
+    # shellcheck disable=SC2016  # expanded inside the sandbox
+    cap "volumes-$1-inside" txt sbx exec "$name" /bin/sh -c \
+      'id; ls -lad /home/agent/paddock-probe-data 2>&1; df -h /home/agent/paddock-probe-data 2>&1; grep paddock-probe-data /proc/mounts 2>&1; echo "## marker"; cat /home/agent/paddock-probe-data/marker.txt 2>&1'
+  }
+
+  look before
+  log "1. create and start with the kit, write into the volume"
+  if ! cap volumes-create txt sbx create --name "$name" --kit "$kit" --no-progress shell "$dir/project"; then
+    # "failed to run sandbox container" says nothing more: the daemon's log does
+    cap volumes-create-daemon-log txt sbx daemon logs --tail 300
+    sbx rm --force "$name" >/dev/null 2>&1 < /dev/null
+    warn "create with size and mode failed (see volumes-create-daemon-log); trying the kit with path only"
+    kit="$plain"
+    if ! cap volumes-create-plain txt sbx create --name "$name" --kit "$kit" --no-progress shell "$dir/project"; then
+      cap volumes-create-plain-daemon-log txt sbx daemon logs --tail 300
+      warn "create failed with both kits; see volumes-create*.stderr and volumes-create*-daemon-log.txt"
+      return 1
+    fi
+  fi
+  cap volumes-run txt sbx run --detach --name "$name"
+  cap volumes-write txt sbx exec "$name" /bin/sh -c 'echo kept > /home/agent/paddock-probe-data/marker.txt && dd if=/dev/zero of=/home/agent/paddock-probe-data/fill bs=1048576 count=8 2>&1 && echo written'
+  inside running
+  look running
+  cap volumes-running-ls json sbx ls --json
+  cap volumes-running-inspect json sbx inspect "$name" --json
+
+  log "2. stopped"
+  cap volumes-stop txt sbx stop "$name"
+  look stopped
+
+  log "3. removed: is the volume kept?"
+  cap volumes-rm-1 json sbx rm --force --json "$name"
+  look removed
+
+  log "4. created again with the same name: is the data back?"
+  cap volumes-recreate txt sbx create --name "$name" --kit "$kit" --no-progress shell "$dir/project"
+  inside recreated
+  look recreated
+
+  log "5. removed, then sbx volume rm"
+  cap volumes-rm-2 json sbx rm --force --json "$name"
+  look before-volume-rm
+  cap volumes-volume-ls-sandbox json sbx volume ls --sandbox "$name" --json
+  # names as sbx volume rm takes them (its help: sbx volume rm $(sbx volume ls -q --sandbox NAME))
+  vols=$(sbx volume ls -q --sandbox "$name" 2>/dev/null < /dev/null)
+  if [ -n "$vols" ]; then
+    # shellcheck disable=SC2086  # one argument per name
+    cap volumes-volume-inspect json sbx volume inspect --json $vols
+    # shellcheck disable=SC2086
+    cap volumes-volume-rm json sbx volume rm --force --json $vols
+  else
+    warn "no volume of $name in sbx volume ls"
+  fi
+  look after-volume-rm
+  if [ -n "$(sbx volume ls -q --sandbox "$name" 2>/dev/null < /dev/null)" ]; then
+    warn "a volume of $name is left: sbx volume rm --force \$(sbx volume ls -q --sandbox $name)"
+  fi
   trap - EXIT
 }
 
@@ -948,6 +1200,8 @@ case "${1:-}" in
   ports) phase_ports ;;
   sessions-hostmount) phase_sessions_hostmount ;;
   sessions-env) phase_sessions_env ;;
-  *) echo "usage: $0 readonly|lifecycle|models|v3|kits [status,voice,browser,gateway,claude,opencode]|mounts|sessions-hostmount|sessions-env|ports"; exit 2 ;;
+  volumes) phase_volumes ;;
+  volume-changes) phase_volume_changes ;;
+  *) echo "usage: $0 readonly|lifecycle|models|v3|kits [status,voice,browser,gateway,claude,opencode]|mounts|sessions-hostmount|sessions-env|ports|volumes|volume-changes"; exit 2 ;;
 esac
 log "done. Fixtures in $FIX"

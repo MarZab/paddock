@@ -1,0 +1,20 @@
+[
+  {
+    "in_use": true,
+    "mode": "",
+    "mounted": false,
+    "name": "sandbox-volume-7f4dda472d3078893509d7ff46053c0105816289b90cdb4ae4a259e7c595f3fe",
+    "path": "/home/agent/vol-a",
+    "sandbox_name": "m0-volc",
+    "size": "67108864"
+  },
+  {
+    "in_use": true,
+    "mode": "",
+    "mounted": false,
+    "name": "sandbox-volume-322403a91a927394dda8f637b6459a2cb50c61706efb8f5a207d203183452c6b",
+    "path": "/home/agent/vol-b",
+    "sandbox_name": "m0-volc",
+    "size": "67108864"
+  }
+]

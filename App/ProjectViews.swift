@@ -261,6 +261,8 @@ struct ProjectDetailView: View {
     @State private var confirming: AppModel.Teardown?
     /// Recreate waiting for the operator's confirmation.
     @State private var confirmsRecreate = false
+    /// The volumes sbx keeps that the project's kits no longer declare, read when Recreate asks (PAD-173).
+    @State private var undeclaredVolumes: [SbxVolume] = []
 
     init(project: Project) {
         self.project = project
@@ -283,16 +285,43 @@ struct ProjectDetailView: View {
                             isPresented: Binding(get: { confirming != nil }, set: { if !$0 { confirming = nil } }),
                             presenting: confirming) { step in
             Button(step.title, role: .destructive) { model.tearDown(project, to: step) }
+            // A kit's volumes outlive the sandbox; removing them is a choice of its own (PAD-172).
+            let volumes = model.volumes(ofSandbox: project.name).filter { $0.kit != nil }
+            if step != .stop, !volumes.isEmpty {
+                Button("\(step.title) and Its Volume\(volumes.count == 1 ? "" : "s")", role: .destructive) {
+                    model.tearDown(project, to: step, removingVolumes: true)
+                }
+            }
         } message: { step in
             Text(teardownMessage(step, state: state))
         }
         .confirmationDialog("Recreate \(project.name)'s sandbox?", isPresented: $confirmsRecreate) {
             Button("Recreate", role: .destructive) { model.recreateSandbox(project) }
+            // Only now may they go: between its sbx rm and its create (PAD-173).
+            if !undeclaredVolumes.isEmpty {
+                Button("Recreate and Remove \(undeclaredVolumes.count) Volume\(undeclaredVolumes.count == 1 ? "" : "s") Not in the Kit",
+                       role: .destructive) {
+                    model.recreateSandbox(project, removingUndeclaredVolumes: true)
+                }
+            }
         } message: {
-            Text("The sandbox is removed and created again with what the project names now: its folders, kits, and settings. "
-                 + "Its terminals close, and everything inside it that is not in the project folder or an extra folder is lost"
-                 + (project.keepsClaudeSessions ? ", except Claude's kept sessions." : ", Claude's sessions too."))
+            Text(recreateMessage)
         }
+        .task(id: confirmsRecreate) {
+            undeclaredVolumes = confirmsRecreate ? await model.undeclaredVolumes(project) : []
+        }
+    }
+
+    /// What Recreate does, and the volumes its kits no longer declare (PAD-173).
+    private var recreateMessage: String {
+        var text = "The sandbox is removed and created again with what the project names now: its folders, kits, and settings. "
+        text += "Its terminals close, and everything inside it that is not in the project folder or an extra folder is lost"
+        text += project.keepsClaudeSessions ? ", except Claude's kept sessions." : ", Claude's sessions too."
+        if !undeclaredVolumes.isEmpty {
+            let paths = undeclaredVolumes.map(\.path).joined(separator: ", ")
+            text += " sbx keeps the volumes its kits no longer declare (\(paths)) unless removed with it; their data is then gone."
+        }
+        return text
     }
 
     /// What a remove step does, including the steps it takes first.
@@ -303,12 +332,20 @@ struct ProjectDetailView: View {
         case .stop:
             return ""
         case .removeSandbox:
-            return stopsFirst + sandbox + " The folder and Paddock's project stay."
+            return stopsFirst + sandbox + " The folder and Paddock's project stay." + keptVolumes
         case .removeProject:
             let removesSandbox = state == nil ? "" : stopsFirst + sandbox + " Then "
             return removesSandbox + (state == nil ? "Deletes" : "deletes")
-                + " its project file in ~/.config/paddock/projects. The folder and its files stay as they are."
+                + " its project file in ~/.config/paddock/projects. The folder and its files stay as they are." + keptVolumes
         }
+    }
+
+    /// The kit volumes sbx keeps for this sandbox name unless removed with it (PAD-172).
+    private var keptVolumes: String {
+        let volumes = model.volumes(ofSandbox: project.name).filter { $0.kit != nil }
+        guard !volumes.isEmpty else { return "" }
+        return " sbx keeps its \(volumes.count) volume\(volumes.count == 1 ? "" : "s") (\(TemplatesText.bytes(VolumeUsage.size(of: volumes))))"
+            + " for a sandbox created again by this name, unless removed with it."
     }
 
     /// Stop runs at once; a remove step asks first.
@@ -434,6 +471,8 @@ struct ProjectDetailView: View {
                     serviceDenyRow
                     approvalRows
                     ProjectFoldersCard(project: project)
+                    // A kit's volumes, which outlive the sandbox (PAD-172); only when there is one.
+                    ProjectVolumesCard(project: project)
                     if model.appConfig.agents[project.agent] != nil {
                         ProjectKitsCard(project: project)
                     }

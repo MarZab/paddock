@@ -8,13 +8,9 @@ struct DependencyCheckTests {
         BinaryLocator(loginPath: nil, directories: ["/opt/homebrew/bin"]) { found && $0 == "/opt/homebrew/bin/sbx" }
     }
 
-    func version(_ client: String) -> Data {
-        Data(#"{"client":{"version":"\#(client)","revision":"x"},"server":{"state":"running","version":"\#(client)","revision":"x","api_version":"1"}}"#.utf8)
-    }
-
     @Test func installedSbxFromTheFixture() async throws {
         let runner = FakeRunner()
-        runner.respond(to: ["version", "--json"], with: try Fixture.data("sbx", "version-0.51.json"))
+        runner.respond(to: ["version", "--json"], with: try Fixture.sbxVersion())
         let reports = await DependencyCheck(locator: locator(found: true), runner: runner).check()
         let sbx = try #require(reports.first)
         #expect(sbx.path == "/opt/homebrew/bin/sbx")
@@ -30,9 +26,9 @@ struct DependencyCheckTests {
 
     @Test func tooOldSbx() async throws {
         let runner = FakeRunner()
-        runner.respond(to: ["version", "--json"], with: version("0.47.9"))
+        runner.respond(to: ["version", "--json"], with: try Fixture.data("sbx", "version-0.55.json"))
         let reports = await DependencyCheck(locator: locator(found: true), runner: runner).check()
-        #expect(reports.first?.state == .tooOld(found: "0.47.9"))
+        #expect(reports.first?.state == .tooOld(found: "v0.55.0"))
     }
 
     @Test func unreadableVersion() async throws {
@@ -59,7 +55,7 @@ struct StatusProbeTests {
 
     @Test func runningCountsRunningSandboxes() async throws {
         let runner = FakeRunner()
-        runner.respond(to: ["version", "--json"], with: try Fixture.data("sbx", "version-0.51.json"))
+        runner.respond(to: ["version", "--json"], with: try Fixture.sbxVersion())
         let ls = #"""
         [{"name":"paddock-app","id":"1","agent":"claude","status":"running","workspaces":[],"created_at":"2026-10-24T10:00:00Z"},
          {"name":"paddock-old","id":"2","agent":"claude","status":"stopped","workspaces":[],"created_at":"2026-10-24T10:00:00Z"},
@@ -76,9 +72,9 @@ struct StatusProbeTests {
 
     @Test func stoppedDaemon() async {
         let runner = FakeRunner()
-        let stopped = #"{"client":{"version":"0.51.0","revision":"x"},"server":{"state":"stopped","version":"","revision":"","api_version":""}}"#
+        let stopped = #"{"client":{"version":"0.56.0","revision":"x"},"server":{"state":"stopped","version":"","revision":"","api_version":""}}"#
         runner.respond(to: ["version", "--json"], with: Data(stopped.utf8))
-        #expect(await StatusProbe.sbxState(SbxService(runner: runner, sbx: sbxURL)) == .daemonStopped(version: "0.51.0"))
+        #expect(await StatusProbe.sbxState(SbxService(runner: runner, sbx: sbxURL)) == .daemonStopped(version: "0.56.0"))
     }
 
     @Test func failingSbxIsUnavailable() async {

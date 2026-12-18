@@ -38,7 +38,7 @@ Pick work from Backlog.md (`backlog task list --plain`, `backlog task view PAD-N
 - All logic lives in `Packages/PaddockCore` (no UI imports). `App/` only contains views and view models.
 - Swift 6 with strict concurrency. Services are `actor`s; view models are `@Observable` and `@MainActor`.
 - Shell out only through the `ProcessRunner` protocol. Tests use a fake runner that returns fixtures.
-- sbx: use `--json` / `--format json` only. Never parse human-readable tables. Require sbx >= 0.51 (its built-in agents are v3 kits, and so are Paddock's; PAD-73.2).
+- sbx: use `--json` / `--format json` only. Never parse human-readable tables. Require sbx >= 0.56 (its built-in agents are v3 kits from 0.51, and so are Paddock's, PAD-73.2; 0.55.0 and 0.55.1 can remove sandboxes at a daemon restart, PAD-168).
 - sbx reads (`SbxReads`: sandboxes, rules, network log, approvals, events) may come from sandboxd's socket instead (`SandboxdReads`, GET only, through `SandboxdTransport`), only while `/daemon/health` reports a captured API version; `FallbackSbxReads` answers with the CLI otherwise. Every command that changes something stays an sbx command. Socket shapes come from `tools/tasks/capture/socket.py`, with fixtures next to the CLI output for the same request.
 - Models: use sbx's bundled llmman. Do not build a model manager; embed llmman's web UI. Paddock's own llmman code is read-mostly (`/api/version`, `/api/tags`, `/api/ps`, `/llmman/node`, `GET /llmman/shell` status). Agents get models only through Paddock's ModelGateway; never pass sbx `--model` (it opens llmman's whole API to the sandbox).
 - Every CLI or API response gets a typed `Codable` model and a fixture-based test.

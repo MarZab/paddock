@@ -1,0 +1,116 @@
+{
+  "allowed_hosts": [
+    {
+      "host": "api.github.com:443",
+      "vm_name": "project-n",
+      "proxy_type": "forward-bypass",
+      "rule": "",
+      "last_seen": "2026-12-16T21:48:27.823194+01:00",
+      "since": "2026-12-16T21:48:25.598504+01:00",
+      "count_since": 2
+    },
+    {
+      "host": "api.anthropic.com:443",
+      "vm_name": "project-i",
+      "proxy_type": "forward",
+      "rule": "",
+      "last_seen": "2026-12-16T21:48:19.68818+01:00",
+      "since": "2026-12-16T21:28:08.278956+01:00",
+      "count_since": 19
+    },
+    {
+      "host": "raw.githubusercontent.com:443",
+      "vm_name": "project-i",
+      "proxy_type": "forward-bypass",
+      "rule": "",
+      "last_seen": "2026-12-16T21:40:18.577331+01:00",
+      "since": "2026-12-16T21:40:18.577331+01:00",
+      "count_since": 1
+    },
+    {
+      "host": "host4.example.test:80",
+      "vm_name": "project-i",
+      "proxy_type": "forward",
+      "rule": "<daemon-managed alias>",
+      "last_seen": "2026-12-16T21:39:54.112431+01:00",
+      "since": "2026-12-16T21:28:08.701388+01:00",
+      "count_since": 4
+    },
+    {
+      "host": "github.com:22",
+      "vm_name": "project-i",
+      "proxy_type": "transparent",
+      "rule": "",
+      "last_seen": "2026-12-16T21:38:01.985694+01:00",
+      "since": "2026-12-16T21:38:01.985694+01:00",
+      "count_since": 1
+    },
+    {
+      "host": "api.github.com:443",
+      "vm_name": "project-i",
+      "proxy_type": "forward-bypass",
+      "rule": "",
+      "last_seen": "2026-12-16T21:33:34.711421+01:00",
+      "since": "2026-12-16T21:28:40.780426+01:00",
+      "count_since": 5
+    },
+    {
+      "host": "downloads.claude.ai:443",
+      "vm_name": "project-i",
+      "proxy_type": "forward-bypass",
+      "rule": "",
+      "last_seen": "2026-12-16T21:30:29.201592+01:00",
+      "since": "2026-12-16T21:28:18.576332+01:00",
+      "count_since": 2
+    },
+    {
+      "host": "mcp-proxy.anthropic.com:443",
+      "vm_name": "project-i",
+      "proxy_type": "forward",
+      "rule": "",
+      "last_seen": "2026-12-16T21:28:09.04694+01:00",
+      "since": "2026-12-16T21:28:09.04694+01:00",
+      "count_since": 1
+    },
+    {
+      "host": "dhi.io:80",
+      "vm_name": "project-i",
+      "proxy_type": "forward",
+      "rule": "",
+      "last_seen": "2026-12-16T21:28:08.202754+01:00",
+      "since": "2026-12-16T21:28:08.202754+01:00",
+      "count_since": 1
+    },
+    {
+      "host": "deb.debian.org:80",
+      "vm_name": "project-i",
+      "proxy_type": "forward",
+      "rule": "",
+      "last_seen": "2026-12-16T21:28:08.189749+01:00",
+      "since": "2026-12-16T21:28:08.189749+01:00",
+      "count_since": 1
+    }
+  ],
+  "blocked_hosts": [
+    {
+      "host": "host6.example.test:443",
+      "vm_name": "project-n",
+      "proxy_type": "forward",
+      "rule": "no applicable policies for op(action=net:connect:tcp, resource=net:domain:host6.example.test:443)",
+      "last_seen": "2026-12-16T21:48:27.989226+01:00",
+      "since": "2026-12-16T21:48:27.989226+01:00",
+      "count_since": 1,
+      "reason": "No matching allow rule (default deny)"
+    },
+    {
+      "host": "host5.example.test:443",
+      "vm_name": "project-i",
+      "proxy_type": "forward",
+      "rule": "no applicable policies for op(action=net:connect:tcp, resource=net:domain:host5.example.test:443)",
+      "last_seen": "2026-12-16T21:48:10.993472+01:00",
+      "since": "2026-12-16T21:28:08.235228+01:00",
+      "count_since": 51,
+      "reason": "No matching allow rule (default deny)"
+    }
+  ]
+}

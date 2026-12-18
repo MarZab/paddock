@@ -15,6 +15,7 @@ enum SidebarSelection: Hashable {
     case filesystem
     case processes
     case templates
+    case volumes
     case diagnose
     case log
 }
@@ -61,8 +62,8 @@ struct ContentView: View {
                             .help("sbx's processes on this Mac, and the ones whose terminal is gone")
                         Label("Templates", systemImage: "shippingbox").tag(SidebarSelection.templates)
                             .help("sbx's images, what uses them, and removing them")
-                        Label("Diagnose", systemImage: "stethoscope").tag(SidebarSelection.diagnose)
-                            .help("sbx's own checks of its installation (sbx diagnose)")
+                        Label("Volumes", systemImage: "externaldrive").tag(SidebarSelection.volumes)
+                            .help("sbx's kit volumes, which outlive their sandboxes, and removing them")
                         LogSidebarLabel().tag(SidebarSelection.log)
                     } header: {
                         // A line keeps System apart from the projects' groups (PAD-145).
@@ -222,6 +223,7 @@ struct ContentView: View {
         case .filesystem: return system("Filesystem")
         case .processes: return system("Processes")
         case .templates: return system("Templates")
+        case .volumes: return system("Volumes")
         case .diagnose: return system("Diagnose")
         case .log: return system("Log")
         case .overview, nil: return [Breadcrumb.Item(title: "Projects", action: nil)]
@@ -250,6 +252,8 @@ struct ContentView: View {
             SbxProcessesView()
         case .templates:
             TemplatesView()
+        case .volumes:
+            VolumesView()
         case .diagnose:
             DiagnoseView()
         case .log:

@@ -94,6 +94,21 @@ class Sanitizer:
             value = value.replace(real, fake)
         return value
 
+    def folders(self, value):
+        """`text`, then every folder name under ~/Projects that is not a sandbox's becomes
+        `folder-N`: a mount names the operator's own folders (PAD-168)."""
+        if not hasattr(self, "folder_names"):
+            self.folder_names = {}
+
+        def one(part):
+            if re.fullmatch(r"project-[a-z]+|m0-\w+|sbxenv\.yaml", part):
+                return part
+            return self.folder_names.setdefault(part, "folder-%d" % (len(self.folder_names) + 1))
+
+        def path(m):
+            return "/Users/operator/Projects/" + "/".join(one(x) for x in m.group(1).split("/"))
+        return re.sub(r"/Users/operator/Projects/([^:\"]+)", path, self.text(value))
+
 
 def write(rel, data, ndjson=False):
     if ONLY and ONLY not in rel:
@@ -123,12 +138,20 @@ def main():
     for sb in sandboxes:
         sb["name"] = s.name(sb["name"])
         sb["agent"] = sb["agent"] if sb["agent"] in ("claude", "codex", "shell", "opencode") else "claude"
+        workspace = (sb.get("workspaces") or [""])[0].split(":")[0]
         # sbx's own sbx-kit-builder has no workspaces (PAD-134); the fixture keeps that shape
         if "workspaces" in sb:
             sb["workspaces"] = ["/Users/operator/Projects/" + sb["name"] for _ in sb["workspaces"]]
+        # sbx 0.57: where new processes start; inside the workspace keeps its place there, anything
+        # else (a folder of its own name) becomes the workspace (PAD-168)
+        if sb.get("effective_working_dir"):
+            here = sb["effective_working_dir"]
+            inside = workspace and (here == workspace or here.startswith(workspace + "/"))
+            sb["effective_working_dir"] = ("/Users/operator/Projects/" + sb["name"]
+                                           + (here[len(workspace):] if inside else ""))
         # sbx 0.51 and later list every mount, with the real folders in it
         if "mounts" in sb:
-            sb["mounts"] = [s.text(m) for m in sb["mounts"]]
+            sb["mounts"] = [s.folders(m) for m in sb["mounts"]]
     write("sbx/ls.json", sandboxes)
 
     write("sbx/version.json", load_json("sbx-version.json"))
@@ -260,8 +283,7 @@ def main():
             return m.group(1) + kits.setdefault(m.group(2), "kit-%d" % (len(kits) + 1)) + "-" + m.group(3)
         return name
 
-    if (RAW / "sbx-df.json").exists():
-        usage = load_json("sbx-df.json")
+    def clean_usage(usage):
         for c in usage["containers"]:
             c["name"] = s.name(c["name"])
         for v in usage["volumes"]:
@@ -269,9 +291,15 @@ def main():
             v["name"] = s.text(v["name"])
             for real, fake in s.names.items():
                 v["name"] = v["name"].replace(real.replace(".", "-"), fake)
+            # a name that is still not a sandbox's (a sandbox removed since) keeps only its shape
+            if v["name"].endswith("-docker") and not re.fullmatch(r"(project-[a-z]+|m0-\w+|sbx-kit-builder)-docker", v["name"]):
+                v["name"] = s.folders("/Users/operator/Projects/" + v["name"][:-len("-docker")]).rsplit("/", 1)[1] + "-docker"
         for i in usage["images"]:
             i["names"] = [clean_image(n) for n in i["names"]]
-        write("sbx/df.json", usage)
+        return usage
+
+    if (RAW / "sbx-df.json").exists():
+        write("sbx/df.json", clean_usage(load_json("sbx-df.json")))
     if (RAW / "sbx-template-prune-dry-json.json").exists():
         prune = load_json("sbx-template-prune-dry-json.json")
         for c in prune["candidates"]:
@@ -287,6 +315,25 @@ def main():
             if check["id"] == "host-processes":
                 check["detail"] = "\n".join(check["detail"].split("\n")[:2])
         write("sbx/diagnose.json", report)
+
+    # sbx volume (sbx 0.56, PAD-172, capture:cli volumes): a kit's volume while its sandbox runs,
+    # after sbx rm (kept), and gone after sbx volume rm; sbx df after sbx rm sizes it by name.
+    # Volume names are random (sandbox-volume-<hash>); the sandbox's is the probe's (m0<time>-vol).
+    def clean_volumes(volumes):
+        return [dict(v, sandbox_name=s.name(v["sandbox_name"])) for v in volumes]
+
+    for raw, rel in [("volumes-running-volume-ls.json", "sbx/volume-ls.json"),
+                     ("volumes-removed-volume-ls.json", "sbx/volume-ls-removed.json"),
+                     ("volumes-after-volume-rm-volume-ls.json", "sbx/volume-ls-empty.json")]:
+        if (RAW / raw).exists():
+            write(rel, clean_volumes(load_json(raw)))
+    # capture:cli volume-changes (PAD-173): the kit dropped its volumes, the sandbox exists
+    if (RAW / "volc-4-volume-ls.json").exists():
+        write("sbx/volume-ls-detached.json", clean_volumes(load_json("volc-4-volume-ls.json")))
+    if (RAW / "volumes-volume-rm.json").exists():
+        write("sbx/volume-rm.json", load_json("volumes-volume-rm.json"))
+    if (RAW / "volumes-removed-df.json").exists():
+        write("sbx/volume-df.json", clean_usage(load_json("volumes-removed-df.json")))
 
     # sbx port ls (PAD-163): a running sandbox's ports, and a stopped one's, kept but inactive
     for raw, rel in [("ports-published-port-ls.json", "sbx/port-ls.json"),
@@ -391,7 +438,8 @@ def sandboxd_fixtures(s, clean_rule, clean_log, clean_approval):
         for raw, name in roots:
             if path == raw or path.startswith(raw + "/"):
                 return "/Users/operator/Projects/" + name + path[len(raw):]
-        return s.text(path)
+        # an extra folder outside every workspace keeps no folder name of its own (PAD-168)
+        return s.folders(path)
 
     def clean_spec(spec):
         """`path`, `path:ro`, or `host:target[:ro]` (sbx ls mounts)."""
@@ -440,6 +488,9 @@ def sandboxd_fixtures(s, clean_rule, clean_log, clean_approval):
             sb["workspaces"] = [clean_spec(w) for w in sb["workspaces"]]
         if "mounts" in sb:
             sb["mounts"] = [clean_spec(m) for m in sb["mounts"]]
+        # sbx 0.57 (PAD-168)
+        if sb.get("effective_working_dir"):
+            sb["effective_working_dir"] = clean_path(sb["effective_working_dir"])
         return sb
 
     def clean_hosts(log):
@@ -464,17 +515,16 @@ def sandboxd_fixtures(s, clean_rule, clean_log, clean_approval):
     write_api("sandboxd/user-prompts.ndjson", prompts, ndjson=True)
     write_api("sandboxd/cli-policy-approval-ls.json", [clean_approval(a) for a in cli("policy-approval-ls.out")])
 
-    # Later APIs keep only the answers paired with sbx output above; the events' shape is 0.42's.
-    if api != "0.42":
-        check_leftovers()
-        return
-
     # The first `sbx events` stream: its replay is the log above; with its live events up to the last
     # log sbx read, it is that log too. The rest (a sandbox created and started) goes in events-more.
     events_conn = next(e["conn"] for e in entries if e["dir"] == "stream" and e["for"] == "GET /events")
     logs = [e for e in entries if e["dir"] == "response" and e["for"] == "GET /policy/network/log"
             and "sbx-cli" in dict(requests[e["conn"]]["headers"]).get("User-Agent", "")]
-    cut = logs[-1]["t"]
+    stream = [e for e in entries if e["dir"] == "stream" and e.get("conn") == events_conn]
+    # sbx 0.57's capture read the log before it started `sbx events`: then the replay, up to sync,
+    # is that log (PAD-171)
+    synced = next((e["t"] for e in stream if e["event"].get("type") == "sync"), 0)
+    cut = max(logs[-1]["t"], synced)
 
     def clean_event(ev):
         ev = dict(ev)
@@ -490,7 +540,6 @@ def sandboxd_fixtures(s, clean_rule, clean_log, clean_approval):
             ev["data"] = data
         return ev
 
-    stream = [e for e in entries if e["dir"] == "stream" and e.get("conn") == events_conn]
     write_api("sandboxd/events.ndjson", [clean_event(e["event"]) for e in stream if e["t"] <= cut], ndjson=True)
     write_api("sandboxd/events-more.ndjson", [clean_event(e["event"]) for e in stream if e["t"] > cut], ndjson=True)
     write_api("sandboxd/policy-network-log-later.json", clean_hosts(logs[-1]["body"]))

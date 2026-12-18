@@ -8,7 +8,7 @@ spec (https://github.com/itbm/sbx-sdk, which describes sbx 0.34 and has neither)
 
 Usage:
   mise run capture:socket probe [--sandbox NAME]
-  mise run capture:socket proxy [--swap] [--sandbox NAME] [--no-tui] [--wait]
+  mise run capture:socket proxy [--swap] [--sandbox NAME] [--no-tui] [--wait] [--scenario]
                              [--env NAME ...] [--raw-bytes N]
 
 probe (safe, read-only, no proxy):
@@ -29,6 +29,11 @@ proxy: puts a logging proxy in front of sandboxd.sock and drives sbx through it.
   Then: read-only sbx commands, `sbx events --json` until Enter (start or stop a sandbox
   in another terminal meanwhile), and `sbx tui` (open every panel, then quit it).
   --wait keeps the proxy up until Ctrl-C instead, for driving sbx or Paddock by hand.
+  --scenario drives `sbx events` itself instead of waiting for Enter (asks first): while the
+  stream runs it creates and starts a throwaway shell sandbox on a folder in
+  .tmp/capture-projects, has it reach an allowed host twice and a blocked one once, and reads
+  the network log; it removes the sandbox after the stream stopped, so the stream has a
+  sandbox created and started, live network events, and a log read after them (PAD-171).
 
 Output (gitignored, may contain private paths and names): .tmp/captures/socket/<phase>-<time>/
   traffic.ndjson  one {"t", "conn", "dir", ...} per line: request, response, response_head,
@@ -718,6 +723,55 @@ class DaemonLog:
         out_path.write_text(redact_text(data.decode("utf-8", "replace")))
 
 
+# Hosts the scenario's sandbox reaches: one sbx's default rules allow (GitHub's), one they do not.
+SCENARIO_ALLOWED = "https://api.github.com/"
+SCENARIO_BLOCKED = "https://example.org/"
+
+
+def scenario_events(out, env):
+    """`sbx events --json` while a throwaway sandbox is created, started, and goes online (PAD-171).
+    The sandbox is removed only after the stream stopped, so the stream does not end with it gone."""
+    box = "paddock-capture-events"
+    folder = ROOT / ".tmp/capture-projects" / ("events-%s" % time.strftime("%Y%m%d-%H%M%S"))
+    if box in sandbox_names():
+        sys.exit("a sandbox named %s is left from an earlier run: sbx rm --force %s" % (box, box))
+    print("This creates sandbox %s (shell) on %s, starts it, has it reach %s twice and %s once,\n"
+          "reads the network log, and removes the sandbox." % (box, folder.relative_to(ROOT), SCENARIO_ALLOWED, SCENARIO_BLOCKED))
+    if not confirm("Run the scenario?"):
+        return False
+    folder.mkdir(parents=True)
+    (folder / "README.md").write_text("Paddock capture: sbx events scenario (PAD-171)\n")
+
+    def curl(url):
+        return ["sbx", "exec", box, "/bin/sh", "-c",
+                "curl -sS -m 10 -o /dev/null -w 'http=%%{http_code}\\n' %s 2>&1; echo exit=$?" % url]
+
+    events_out = out / "events.out"
+    with events_out.open("w") as o, events_out.with_suffix(".stderr").open("w") as e:
+        stream = subprocess.Popen(["sbx", "events", "--json"], stdout=o, stderr=e, stdin=subprocess.DEVNULL, env=env)
+        try:
+            time.sleep(3)  # the replay, up to sync
+            run_logged("scenario-create", ["sbx", "create", "--name", box, "--no-progress", "shell", str(folder)],
+                       out, env=env, timeout=300)
+            run_logged("scenario-run", ["sbx", "run", "--detach", "--name", box], out, env=env, timeout=300)
+            run_logged("scenario-allowed-1", curl(SCENARIO_ALLOWED), out, env=env)
+            time.sleep(2)
+            run_logged("scenario-allowed-2", curl(SCENARIO_ALLOWED), out, env=env)
+            run_logged("scenario-blocked", curl(SCENARIO_BLOCKED), out, env=env)
+            time.sleep(3)  # let the proxy's events reach the stream
+            run_logged("scenario-policy-log", ["sbx", "policy", "log", "--json"], out, env=env)
+            time.sleep(1)
+        finally:
+            stream.terminate()
+            try:
+                stream.wait(5)
+            except subprocess.TimeoutExpired:
+                stream.kill()
+            run_logged("scenario-rm", ["sbx", "rm", "--force", box], out, env=env, timeout=120)
+            shutil.rmtree(folder, ignore_errors=True)
+    return True
+
+
 def output_dir(phase):
     d = OUT_BASE / ("%s-%s" % (phase, time.strftime("%Y%m%d-%H%M%S")))
     d.mkdir(parents=True, exist_ok=False)
@@ -971,8 +1025,9 @@ def cmd_proxy(args):
             run_logged(n, argv, out, env=env)
 
         log("sbx events --json")
-        stream_until_enter(["sbx", "events", "--json"], out / "events.out", env=env,
-                           prompt="streaming; start or stop a sandbox in another terminal, then press Enter")
+        if not (args.scenario and scenario_events(out, env)):
+            stream_until_enter(["sbx", "events", "--json"], out / "events.out", env=env,
+                               prompt="streaming; start or stop a sandbox in another terminal, then press Enter")
 
         if not args.no_tui:
             log("sbx tui: open every panel (sandboxes, network, filesystem, stats), wait a few seconds on each, then quit")
@@ -1004,6 +1059,8 @@ def main():
     x.add_argument("--sandbox", help="sandbox for per-sandbox commands (default: the first in sbx ls)")
     x.add_argument("--no-tui", action="store_true", help="skip sbx tui")
     x.add_argument("--wait", action="store_true", help="only run the proxy until Ctrl-C")
+    x.add_argument("--scenario", action="store_true",
+                   help="during sbx events, create, start, and remove a throwaway sandbox that goes online (asks first)")
     x.add_argument("--env", action="append", default=[], metavar="NAME",
                    help="another environment variable to point at the proxy socket")
     x.add_argument("--raw-bytes", type=int, default=0, metavar="N",
